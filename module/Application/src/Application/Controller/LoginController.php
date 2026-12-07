@@ -30,6 +30,10 @@ class LoginController extends AbstractActionController
             // Cross-login from InteLIS. The token is encrypted with the shared
             // crosslogin-salt key, so loginProcessDetails lets it in without a captcha.
             // Any other query string used to mark the captcha as solved.
+            // The user signed in to InteLIS may not be the one signed in here.
+            // Sign out first, so a failed cross-login shows the login page
+            // instead of the previous user's session.
+            $logincontainer->getManager()->getStorage()->clear('credo');
             $redirectUrl = $this->userService->loginProcess($request->getQuery());
             return $this->redirect()->toRoute($redirectUrl);
         }
