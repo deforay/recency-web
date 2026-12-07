@@ -154,9 +154,13 @@ class Module implements ConfigProviderInterface
         // Every request needs a signed-in user except the sign-in pages. AJAX
         // requests and /api/* used to skip this check, so anyone sending the
         // X-Requested-With header could read any page or API without signing in.
+        // VLSM sends password changes to /api/update-password from its server,
+        // without a session. That endpoint checks the caller's address and the
+        // token itself, so it skips the session check.
         if (
             $controller != 'Application\Controller\LoginController' &&
-            $controller != 'Application\Controller\CaptchaController'
+            $controller != 'Application\Controller\CaptchaController' &&
+            $controller != 'Api\Controller\UpdatePasswordController'
         ) {
             $session = new Container('credo');
             if ($isAjax && empty($session->userId)) {

@@ -562,12 +562,34 @@ class UserTable extends AbstractTableGateway
         $upId = 0;
         $response = array();
         $common = new CommonService();
-        $check = $this->select(array('email' => $params['u']))->current();
+        // Anyone can reach this endpoint without signing in. The token alone
+        // does not prove the caller is InteLIS: every InteLIS user sees their
+        // own token in the cross-login link, and could post it with another
+        // user's login id. So only the InteLIS server's addresses are accepted.
+        $callerIp = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+        $allowedIps = (array) ($configResult['vlsm']['password-sync-ips'] ?? []);
+        if (
+            empty($configResult['vlsm']['crosslogin']) ||
+            $callerIp === '' ||
+            !in_array($callerIp, $allowedIps, true)
+        ) {
+            // The caller's own address, so an admin can add the InteLIS server
+            return array('status' => 'fail', 'message' => 'Password sync is not allowed from ' . $callerIp);
+        }
+        $loginId = is_string($params['u'] ?? null) ? trim($params['u']) : '';
+        $token = is_string($params['t'] ?? null) ? $params['t'] : '';
+        // Only a token encrypted with the shared cross-login salt may change a password
+        try {
+            $decryptedPassword = ($loginId !== '' && $token !== '')
+                ? (string) $common->decrypt($token, base64_decode($configResult['vlsm']['crosslogin-salt']))
+                : '';
+        } catch (\Throwable $e) {
+            $decryptedPassword = '';
+        }
+        $check = $decryptedPassword !== '' ? $this->select(array('email' => $loginId))->current() : null;
         if ($check) {
-            $decryptedPassword = $common->decrypt($params['t'], base64_decode($configResult['vlsm']['crosslogin-salt']));
             $passwordHash = $common->passwordHash($decryptedPassword);
             $data = array(
-                'email' => $params['u'],
                 'hash_algorithm' => 'phb',
                 'server_password' => $passwordHash
             );

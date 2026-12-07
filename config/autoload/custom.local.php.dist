@@ -18,7 +18,11 @@ return [
         // Sign-in across Recency and InteLIS. The salt must match InteLIS's
         // recency.crossloginSalt.
         'crosslogin' => false,
-        'crosslogin-salt' => ''
+        'crosslogin-salt' => '',
+        // Addresses of the InteLIS server, as Recency sees them. Only these
+        // may send password changes to /api/update-password. Empty refuses
+        // every password change.
+        'password-sync-ips' => []
     ],
     'password' => [
         // Only for users whose password is still an old sha1 hash
