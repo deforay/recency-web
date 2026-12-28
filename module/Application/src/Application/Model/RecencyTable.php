@@ -2072,6 +2072,12 @@ class RecencyTable extends AbstractTableGateway
         return $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
     }
 
+    /** The numbers in a comma-separated list from the browser. Other text becomes 0, which matches no row. */
+    private static function ids(string $list): array
+    {
+        return array_map('intval', explode(',', $list));
+    }
+
     public function fetchEmailSendResult($params)
     {
         $dbAdapter = $this->adapter;
@@ -2083,7 +2089,7 @@ class RecencyTable extends AbstractTableGateway
             ->join(array('d' => 'district_details'), 'd.district_id = r.location_two', array('district_name'))
             ->join(array('st' => 'r_sample_types'), 'st.sample_id = r.received_specimen_type', array('sample_name'));
         if ($params['selectedSampleId'] != '') {
-            $sQuery->where("recency_id IN(" . $params['selectedSampleId'] . ")");
+            $sQuery->where(['r.recency_id' => self::ids($params['selectedSampleId'])]);
         }
 
         $sQueryStr = $sql->buildSqlString($sQuery);
@@ -4622,9 +4628,10 @@ class RecencyTable extends AbstractTableGateway
         $dbAdapter = $this->adapter;
         $sql = new Sql($dbAdapter);
         $fQuery = $sql->select()->from(array('r' => 'recency'))
-            ->where("recency_id IN(" . $params['selectedSampleId'] . ")");
+            ->where(['recency_id' => self::ids($params['selectedSampleId'])]);
         $fQueryStr = $sql->buildSqlString($fQuery);
         $fResult = $dbAdapter->query($fQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
+        $results = "0";
         foreach ($fResult as $res) {
             if (!isset($res['result_printed_on']) && $res['result_printed_on'] == '') {
                 $results = $this->update(array('result_printed_on' => date("Y-m-d H:i:s")), array('recency_id' => $res['recency_id']));

@@ -152,7 +152,7 @@ class UserLoginHistoryTable extends AbstractTableGateway
         }
 
         if (isset($parameters['userName']) && $parameters['userName'] != "") {
-            $sQuery->where(array('us.user_name like "%' . $parameters['userName'] . '%"'));
+            $sQuery->where->like('us.user_name', '%' . $parameters['userName'] . '%');
         }
 
         if (isset($parameters['loggedInDate']) && trim($parameters['loggedInDate']) != '') {
