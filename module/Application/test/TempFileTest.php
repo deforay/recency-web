@@ -21,6 +21,8 @@ final class TempFileTest extends TestCase
         $this->root = sys_get_temp_dir() . '/recency-test-' . bin2hex(random_bytes(6));
         mkdir($this->root . '/public', 0777, true);
         define('WEB_ROOT', $this->root . '/public');
+        $user = new Container('credo');
+        $user->userId = '1';
     }
 
     protected function tearDown(): void
@@ -54,6 +56,18 @@ final class TempFileTest extends TestCase
         file_put_contents(TempFile::newPath($name), 'pdf');
         (new Container('tempFiles'))->exchangeArray([]);
 
+        self::assertNull(TempFile::path($name));
+    }
+
+    public function testTheNextUserInTheSameBrowserCannotOpenTheFile(): void
+    {
+        $name = TempFile::create('Recency-Result', 'pdf');
+        file_put_contents(TempFile::newPath($name), 'pdf');
+        $user = new Container('credo');
+        $user->getManager()->getStorage()->clear('credo');
+        self::assertNull(TempFile::path($name));
+
+        $user->userId = '2';
         self::assertNull(TempFile::path($name));
     }
 

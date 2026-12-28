@@ -1,4 +1,7 @@
 RewriteEngine On
+# Exports and PDFs hold patient data. The app checks the user before it serves
+# one, so never serve a file left in public/temporary by an older version.
+RewriteRule ^temporary(/|$) index.php [NC,L]
 # The following rule tells Apache that if the requested filename
 # exists, simply serve it.
 RewriteCond %{REQUEST_FILENAME} -s [OR]
