@@ -1,6 +1,7 @@
 <?php
 
 use Application\Service\CommonService;
+use Application\Service\PdfService;
 use Laminas\Session\Container;
 
 $sessionLogin = new Container('credo');
@@ -9,122 +10,15 @@ $configResult = $this->CustomConfig();
 $domain = $configResult["domain"];
 $roleCode = $sessionLogin->roleCode;
 $acl = $this->layout()->acl;
-$logoImage = UPLOAD_PATH . DIRECTORY_SEPARATOR . "logo_image" . DIRECTORY_SEPARATOR . $globalConfigResult["logo_image"];
-class MYPDF extends TCPDF
-{
-     public ?string $logo = null;
-     public ?string $text = null;
-     public ?string $logoImage = null;
-
-     //Page header
-     public function setHeading($logo, $text, $logoImage)
-     {
-          $this->logo = $logo;
-          $this->text = $text;
-          $this->logoImage = $logoImage;
-     }
-     //Page header
-     public function Header()
-     {
-          // Logo
-          //$image_file = K_PATH_IMAGES.'logo_example.jpg';
-          $this->Image($this->logoImage, 30, 10, 25, '', '', '', 'T', false, 300, '', false, false, 0, false, false, false);
-          // Set font
-          // if(trim($this->logo)!=''){
-          //     if (file_exists('../uploads'. DIRECTORY_SEPARATOR . 'logo'. DIRECTORY_SEPARATOR.$this->logo)) {
-          //       $image_file = '../uploads'. DIRECTORY_SEPARATOR . 'logo'. DIRECTORY_SEPARATOR.$this->logo;
-          //       $this->Image($image_file,20, 13, 15, '', '', '', 'T', false, 300, '', false, false, 0, false, false, false);
-          //     }
-          // }
-          $this->SetFont('helvetica', 'B', 7);
-          $this->writeHTMLCell(30, 0, 16, 28, $this->text, 0, 0, 0, true, 'A', true);
-          $this->SetFont('helvetica', '', 18);
-          $this->writeHTMLCell(0, 0, 10, 18, 'HIV RECENCY RESULTS', 0, 0, 0, true, 'C', true);
-          $this->writeHTMLCell(0, 0, 15, 36, '<hr>', 0, 0, 0, true, 'C', true);
-     }
-
-     // Page footer
-     public function Footer()
-     {
-          // Position at 15 mm from bottom
-          $this->SetY(-15);
-          // Set font
-          $this->SetFont('helvetica', '', 8);
-          // Page number
-          //$this->Cell(0, 10, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
-     }
-}
-$pdf = new MYPDF(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false);
-$pdf->setHeading('', '', $logoImage);
-$pdf->setPageOrientation('L');
-// set document information
-$pdf->SetCreator(PDF_CREATOR);
-$pdf->SetTitle('Vl Result Mail');
-//$pdf->SetSubject('TCPDF Tutorial');
-//$pdf->SetKeywords('TCPDF, PDF, example, test, guide');
-
-// set default header data
-$pdf->SetHeaderData(PDF_HEADER_LOGO, PDF_HEADER_LOGO_WIDTH, PDF_HEADER_TITLE, PDF_HEADER_STRING);
-
-// set header and footer fonts
-$pdf->setHeaderFont(array(PDF_FONT_NAME_MAIN, '', PDF_FONT_SIZE_MAIN));
-$pdf->setFooterFont(array(PDF_FONT_NAME_DATA, '', PDF_FONT_SIZE_DATA));
-
-// set default monospaced font
-$pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
-
-// set margins
-$pdf->SetMargins(PDF_MARGIN_LEFT, PDF_MARGIN_TOP + 14, PDF_MARGIN_RIGHT);
-$pdf->SetHeaderMargin(PDF_MARGIN_HEADER);
-$pdf->SetFooterMargin(PDF_MARGIN_FOOTER);
-
-// set auto page breaks
-$pdf->SetAutoPageBreak(TRUE, PDF_MARGIN_BOTTOM);
-
-// set image scale factor
-$pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
-
-// set font
-$pdf->SetFont('helvetica', '', 8);
-$pdf->AddPage('P');
-$pdfContent = '';
+$logo = PdfService::logo(UPLOAD_PATH . DIRECTORY_SEPARATOR . 'logo_image', $globalConfigResult['logo_image'], 25);
+$header = '<table style="width:100%;border-bottom:1px solid #000;"><tr><td style="width:27mm;">' . $logo . '</td>'
+     . '<td style="text-align:center;font-size:18pt;">HIV RECENCY RESULTS</td><td style="width:27mm;"></td></tr></table>';
+$pdf = PdfService::create('P', 'Vl Result Mail', $header, '', 41);
 $downloadFile1 = '';
-//   $pdfContent.='<table style="width;100%;border:1px solid #333;padding:0px 2px 2px 2px;" cellspacing="0" cellpadding="2">';
-//            $pdfContent.='<tr>';
-//            $pdfContent.='<td style="border:2px solid #333;"><strong>Sample ID</strong></td>';
-//            $pdfContent.='<td style="border:2px solid #333;"><strong>Patient ID</strong></td>';
-//            $pdfContent.='<td style="border:2px solid #333;"><strong>Facility Name</strong></td>';
-//            $pdfContent.='<td style="border:2px solid #333;"><strong>HIV Diagnosis Date</strong></td>';
-//            $pdfContent.='<td style="border:2px solid #333;"><strong>Final Outcome</strong></td>';
-//            $pdfContent.='<td style="border:1px solid #333;"><strong>HIV Recency Test Date</strong></td>';
-//            $pdfContent.='<td style="border:1px solid #333;"><strong>Control Line</strong></td>';
-//            $pdfContent.='<td style="border:1px solid #333;"><strong>Verification Line</strong></td>';
-//            $pdfContent.='<td style="border:1px solid #333;"><strong>Long Verification Line</strong></td>';
-//            $pdfContent.='<td style="border:1px solid #333;"><strong>Viral Load Result</strong></td>';
-//            $pdfContent.='<td style="border:1px solid #333;"><strong>Viral Load Test Date</strong></td>';
-
-//            $pdfContent.='</tr>';
-//            for($s=0;$s<count($result);$s++){
-//             $pdfContent.='<tr>';
-//             $pdfContent.='<td style="border:2px solid #333;">'.$result[$s]['sample_id'].'</td>';
-//             $pdfContent.='<td style="border:2px solid #333;">'.$result[$s]['patient_id'].'</td>';
-//             $pdfContent.='<td style="border:2px solid #333;">'.$result[$s]['facility_name'].'</td>';
-//             $pdfContent.='<td style="border:2px solid #333;">'.$result[$s]['hiv_diagnosis_date'].'</td>';
-//             $pdfContent.='<td style="border:2px solid #333;">'.$result[$s]['final_outcome'].'</td>';
-//             $pdfContent.='<td style="border:1px solid #333;">'.$result[$s]['hiv_recency_test_date'].'</td>';
-//             $pdfContent.='<td style="border:1px solid #333;">'.$result[$s]['control_line'].'</td>';
-//             $pdfContent.='<td style="border:1px solid #333;">'.$result[$s]['positive_verification_line'].'</td>';
-//             $pdfContent.='<td style="border:1px solid #333;">'.$result[$s]['long_term_verification_line'].'</td>';
-//             $pdfContent.='<td style="border:1px solid #333;">'.$result[$s]['vl_result'].'</td>';
-//             $pdfContent.='<td style="border:1px solid #333;">'.$result[$s]['vl_test_date'].'</td>';
-
-//             $pdfContent.='</tr>';
-//            }
-//            $pdfContent.='</table>';
 $i = 1;
 for ($s = 0; $s < count($result); $s++) {
-     $html = '<br/><br/>';
-     $html .= '<table style="padding:0px 2px 2px 2px;">';
+     $html = '';
+     $html .= '<table style="width:100%;">';
 
      $html .= '<tr>';
      $html .= '<td colspan="3" style="line-height:7px;"></td>';
@@ -141,7 +35,7 @@ for ($s = 0; $s < count($result); $s++) {
 
      $html .= '</tr>';
      $html .= '<tr>';
-     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . $result[$s]['sample_id'] . '</td>';
+     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . PdfService::text($result[$s]['sample_id']) . '</td>';
 
      $html .= '</tr>';
      $html .= '<tr>';
@@ -154,9 +48,9 @@ for ($s = 0; $s < count($result); $s++) {
      $html .= '<td style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">GENDER</td>';
      $html .= '</tr>';
      $html .= '<tr>';
-     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . $result[$s]['patient_id'] . '</td>';
-     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . $result[$s]['age'] . '</td>';
-     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . ucwords($result[$s]['gender']) . '</td>';
+     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . PdfService::text($result[$s]['patient_id']) . '</td>';
+     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . PdfService::text($result[$s]['age']) . '</td>';
+     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . PdfService::text(ucwords((string) $result[$s]['gender'])) . '</td>';
      $html .= '</tr>';
      $html .= '<tr>';
      $html .= '<td colspan="3" style="line-height:10px;"></td>';
@@ -168,9 +62,9 @@ for ($s = 0; $s < count($result); $s++) {
      $html .= '<td style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">PROVINCE</td>';
      $html .= '</tr>';
      $html .= '<tr>';
-     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . $result[$s]['facility_name'] . '</td>';
-     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . $result[$s]['district_name'] . '</td>';
-     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . $result[$s]['province_name'] . '</td>';
+     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . PdfService::text($result[$s]['facility_name']) . '</td>';
+     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . PdfService::text($result[$s]['district_name']) . '</td>';
+     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . PdfService::text($result[$s]['province_name']) . '</td>';
      $html .= '</tr>';
      $html .= '<tr>';
      $html .= '<td colspan="3" style="line-height:10px;"></td>';
@@ -201,7 +95,7 @@ for ($s = 0; $s < count($result); $s++) {
      $html .= '<tr>';
      $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . $common->humanDateFormat($result[$s]['sample_collection_date']) . '</td>';
      $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . $common->humanDateFormat($result[$s]['sample_receipt_date']) . '</td>';
-     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . $result[$s]['sample_name'] . '</td>';
+     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . PdfService::text($result[$s]['sample_name']) . '</td>';
      $html .= '</tr>';
      $html .= '<tr>';
      $html .= '<td colspan="4" style="line-height:10px;"></td>';
@@ -244,7 +138,7 @@ for ($s = 0; $s < count($result); $s++) {
      $html .= '</tr>';
 
      $html .= '<tr>';
-     $html .= '<td colspan="3" style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">HIV RECENCY*&nbsp;&nbsp;&nbsp;<span style="font-weight:normal;">' . $result[$s]['final_outcome'] . '</span></td>';
+     $html .= '<td colspan="3" style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">HIV RECENCY*&nbsp;&nbsp;&nbsp;<span style="font-weight:normal;">' . PdfService::text($result[$s]['final_outcome']) . '</span></td>';
      $html .= '</tr>';
 
      $html .= '<tr>';
@@ -253,7 +147,7 @@ for ($s = 0; $s < count($result); $s++) {
 
      if (isset($result[$s]['vl_result']) && !empty($result[$s]['vl_result'])) {
           $html .= '<tr>';
-          $html .= '<td colspan="3" style="line-height:11px;font-size:11px;text-align:left;">VIRAL LOAD RESULT(copies/ml)**&nbsp;&nbsp;&nbsp;<span style="font-weight:normal;">' . $result[$s]['vl_result'] . '</span></td>';
+          $html .= '<td colspan="3" style="line-height:11px;font-size:11px;text-align:left;">VIRAL LOAD RESULT(copies/ml)**&nbsp;&nbsp;&nbsp;<span style="font-weight:normal;">' . PdfService::text($result[$s]['vl_result']) . '</span></td>';
           $html .= '</tr>';
      }
 
@@ -275,7 +169,7 @@ for ($s = 0; $s < count($result); $s++) {
 
 
      $html .= '<tr>';
-     $html .= '<td  style="line-height:11px;font-size:11px;font-weight:bold;">TESTED BY&nbsp;&nbsp;:&nbsp;&nbsp;<span style="font-weight:normal;">' . $result[$s]['tester_name'] . '</span></td>';
+     $html .= '<td  style="line-height:11px;font-size:11px;font-weight:bold;">TESTED BY&nbsp;&nbsp;:&nbsp;&nbsp;<span style="font-weight:normal;">' . PdfService::text($result[$s]['tester_name']) . '</span></td>';
      $html .= '<td colspan="3" style="line-height:11px;font-size:11px;font-weight:bold;">APPROVED BY&nbsp;&nbsp;:&nbsp;&nbsp;<span style="font-weight:normal;"></span></td>';
      $html .= '</tr>';
      $html .= '<tr>';
@@ -290,13 +184,13 @@ for ($s = 0; $s < count($result); $s++) {
      $html .= '</tr>';
      $html .= '<tr>';
      $html .= '<td colspan="3">';
-     $html .= '<table>';
+     $html .= '<table style="width:100%;">';
      $html .= '<tr>';
-     $html .= '<td colspan="2" style="font-size:9px;text-align:left;width:60%;"> *Test results are based on RITA and reported as RITA Recent, Long-term or Inconclusive</td>';
-     $html .= '<td style="font-size:9px;text-align:left;">Printed on : ' . date('d-M-Y H:i:s') . '</td>';
+     $html .= '<td style="font-size:9px;text-align:left;width:70%;"> *Test results are based on RITA and reported as RITA Recent, Long-term or Inconclusive</td>';
+     $html .= '<td style="font-size:9px;text-align:left;width:30%;white-space:nowrap;">Printed on : ' . date('d-M-Y H:i:s') . '</td>';
      $html .= '</tr>';
      $html .= '<tr>';
-     $html .= '<td style="font-size:9px;text-align:left;width:60%;">**VL result is only provided for “Recent’ HIV Recency test results</td>';
+     $html .= '<td colspan="2" style="font-size:9px;text-align:left;">**VL result is only provided for “Recent’ HIV Recency test results</td>';
      $html .= '</tr>';
 
 
@@ -304,7 +198,7 @@ for ($s = 0; $s < count($result); $s++) {
      $html .= '</td>';
      $html .= '</tr>';
      $html .= '</table>';
-     $pdf->writeHTML($html);
+     $pdf->WriteHTML($html);
      if ($i < count($result)) {
           $pdf->AddPage();
      }
@@ -313,9 +207,7 @@ for ($s = 0; $s < count($result); $s++) {
 $filename = 'vlsm-result-' . date('d-M-Y-H-i-s') . '.pdf';
 $filePath = TEMP_UPLOAD_PATH . DIRECTORY_SEPARATOR . $filename;
 $downloadFile1 = TEMP_UPLOAD_PATH . DIRECTORY_SEPARATOR . $filename;
-//$pdf->Output('example_003.pdf', 'I');
-
-$pdf->Output($filePath, "F");
+$pdf->Output($filePath, 'F');
 ?>
 <div class="bg-body-light">
      <div class="content content-full">
