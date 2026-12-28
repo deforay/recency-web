@@ -10,8 +10,11 @@ return [
     // This Recency install's URL
     'domain' => 'https://recency.example.org',
     'vlsm' => [
-        // The InteLIS (VLSM) install Recency sends requests to
+        // The InteLIS (VLSM) install that checks passwords. It must use https.
         'domain' => 'https://intelis.example.org',
+        // The same value as recency.authKey in InteLIS, 32 characters or more.
+        // Users set to "Check the password in InteLIS" need it.
+        'auth-key' => '',
         // Sign-in across Recency and InteLIS. The salt must match InteLIS's
         // recency.crossloginSalt.
         'crosslogin' => false,

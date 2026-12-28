@@ -2,29 +2,87 @@
 
 namespace Application\Model;
 
-use GuzzleHttp\Client;
 use Laminas\Db\Sql\Sql;
 use Laminas\Db\Sql\Expression;
 use Laminas\Session\Container;
 use Laminas\Db\Adapter\Adapter;
 use Application\Service\CommonService;
+use Application\Service\InteLisLogin;
 use Laminas\Db\TableGateway\AbstractTableGateway;
 
 class UserTable extends AbstractTableGateway
 {
 
+    /** How long the last InteLIS password still works while InteLIS cannot be reached. */
+    private const OFFLINE_DAYS = 7;
+    private const NO_OFFLINE_PASSWORD = ['intelis_password' => null, 'intelis_verified_at' => null];
+
     protected $table = 'users';
     protected $adapter;
+    private ?InteLisLogin $inteLis;
 
-    public function __construct(Adapter $adapter)
+    public function __construct(Adapter $adapter, ?InteLisLogin $inteLis = null)
     {
         $this->adapter = $adapter;
+        $this->inteLis = $inteLis;
     }
 
     public function fetchLoginUserDetials()
     {
         $logincontainer = new Container('credo');
         return $this->select(array('user_id' => $logincontainer->userId))->current();
+    }
+
+    /**
+     * Checks a password in InteLIS or in Recency, as password_source says.
+     * Returns null when it is right, or the message for the user.
+     */
+    private function passwordError($userRow, string $password, array $configResult): ?string
+    {
+        $wrong = 'The email id or password that you entered is incorrect';
+        if (!$userRow) {
+            return $wrong;
+        }
+        $user = ['user_id' => $userRow['user_id']];
+        $newHash = fn () => (new CommonService())->passwordHash($password);
+
+        if ($userRow['password_source'] === 'intelis') {
+            $inteLis = $this->inteLis ?? new InteLisLogin($configResult['vlsm'] ?? []);
+            $answer = $inteLis->check(trim($userRow['email']), $password);
+            $isLastPassword = password_verify($password, (string) $userRow['intelis_password']);
+            // InteLIS no longer accepts the last password, so it must not work offline
+            if ($answer === InteLisLogin::RESET || ($answer === InteLisLogin::WRONG && $isLastPassword)) {
+                $this->update(self::NO_OFFLINE_PASSWORD, $user);
+            }
+            switch ($answer) {
+                case InteLisLogin::VERIFIED:
+                    $this->update(['intelis_password' => $newHash(), 'intelis_verified_at' => date('Y-m-d H:i:s')], $user);
+                    return null;
+                case InteLisLogin::LOCKED:
+                    return 'Too many failed sign-ins. Try again in 15 minutes.';
+                case InteLisLogin::RESET:
+                    return 'Sign in to InteLIS and set a new password first. Then sign in here with it.';
+                case InteLisLogin::BUSY:
+                    return 'Too many sign-ins at the moment. Try again in a minute.';
+                case InteLisLogin::UNAVAILABLE:
+                    $recent = date('Y-m-d H:i:s', strtotime('-' . self::OFFLINE_DAYS . ' days'));
+                    return $isLastPassword && (string) $userRow['intelis_verified_at'] >= $recent ? null : 'InteLIS cannot be reached to check your password. Try again later.';
+                default:
+                    return $wrong;
+            }
+        }
+
+        if ($userRow['hash_algorithm'] === 'phb') {
+            return password_verify($password, (string) $userRow['server_password']) ? null : $wrong;
+        }
+        if (
+            $userRow['hash_algorithm'] === 'sha1'
+            && hash_equals((string) $userRow['server_password'], sha1($password . $configResult['password']['salt']))
+        ) {
+            $this->update(['hash_algorithm' => 'phb', 'server_password' => $newHash()], $user);
+            return null;
+        }
+        return $wrong;
     }
 
     public function loginProcessDetails($params, $configResult)
@@ -86,35 +144,11 @@ class UserTable extends AbstractTableGateway
             // authenticates the password only, not the email in u, so a cross-login
             // must never be trusted on its own: a valid token with another user's
             // email would sign in as that user.
-            if (!$userRow || !in_array($userRow['hash_algorithm'], ['sha1', 'phb'], true)) {
+            $error = $this->passwordError($userRow, $params['loginPassword'], $configResult);
+            if ($error !== null) {
                 $userLoginHistoryDb->addUserLoginHistory($params, 'failed');
-                $alertContainer->alertMsg = 'The email id or password that you entered is incorrect';
+                $alertContainer->alertMsg = $error;
                 return 'login';
-            }
-            if ($userRow['hash_algorithm'] == 'sha1') {
-                $password = sha1($params['loginPassword'] . $configResult["password"]["salt"]);
-                if ($password == $userRow['server_password']) {
-                    $newPassword = $common->passwordHash($params['loginPassword']);
-                    $this->update(
-                        array(
-                            'hash_algorithm' => 'phb',
-                            'server_password' => $newPassword
-                        ),
-                        array('user_id' => $userRow['user_id'])
-                    );
-                } else {
-                    //User log details
-                    $userLoginHistoryDb->addUserLoginHistory($params, 'failed');
-                    $alertContainer->alertMsg = 'The email id or password that you entered is incorrect';
-                    return 'login';
-                }
-            } elseif ($userRow['hash_algorithm'] == 'phb') {
-                if (!password_verify($params['loginPassword'], $userRow['server_password'])) {
-                    //User log details
-                    $userLoginHistoryDb->addUserLoginHistory($params, 'failed');
-                    $alertContainer->alertMsg = 'The email id or password that you entered is incorrect';
-                    return 'login';
-                }
             }
 
             if ($userRow) {
@@ -131,6 +165,8 @@ class UserTable extends AbstractTableGateway
                 foreach ($ufmResult as $val) {
                     $ufmdata[] = $val['facility_id'];
                 }
+                // A session ID known before the sign-in must not work after it
+                $logincontainer->getManager()->regenerateId(true);
                 $logincontainer->userId = $userRow->user_id;
                 $logincontainer->roleId = $userRow->role_id;
                 $logincontainer->roleCode = $userRow->role_code;
@@ -393,6 +429,18 @@ class UserTable extends AbstractTableGateway
         return $rResult;
     }
 
+    /** The columns for a new password. None when the form has no password or InteLIS keeps it. */
+    private function newPassword($params, string $source): array
+    {
+        if (($params['servPass'] ?? '') === '' || $source === 'intelis') {
+            return [];
+        }
+        return [
+            'server_password' => (new CommonService())->passwordHash($params['servPass']),
+            'hash_algorithm' => 'phb'
+        ];
+    }
+
     public function updateUserDetails($params, $configResult)
     {
         $common = new CommonService();
@@ -413,25 +461,15 @@ class UserTable extends AbstractTableGateway
                 'qc_sync_in_days' => $params['noOfDays']
 
             );
-            if ($params['servPass'] != '') {
-                if (!empty($configResult['vlsm']['crosslogin']) && $configResult['vlsm']['crosslogin'] === true) {
-                    $newPass = $common->encrypt($params['servPass'], base64_decode($configResult['vlsm']['crosslogin-salt']));
-                    $client = new Client();
-                    $url = rtrim($configResult['vlsm']['domain'], "/");
-                    $result = $client->post($url . '/users/editProfileHelper.php', [
-                        'form_params' => [
-                            'u' => $params['email'],
-                            't' => $newPass
-                        ]
-                    ]);
-                    $response = json_decode($result->getBody()->getContents());
-                    if (isset($response->status) && $response->status != 'success') {
-                        error_log('VLSM profile not updated');
-                    }
-                }
-                $data['server_password'] = $common->passwordHash($params['servPass']);
-                $data['hash_algorithm'] = 'phb';
+            $before = $this->select(['user_id' => base64_decode($params['userId'])])->current();
+            $data['password_source'] = in_array($params['passwordSource'] ?? '', ['recency', 'intelis'], true)
+                ? $params['passwordSource']
+                : $before['password_source'];
+            // The offline password belongs to one InteLIS login
+            if ($data['email'] !== $before['email'] || $data['password_source'] !== $before['password_source']) {
+                $data += self::NO_OFFLINE_PASSWORD;
             }
+            $data += $this->newPassword($params, $data['password_source']);
             $this->update($data, array('user_id' => base64_decode($params['userId'])));
             $lastInsertedId = base64_decode($params['userId']);
 
@@ -458,32 +496,13 @@ class UserTable extends AbstractTableGateway
             $dbAdapter = $this->adapter;
             $sql = new Sql($dbAdapter);
             $globalDb = new GlobalConfigTable($this->adapter);
-            $password = sha1($params['password'] . $configResult["password"]["salt"]);
             /* Hash alg */
             $sQuery = $sql->select()->from(array('u' => 'users'))->where(array('email' => $params['email']));
             $sQueryStr = $sql->buildSqlString($sQuery);
             $userRow = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
-            if ($userRow['hash_algorithm'] == 'sha1') {
-                if ($password == $userRow['server_password']) {
-                    $newPassword = $common->passwordHash($params['password']);
-                    $this->update(
-                        array(
-                            'hash_algorithm' => 'phb',
-                            'server_password' => $newPassword
-                        ),
-                        array('user_id' => $userRow['user_id'])
-                    );
-                } else {
-                    $response["status"] = "fail";
-                    $response["message"] = 'The email id or password that you entered is incorrect';
-                    return $response;
-                }
-            } elseif ($userRow['hash_algorithm'] == 'phb') {
-                if (!password_verify($params['password'], $userRow['server_password'])) {
-                    $response["status"] = "fail";
-                    $response["message"] = 'The email id or password that you entered is incorrect';
-                    return $response;
-                }
+            $error = $this->passwordError($userRow, $params['password'], $configResult);
+            if ($error !== null) {
+                return ['status' => 'fail', 'message' => $error];
             }
 
             if (isset($userRow['user_id']) && $userRow['user_id'] != '' && $userRow['status'] == 'active') {
@@ -528,30 +547,14 @@ class UserTable extends AbstractTableGateway
         if (isset($params['userId']) && trim($params['userId']) != "") {
             $data = array(
                 'user_name' => $params['userName'],
-                'email' => $params['email'],
                 'alt_email' => $params['altEmail'],
                 'mobile' => $params['mobile'],
                 'alt_mobile' => $params['altMobile'],
                 'job_responsibility' => $params['JobResponse'],
                 'comments' => $params['comments'],
             );
-            if ($params['servPass'] != '' && (!empty($configResult['vlsm']['crosslogin']) && $configResult['vlsm']['crosslogin'] === true)) {
-                $client = new Client();
-                $url = rtrim($configResult['vlsm']['domain'], "/");
-                $result = $client->post($url . '/users/editProfileHelper.php', [
-                    'form_params' => [
-                        'u' => $params['email'],
-                        't' => sha1($params['servPass'] . $configResult["password"]["salt"])
-                    ]
-                ]);
-                $response = json_decode($result->getBody()->getContents());
-                if (isset($response->status) && $response->status != 'success') {
-                    error_log('VLSM profile not updated for the user->' . $params['userName']);
-                }
-                $newPass = $common->passwordHash($params['servPass']);
-                $data['server_password'] = $newPass;
-                $data['hash_algorithm'] = 'phb';
-            }
+            $user = $this->select(['user_id' => base64_decode($params['userId'])])->current();
+            $data += $this->newPassword($params, $user['password_source']);
             $updateResult = $this->update($data, array('user_id' => base64_decode($params['userId'])));
         }
         return $updateResult;

@@ -73,6 +73,11 @@ button#search_rightAll:hover, button#search_rightSelected:hover, button#search_l
                         <label class="col-sm-2 col-form-label" for="">Password</label>
                         <div class="col-sm-4">
                             <input type="password"class="form-control " id="servPass" name="servPass" placeholder="Enter the Password" title="Please enter the password">
+                            <select class="form-control mt-2" id="passwordSource" name="passwordSource" title="Choose where the password is checked">
+                                <option value="recency" <?php echo $result['password_source'] !== 'intelis' ? 'selected' : ''; ?>>Check the password in Recency</option>
+                                <option value="intelis" <?php echo $result['password_source'] === 'intelis' ? 'selected' : ''; ?>>Check the password in InteLIS</option>
+                            </select>
+                            <small class="form-text text-muted">For InteLIS, the email above must be the InteLIS login ID. When you change a user back to Recency, enter a new password.</small>
                         </div>
 
                         <label class="col-sm-2 col-form-label" for="">Mobile<span class="mandatory">*</span></label>

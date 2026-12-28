@@ -12,6 +12,7 @@ return [
     'domain' => '',
     'vlsm' => [
         'domain' => '',
+        'auth-key' => '',
         'crosslogin' => false,
         'crosslogin-salt' => ''
     ],

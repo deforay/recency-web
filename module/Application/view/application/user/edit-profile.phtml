@@ -47,7 +47,11 @@ $editAction = ' {"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sC
                         </div>
                         <label class="col-sm-2 col-form-label" for="">Password</label>
                         <div class="col-sm-4">
+                            <?php if ($result['password_source'] === 'intelis') { ?>
+                            <p class="form-control-plaintext">Change your password in InteLIS. It works here too.</p>
+                            <?php } else { ?>
                             <input type="password"class="form-control " id="servPass" name="servPass" placeholder="Enter the Password" title="Please enter the password">
+                            <?php } ?>
                         </div>
                     </div>
 
