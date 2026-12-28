@@ -2,6 +2,7 @@
 
 use Application\Service\CommonService;
 use Application\Service\PdfService;
+use Application\Service\TempFile;
 use Laminas\Session\Container;
 
 $sessionLogin = new Container('credo');
@@ -14,7 +15,6 @@ $logo = PdfService::logo(UPLOAD_PATH . DIRECTORY_SEPARATOR . 'logo_image', $glob
 $header = '<table style="width:100%;border-bottom:1px solid #000;"><tr><td style="width:27mm;">' . $logo . '</td>'
      . '<td style="text-align:center;font-size:18pt;">HIV RECENCY RESULTS</td><td style="width:27mm;"></td></tr></table>';
 $pdf = PdfService::create('P', 'Vl Result Mail', $header, '', 41);
-$downloadFile1 = '';
 $i = 1;
 for ($s = 0; $s < count($result); $s++) {
      $html = '';
@@ -204,10 +204,8 @@ for ($s = 0; $s < count($result); $s++) {
      }
      $i++;
 }
-$filename = 'vlsm-result-' . date('d-M-Y-H-i-s') . '.pdf';
-$filePath = TEMP_UPLOAD_PATH . DIRECTORY_SEPARATOR . $filename;
-$downloadFile1 = TEMP_UPLOAD_PATH . DIRECTORY_SEPARATOR . $filename;
-$pdf->Output($filePath, 'F');
+$filename = TempFile::create('vlsm-result', 'pdf');
+$pdf->Output(TempFile::newPath($filename), 'F');
 ?>
 <div class="bg-body-light">
      <div class="content content-full">
@@ -250,14 +248,14 @@ $pdf->Output($filePath, 'F');
 
                          <div class="row items-push">
                               <div class="col-lg-7 offset-lg-4">
-                                   <input type="hidden" name="pdfFile" value="<?php echo $downloadFile1; ?>" />
+                                   <input type="hidden" name="pdfFile" value="<?php echo $filename; ?>" />
                                    <input type="hidden" name="emailResultFields" value='<?php echo $formFields; ?>' />
                                    <a href="<?php echo $this->url('recency', array('action' => 'email-result')); ?>" class="btn btn-danger">Cancel</a>&nbsp;
                                    <button type="submit" class="btn btn-primary" onclick="validateNow();return false;"><i class="fa fa-fw fa-check"></i> Send</button>
                               </div>
                               <?php if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\RecencyController', 'download-result-pdf')) { ?>
                                    <div class="col-lg-7 offset-lg-4">
-                                        <p style="margin-top:10px;"><a class="send-mail" href="/recency/download-result-pdf/<?php echo $filename; ?>" style="text-decoration:none;">Click here to download the PDF</a></p>
+                                        <p style="margin-top:10px;"><a class="send-mail" href="/temporary/<?php echo $filename; ?>" style="text-decoration:none;">Click here to download the PDF</a></p>
                                    </div>
                               <?php } ?>
                          </div>

@@ -223,8 +223,8 @@ class QualityCheckService
                 }
             }
             $writer = IOFactory::createWriter($excel, 'Xlsx');
-            $filename = 'Recency-Quality-Check-Data-' . date('d-M-Y-H-i-s') . '.xlsx';
-            $writer->save(TEMP_UPLOAD_PATH . DIRECTORY_SEPARATOR . $filename);
+            $filename = TempFile::create('Recency-Quality-Check-Data', 'xlsx');
+            $writer->save(TempFile::newPath($filename));
 
             // Add event log
             $subject                = $filename;

@@ -20,6 +20,7 @@ public/uploads/*
 !public/uploads/index.php
 public/temporary/*
 !public/temporary/index.php
+data/temporary/*
 
 # Application and scheduled job logs
 data/logs/*

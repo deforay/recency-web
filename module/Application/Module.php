@@ -63,6 +63,7 @@ use Application\Model\UserLoginHistoryTable;
 use Application\Service\GlobalConfigService;
 use Application\Service\QualityCheckService;
 use Application\Controller\CaptchaController;
+use Application\Controller\TemporaryFileController;
 // Service
 
 use Application\Controller\RecencyController;
@@ -170,6 +171,10 @@ class Module implements ConfigProviderInterface
             }
             if ($isAjax) {
                 // A signed-in page's AJAX calls are not checked against the ACL, as before
+                return;
+            }
+            if (!empty($session->userId) && $controller == 'Application\Controller\TemporaryFileController') {
+                // The controller opens only files this session made
                 return;
             }
             if (empty($session) || empty($session->userId)) {
@@ -616,6 +621,13 @@ class Module implements ConfigProviderInterface
                     {
                         $commonService = $diContainer->get('CommonService');
                         return new CaptchaController($commonService);
+                    }
+                },
+                'Application\Controller\TemporaryFileController' => new class
+                {
+                    public function __invoke($diContainer)
+                    {
+                        return new TemporaryFileController();
                     }
                 },
                 'Application\Controller\CommonController' => new class

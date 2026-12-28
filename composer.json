@@ -41,7 +41,7 @@
     },
     "autoload": {
         "psr-4": {
-            "Application\\": "module/Application/src/"
+            "Application\\": "module/Application/src/Application/"
         }
     },
     "autoload-dev": {
@@ -94,5 +94,8 @@
         "platform": {
             "php": "8.3"
         }
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^12.5"
     }
 }

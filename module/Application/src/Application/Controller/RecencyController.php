@@ -570,13 +570,4 @@ class RecencyController extends AbstractActionController
             return $viewModel;
         }
     }
-
-    public function downloadResultPdfAction()
-    {
-        $id = $this->params()->fromRoute('id');
-        return new ViewModel(array(
-            'fileName' => $id
-        ));
-    }
-    
 }

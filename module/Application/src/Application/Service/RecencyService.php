@@ -353,8 +353,8 @@ class RecencyService
             }
 
             $writer = IOFactory::createWriter($excel, 'Xlsx');
-            $filename = 'Recency-Data-' . date('d-M-Y-H-i-s') . '.xlsx';
-            $writer->save(TEMP_UPLOAD_PATH . DIRECTORY_SEPARATOR . $filename);
+            $filename = TempFile::create('Recency-Data', 'xlsx');
+            $writer->save(TempFile::newPath($filename));
 
             // Add event log
             $subject                = $filename;
@@ -485,8 +485,8 @@ class RecencyService
             }
 
             $writer = IOFactory::createWriter($excel, 'Xlsx');
-            $filename = 'Recent-Infections-Data-' . date('d-M-Y-H-i-s') . '.xlsx';
-            $writer->save(TEMP_UPLOAD_PATH . DIRECTORY_SEPARATOR . $filename);
+            $filename = TempFile::create('Recent-Infections-Data', 'xlsx');
+            $writer->save(TempFile::newPath($filename));
             // Add event log
             $subject                = $filename;
             $eventType              = 'Recency Infections data-export';
@@ -595,8 +595,8 @@ class RecencyService
             }
 
             $writer = IOFactory::createWriter($excel, 'Xlsx');
-            $filename = 'Long-term-Infection-Data-' . date('d-M-Y-H-i-s') . '.xlsx';
-            $writer->save(TEMP_UPLOAD_PATH . DIRECTORY_SEPARATOR . $filename);
+            $filename = TempFile::create('Long-term-Infection-Data', 'xlsx');
+            $writer->save(TempFile::newPath($filename));
             // Add event log
             $subject                = $filename;
             $eventType              = 'Long term Infections data-export';
@@ -706,8 +706,8 @@ class RecencyService
             }
 
             $writer = IOFactory::createWriter($excel, 'Xlsx');
-            $filename = 'TAT-Report-' . date('d-M-Y-H-i-s') . '.xlsx';
-            $writer->save(TEMP_UPLOAD_PATH . DIRECTORY_SEPARATOR . $filename);
+            $filename = TempFile::create('TAT-Report', 'xlsx');
+            $writer->save(TempFile::newPath($filename));
             // Add event log
             $subject                = $filename;
             $eventType              = 'TAT report data-export';
@@ -987,8 +987,8 @@ class RecencyService
             }
 
             $writer = IOFactory::createWriter($excel, 'Xlsx');
-            $filename = 'Weekly-Report-' . date('d-M-Y-H-i-s') . '.xlsx';
-            $writer->save(TEMP_UPLOAD_PATH . DIRECTORY_SEPARATOR . $filename);
+            $filename = TempFile::create('Weekly-Report', 'xlsx');
+            $writer->save(TempFile::newPath($filename));
             // Add event log
             $subject                = $filename;
             $eventType              = 'Weekly report data-export';
@@ -1151,8 +1151,8 @@ class RecencyService
             }
 
             $writer = IOFactory::createWriter($excel, 'Xlsx');
-            $filename = 'Facility-Recency-Results-' . date('d-M-Y-H-i-s') . '.xlsx';
-            $writer->save(TEMP_UPLOAD_PATH . DIRECTORY_SEPARATOR . $filename);
+            $filename = TempFile::create('Facility-Recency-Results', 'xlsx');
+            $writer->save(TempFile::newPath($filename));
             // Add event log
             $subject                = $filename;
             $eventType              = 'Facility Recency report data-export';
@@ -1362,8 +1362,8 @@ class RecencyService
             }
 
             $writer = IOFactory::createWriter($excel, 'Xlsx');
-            $filename = 'District-Recency-Results-' . date('d-M-Y-H-i-s') . '.xlsx';
-            $writer->save(TEMP_UPLOAD_PATH . DIRECTORY_SEPARATOR . $filename);
+            $filename = TempFile::create('District-Recency-Results', 'xlsx');
+            $writer->save(TempFile::newPath($filename));
             // Add event log
             $subject                = $filename;
             $eventType              = 'District Recency report data-export';
@@ -1621,8 +1621,8 @@ class RecencyService
             }
             /* Value cell creation end */
             $writer = IOFactory::createWriter($excel, 'Xlsx');
-            $filename = 'Age-wise Infection Report-' . date('d-M-Y-H-i-s') . '.xlsx';
-            $writer->save(TEMP_UPLOAD_PATH . DIRECTORY_SEPARATOR . $filename);
+            $filename = TempFile::create('Age-wise-Infection-Report', 'xlsx');
+            $writer->save(TempFile::newPath($filename));
             // Add event log
             $subject                = $filename;
             $eventType              = 'Age-wise Infection report data-export';

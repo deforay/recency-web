@@ -88,6 +88,17 @@ return array(
                     ),
                ),
 
+               'temporary-file' => array(
+                    'type' => 'segment',
+                    'options' => array(
+                         'route' => '/temporary/:file',
+                         'constraints' => array('file' => '[A-Za-z0-9-]+\.(pdf|xlsx)'),
+                         'defaults' => array(
+                              'controller' => 'Application\Controller\TemporaryFileController',
+                              'action' => 'index',
+                         ),
+                    ),
+               ),
                'common' => array(
                     'type' => 'segment',
                     'options' => array(

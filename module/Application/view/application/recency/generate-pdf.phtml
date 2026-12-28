@@ -1,6 +1,7 @@
 <?php
 use Application\Service\CommonService;
 use Application\Service\PdfService;
+use Application\Service\TempFile;
 $common = new CommonService();
 
 $logo = PdfService::logo(UPLOAD_PATH . DIRECTORY_SEPARATOR . 'logo_image', $globalConfigResult['logo_image'], 25);
@@ -200,8 +201,8 @@ $html .='</td>';
 $html .='</tr>';
 $html.='</table>';
 $pdf->WriteHTML($html);
-$filename = 'Recency-Result-' . date('d-M-Y-H-i-s') . '.pdf';
-$pdf->Output(TEMP_UPLOAD_PATH . DIRECTORY_SEPARATOR . $filename,'F');
+$filename = TempFile::create('Recency-Result', 'pdf');
+$pdf->Output(TempFile::newPath($filename), 'F');
 echo $filename;
 
 

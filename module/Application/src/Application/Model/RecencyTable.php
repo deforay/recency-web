@@ -3,6 +3,7 @@
 namespace Application\Model;
 
 use Application\Service\CommonService;
+use Application\Service\TempFile;
 use DateInterval;
 use DateTime;
 use Laminas\Db\Adapter\Adapter;
@@ -2100,7 +2101,11 @@ class RecencyTable extends AbstractTableGateway
         $subject = $emailFormField['subject'];
         $message = $emailFormField['message'];
         $fromName = 'HIV Recency Testing';
-        $attachment = $params['pdfFile'];
+        // Only a PDF this session made can go out, never a path the browser sends
+        $attachment = TempFile::path($params['pdfFile']);
+        if ($attachment === null) {
+            return 0;
+        }
         $fromMail = $configResult["email"]["config"]["username"];
         $mailResult = 0;
         $mailResult = $tempDb->insertTempMailDetails($to, $subject, $message, $fromMail, $fromName, $cc = null, $bcc = null, $attachment);

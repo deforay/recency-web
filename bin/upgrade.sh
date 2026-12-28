@@ -73,7 +73,7 @@ SRC_DIR="${RECENCY_SRC_DIR:-/usr/local/lib/recency-web/src}"
 BACKUP_ROOT="/var/recency-web-backup"
 
 # Folders the app writes at runtime. The deploy never touches them.
-RUNTIME_DIRS=(data/cache data/logs public/uploads public/temporary backup)
+RUNTIME_DIRS=(data/cache data/logs data/temporary public/uploads public/temporary backup)
 
 # Tracked files the app rewrites. The Roles page saves role permissions to
 # config/acl.config.php, so the deploy keeps the install's copy, as it does for
