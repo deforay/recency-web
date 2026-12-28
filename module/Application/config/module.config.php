@@ -9,9 +9,6 @@
  */
 
 use Application\Command\SystemAlerts;
-use Application\Command\VlsmSendRequests;
-use Application\Command\VlsmReceiveResults;
-use Application\Command\VlsmSampleStatus;
 
 return array(
      'router' => array(
@@ -318,9 +315,6 @@ return array(
                //'Laminas\Log\LoggerAbstractServiceFactory',
           ),
           'factories' => [
-               Application\Command\VlsmSendRequests::class => Application\Command\VlsmSendRequestsFactory::class,
-               Application\Command\VlsmReceiveResults::class => Application\Command\VlsmReceiveResultsFactory::class,
-               Application\Command\VlsmSampleStatus::class => Application\Command\VlsmSampleStatusFactory::class,
                Application\Command\SendMail::class => Application\Command\SendMailFactory::class,
                Application\Command\SystemAlerts::class => Application\Command\SystemAlertsFactory::class,
           ],
@@ -362,9 +356,6 @@ return array(
      'console' => [
           'commands' => [
                'send-mail' => Application\Command\SendMail::class,
-               'vlsm-send-requests' => VlsmSendRequests::class,
-               'vlsm-receive-results' => VlsmReceiveResults::class,
-               'vlsm-sample-status' => VlsmSampleStatus::class,
                'system-alerts' => SystemAlerts::class,
           ],
      ],
@@ -389,26 +380,6 @@ return array(
      //                          'defaults' => array(
      //                               'controller' => 'Application\Controller\CronController',
      //                               'action' => 'update-outcome'
-     //                          ),
-     //                     ),
-     //                ),
-     //                'vlsm-sync' => array(
-     //                     'type'  => 'simple',
-     //                     'options' => array(
-     //                          'route'  => 'vlsm-sync',
-     //                          'defaults' => array(
-     //                               'controller' => 'Application\Controller\CronController',
-     //                               'action' => 'vlsm-sync'
-     //                          ),
-     //                     ),
-     //                ),
-     //                'vlsm-send-requests' => array(
-     //                     'type'  => 'simple',
-     //                     'options' => array(
-     //                          'route'  => 'vlsm-send-requests',
-     //                          'defaults' => array(
-     //                               'controller' => 'Application\Controller\CronController',
-     //                               'action' => 'vlsm-send-requests'
      //                          ),
      //                     ),
      //                ),

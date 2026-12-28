@@ -101,42 +101,5 @@ class VlDataController extends AbstractActionController
         }
     }
 
-    public function requestVlTestOnVlsmAction()
-    {
-        $syn = false;
-        
-        $globalConfigResult = $this->globalConfigService->getGlobalConfigAllDetails();
-        foreach ($globalConfigResult as $result) {
-            if ($result['global_name'] == 'recency_to_vlsm_sync' && $result['global_value'] == 'no') {
-                return $this->redirect()->toUrl('/vl-data');
-            }
-        }
-        /** @var Request $request */
-        $request = $this->getRequest();
-        if ($request->isPost()) {
-            $params = $request->getPost();
-            $this->recencyService->postReqVlTestOnVlsmDetails($params);
-            return $this->redirect()->toUrl('/vl-data');
-        } else {
-            $facilityResult = $this->facilitiesService->getFacilitiesAllDetails();
-
-            return new ViewModel(array(
-                'facilityResult' => $facilityResult
-            ));
-        }
-    }
-
-    public function getVlOnVlsmSampleAction()
-    {
-        /** @var Request $request */
-        $request = $this->getRequest();
-        if ($request->isPost()) {
-            $params = $request->getPost();
-            $result = $this->recencyService->getReqVlTestOnVlsmDetails($params);
-            $viewModel = new ViewModel();
-            $viewModel->setVariables(array('result' => $result))->setTerminal(true);
-            return $viewModel;
-        }
-    }
 
 }

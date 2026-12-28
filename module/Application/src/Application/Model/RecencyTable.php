@@ -559,11 +559,9 @@ class RecencyTable extends AbstractTableGateway
                 // 'kit_name'                        =>  $params['testKitName'],
                 'kit_lot_no' => $params['testKitLotNo'],
                 'kit_expiry_date' => ($params['testKitExpDate'] != '') ? $common->dbDateFormat($params['testKitExpDate']) : null,
-                'vl_request_sent' => $params['sendVlsm'] ?? 'no',
-                'vl_request_sent_date_time' => (isset($params['sendVlsm']) && $params['sendVlsm'] == 'yes') ? CommonService::getDateTime() : null,
+                'vl_request_sent' => 'no',
                 'tester_name' => $params['testerName'],
                 'vl_test_date' => ($params['vlTestDate'] != '') ? $common->dbDateFormat($params['vlTestDate']) : null,
-                'vl_lab' => ($params['isVlLab'] != '') ? $params['isViralLabText'] : null,
                 // 'vl_result'                       => ($params['vlLoadResult']!='')?$params['vlLoadResult']:NULL,
                 'sample_collection_date' => (isset($params['sampleCollectionDate']) && $params['sampleCollectionDate'] != '') ? $common->dbDateFormat($params['sampleCollectionDate']) : null,
                 'sample_receipt_date' => (isset($params['sampleReceiptDate']) && $params['sampleReceiptDate'] != '') ? $common->dbDateFormat($params['sampleReceiptDate']) : null,
@@ -2211,38 +2209,6 @@ class RecencyTable extends AbstractTableGateway
         $this->update($data, array('recency_id' => $recencyId));
     }
 
-    public function vlsmSync($sm)
-    {
-        $dbTwoAdapter = $sm->get('db1');
-        $sql1 = new Sql($dbTwoAdapter);
-
-        $dbAdapter = $this->adapter;
-        $sql = new Sql($dbAdapter);
-
-        $fQuery = $sql->select()->from(array('r' => 'recency'))
-            ->columns(array('recency_id', 'term_outcome', 'vl_result', 'sample_id'))
-            ->where(array('(vl_result="" OR vl_result IS NULL)  AND term_outcome="Assay Recent"'));
-
-        $fQueryStr = $sql->buildSqlString($fQuery);
-        $fResult = $dbAdapter->query($fQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
-
-        if (count($fResult) > 0) {
-            foreach ($fResult as $data) {
-                $fQuery = $sql1->select()->from(array('vl' => 'vl_request_form'))
-                    ->columns(array('result', 'sample_code'))
-                    ->where(array('sample_code' => $data['sample_id']));
-
-                $fQueryStr = $sql1->buildSqlString($fQuery);
-                $fResult = $dbTwoAdapter->query($fQueryStr, $dbTwoAdapter::QUERY_MODE_EXECUTE)->current();
-
-                if (isset($fResult['result']) && $fResult['result'] != '') {
-                    $this->update(array('vl_result' => $fResult['result']), array('recency_id' => $data['recency_id']));
-
-                    $this->updateFinalOutcome($data);
-                }
-            }
-        }
-    }
 
     public function getWeeklyReport($params)
     {
@@ -4669,86 +4635,6 @@ class RecencyTable extends AbstractTableGateway
         return $results;
     }
 
-    public function saveVlTestResultApi($params)
-    {
-        $common = new CommonService();
-        $responseStatus['status'] = 'fail';
-        if (isset($params['sampleId']) && $params['sampleId'] != "") {
-            $data = array(
-                'lis_vl_result' => $params['result'],
-                'lis_vl_test_date' => date('Y-m-d', strtotime($params['sampleTestedDatetime'])),
-                'lis_vl_result_entry_date' => CommonService::getDateTime()
-                // 'vl_result'           => $params['result'],
-                // 'vl_test_date'        => date('Y-m-d', strtotime($params['sampleTestedDatetime'])),
-                // 'vl_result_entry_date'  => CommonService::getDateTime()
-            );
-            $results = $this->update($data, array('sample_id' => $params['sampleId']));
-        }
-        if (isset($results) && $results > 0) {
-            $responseStatus['status'] = 'success';
-        }
-        return $responseStatus;
-    }
-
-    public function fetchReqVlTestOnVlsmDetails($params)
-    {
-        $common = new CommonService();
-        $dbAdapter = $this->adapter;
-        $sql = new Sql($dbAdapter);
-
-        $sQuery = $sql->select()->from(array('r' => 'recency'))->columns(array('recency_id', 'sample_id'))
-            ->where("vl_result IS NULL")
-            ->where(array('vl_request_sent' => 'no'));
-        $start_date = $end_date = date('Y-m-d');
-        if (isset($params['sampleTestedDates']) && trim($params['sampleTestedDates']) != '') {
-            $s_c_date = explode("to", $_POST['sampleTestedDates']);
-            if (isset($s_c_date[0]) && trim($s_c_date[0]) != "") {
-                $start_date = $common->dbDateFormat(trim($s_c_date[0]));
-            }
-            if (isset($s_c_date[1]) && trim($s_c_date[1]) != "") {
-                $end_date = $common->dbDateFormat(trim($s_c_date[1]));
-            }
-        }
-
-        if ($params['sampleTestedDates'] != '') {
-            $sQuery = $sQuery->where(array("r.sample_collection_date >='" . $start_date . "'", "r.sample_collection_date <='" . $end_date . "'"));
-        }
-        if ($params['facilityId'] != '') {
-            $sQuery->where(array('r.facility_id' => base64_decode($params['facilityId'])));
-        }
-        $sQueryStr = $sql->buildSqlString($sQuery);
-        // die($sQueryStr);
-        return $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
-    }
-
-    public function getDataBySampleId($sId)
-    {
-        $dbAdapter = $this->adapter;
-        $sql = new Sql($dbAdapter);
-        $sQuery = $sql->select()->from(array('r' => 'recency'))->columns(array(
-            'recency_id',
-            'facility_id',
-            'sample_id',
-            'patient_id',
-            'sample_collection_date',
-            'vl_result',
-            'received_specimen_type',
-            'dob',
-            'age',
-            'gender'
-        ))->where(array('sample_id' => $sId));
-        $sQueryStr = $sql->buildSqlString($sQuery);
-        return $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
-    }
-
-    public function saveRequestFlag($rId)
-    {
-        $common = new CommonService();
-        $this->update(array(
-            'vl_request_sent' => 'yes',
-            'vl_request_sent_date_time' => CommonService::getDateTime()
-        ), array('recency_id' => $rId));
-    }
 
     public function fetchKitInfo($kitNo)
     {
@@ -5181,67 +5067,6 @@ class RecencyTable extends AbstractTableGateway
         }
     }
 
-    //refer getVlRequestSentOnYes Function
-    public function getVlRequestSentOnYes()
-    {
-        $dbAdapter = $this->adapter;
-        $sql = new Sql($dbAdapter);
-
-        $fQuery = $sql->select()->from(array('r' => 'recency'))
-            ->where(array('vl_request_sent="yes"'))
-            ->limit('10');
-
-        $fQueryStr = $sql->buildSqlString($fQuery);
-
-        return $dbAdapter->query($fQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
-    }
-
-    //refer updateVlRequestSentNO Function
-    public function updateVlRequestSentNO($rId, $vlSampleCode)
-    {
-        $common = new CommonService();
-        $this->update(array(
-            'vl_request_sent' => 'no',
-            'vl_request_sent_date_time' => CommonService::getDateTime(),
-            'lis_vl_sample_code' => $vlSampleCode
-        ), array('recency_id' => $rId));
-    }
-
-    //refer updatefinalOutComeBySampleId Function
-    public function updatefinalOutComeBySampleId($data, $finaloutcome)
-    {
-        $common = new CommonService();
-        $this->update(array(
-            'vl_lab_id' => $data['labId'],
-            'vl_result' => $data['result'],
-            'vl_test_date' => $data['sampleTestingDateAtLab'],
-            'vl_result_entry_date' => date("Y-m-d H:i:s"),
-            'final_outcome' => $finaloutcome,
-            'final_outcome_updated_on' => CommonService::getDateTime()
-        ), array('sample_id' => $data['serialNo']));
-    }
-
-    //refer updateSampleStatusBySampleId Function
-    public function updateSampleStatusBySampleId($data)
-    {
-        $this->update(array(
-            'vl_sample_status' => $data['resultStatus']
-        ), array('sample_id' => $data['appSampleCode']));
-    }
-
-    //refer fetchPendingVlSampleData Function
-    public function fetchPendingVlSampleData()
-    {
-        $dbAdapter = $this->adapter;
-        $sql = new Sql($dbAdapter);
-        $sQuery = $sql->select()->from(array('r' => 'recency'))->columns(array('unique_id', 'facility_id', 'sample_collection_date', 'lis_vl_sample_code'))
-            ->join(array('f' => 'facilities'), 'f.facility_id = r.facility_id', array('facility_name'))
-            ->where(array('r.term_outcome' => 'Assay Recent'))
-            ->where(array('r.lis_vl_sample_code IS NOT NULL AND r.lis_vl_sample_code NOT like ""'))
-            ->where(array('r.vl_result is null OR r.vl_result=""'));
-        $sQueryStr = $sql->buildSqlString($sQuery);
-        return $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
-    }
 
     //refer getPendingVLResultAndInsertAlert Function
     public function getPendingVLResultAndInsertAlert()

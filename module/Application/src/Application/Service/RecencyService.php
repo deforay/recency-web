@@ -3,7 +3,6 @@
 namespace Application\Service;
 
 use Exception;
-use GuzzleHttp;
 use Laminas\Db\Sql\Sql;
 use Laminas\Session\Container;
 use Application\Model\RecencyTable;
@@ -37,11 +36,6 @@ class RecencyService
         return $recencyDb->fetchRecencyDetails($params, $acl);
     }
 
-    public function getReqVlTestOnVlsmDetails($params)
-    {
-        $recencyDb = $this->sm->get('RecencyTable');
-        return $recencyDb->fetchReqVlTestOnVlsmDetails($params);
-    }
 
     public function getSampleId()
     {
@@ -819,12 +813,6 @@ class RecencyService
         return $facilityDb->fetchLocationBasedFacility($params);
     }
 
-    public function vlsmSync()
-    {
-        /** @var RecencyTable $recencyDb */
-        $recencyDb = $this->sm->get('RecencyTable');
-        return $recencyDb->vlsmSync($this->sm);
-    }
 
     public function getWeeklyReport($params)
     {
@@ -1434,61 +1422,6 @@ class RecencyService
         return $recencyDb->UpdateMultiplePdfUpdatedDateDetails($params);
     }
 
-    public function addVlTestResultApi($params)
-    {
-        $recencyDb = $this->sm->get('RecencyTable');
-        return $recencyDb->saveVlTestResultApi($params);
-    }
-
-    public function postReqVlTestOnVlsmDetails($params)
-    {
-        try {
-            $sessionLogin = new Container('credo');
-            $data = array();
-            $check = false;
-            $recencyDb = $this->sm->get('RecencyTable');
-            $client = new GuzzleHttp\Client();
-            $configResult = $this->sm->get('Config');
-            $urlVlsm = rtrim($configResult['vlsm']['domain'], "/") . '/recency/requestVlTest.php';
-            if (isset($params['rvlsm']) && count($params['rvlsm']) > 0) {
-                foreach ($params['rvlsm'] as $sample) {
-                    $data =  $recencyDb->getDataBySampleId($sample);
-
-                    if (isset($data['sample_id']) && $data['sample_id'] != "") {
-                        $resultCart = $client->post($urlVlsm, [
-                            'form_params' => [
-                                'sampleId'            => (isset($data['sample_id']) && $data['sample_id'] != '') ? $data['sample_id'] : '',
-                                'patientId'           => (isset($data['patient_id']) && $data['patient_id'] != '') ? $data['patient_id'] : '',
-                                'isFacilityLab'       => (isset($params['isFacilityLab']) && $params['isFacilityLab'] != '') ? $params['isFacilityLab'] : '',
-                                // 'province'            => $data['province'],
-                                // 'district'            => $data['district'],
-                                'sCDate'              => (isset($data['sample_collection_date']) && $data['sample_collection_date'] != '') ? $data['sample_collection_date'] : '',
-                                // 'sampleType'          => $data['received_specimen_type'],
-                                'isVlLab'             => (isset($params['isVlLab']) && $params['isVlLab'] != '') ? $params['isVlLab'] : '',
-                                'userId'              => $sessionLogin->userId ?? '',
-                                'dob'                 => (isset($data['dob']) && $data['dob'] != '') ? $data['dob'] : '',
-                                'age'                 => (isset($data['age']) && $data['age'] != '') ? $data['age'] : '',
-                                'gender'              => (isset($data['gender']) && $data['gender'] != '') ? $data['gender'] : '',
-                                'service'             => ''
-                            ]
-                        ]);
-                        $responseCart = $resultCart->getBody()->getContents();
-                        if ($responseCart == 'success') {
-                            $recencyDb->saveRequestFlag($data['recency_id']);
-                            $check = true;
-                        }
-                    }
-                }
-
-                if ($check) {
-                    $alertContainer = new Container('alert');
-                    $alertContainer->alertMsg = 'VL Test requested successfully';
-                }
-            }
-        } catch (Exception $e) {
-            error_log('Error :' . $e->getMessage());
-        }
-    }
 
     public function getKitInfo($kitNo = "")
     {
@@ -1655,217 +1588,6 @@ class RecencyService
         return $recencyDb->checkPatientIdValidation($params);
     }
 
-    public function vlsmSendRequests()
-    {
-        try {
-            $recencyDb = $this->sm->get('RecencyTable');
-            $rResult = $recencyDb->getVlRequestSentOnYes();
-
-            if (!empty($rResult)) {
-
-                $client = new GuzzleHttp\Client();
-                $configResult = $this->sm->get('Config');
-                $authToken = $configResult['authToken'];
-                $urlVlsm = rtrim($configResult['vlsm']['domain'], "/") . '/api/v1.1/vl/save-request.php';
-                //echo $urlVlsm."     ";
-                foreach ($rResult as $data) {
-                    $dataArray = array();
-                    $dataArray[] = [
-                        'uniqueId'             => (isset($data['unique_id']) && $data['unique_id'] != '') ? $data['unique_id'] : '',
-                        'appSampleCode'        => (isset($data['sample_id']) && $data['sample_id'] != '') ? $data['sample_id'] : '',
-                        'sampleCollectionDate' => (isset($data['sample_collection_date']) && $data['sample_collection_date'] != '') ? $data['sample_collection_date'] : '',
-                        'facilityId'           => (isset($data['facility_id']) && $data['facility_id'] != '') ? $data['facility_id'] : '',
-                        'patientDob'           => (isset($data['dob']) && $data['dob'] != '') ? $data['dob'] : '',
-                        'ageInYears'           => (isset($data['age']) && $data['age'] != '') ? $data['age'] : '',
-                        'patientGender'        => (isset($data['gender']) && $data['gender'] != '') ? $data['gender'] : '',
-                        'specimenType'         => (isset($data['received_specimen_type']) && $data['received_specimen_type'] != '') ? $data['received_specimen_type'] : '',
-                        'provinceId'           => (isset($data['location_one']) && $data['location_one'] != '') ? $data['location_one'] : '',
-                        'reasonForVLTesting'   => '9999',
-                        'serialNo'             => (isset($data['sample_id']) && $data['sample_id'] != '') ? $data['sample_id'] : '',
-                        'vlResult'             => (isset($data['vl_result']) && $data['vl_result'] != '') ? $data['vl_result'] : '',
-                    ];
-                    $params = array(
-                        'appVersion' => 'v1.1',
-                        'data' => $dataArray,
-                    );
-                    $requestData = json_encode($params, JSON_PRETTY_PRINT);
-                    $dataArrayCount = count($dataArray);
-
-                    $response = $client->request('POST', $urlVlsm, [
-                        'headers' => [
-                            'Authorization' => 'Bearer ' . $authToken,
-                            'Content-Type' => 'application/json',
-                        ],
-                        'json' => $params,
-                    ]);
-                    //echo $response->getBody();
-                    $statusValue = $response->getStatusCode();
-                    $vlSampleCode = "";
-                    $jsonResponse = $response->getBody();
-                    $response = json_decode($jsonResponse, true);
-                    if ($response != '') {
-                        if ($statusValue == 200 && (isset($data['recency_id']) && $data['recency_id'] != "")) {
-                            if ($response != '' && isset($response['data']) && $response['data'] != '') {
-                                $responseData = $response['data'][0];
-                                if ($responseData != '' && isset($responseData['sampleCode'])) {
-                                    $vlSampleCode = $responseData['sampleCode'];
-                                }
-                            }
-                            $recencyDb->updateVlRequestSentNO($data['recency_id'], $vlSampleCode);
-                        }
-                        $transactionId = $response['transactionId'] ?? null;
-                        $userDb = $this->sm->get('UserTable');
-                        $user = $userDb->fetchUserDetailsByauthToken($authToken);
-                        $trackApiDb = $this->sm->get('TrackApiRequestsTable');
-                        $trackApiDb->addApiTracking($transactionId, $user['user_id'], $dataArrayCount, 'save-request', 'vl', '/api/v1.1/vl/save-request.php', $requestData, $response, 'json');
-                    }
-                }
-            }
-        } catch (Exception $e) {
-            error_log('Error :' . $e->getMessage());
-        }
-    }
-    public function VlsmReceiveResults()
-    {
-        try {
-            $recencyDb = $this->sm->get('RecencyTable');
-            $client = new GuzzleHttp\Client();
-            $configResult = $this->sm->get('Config');
-            $authToken = $configResult['authToken'];
-            $urlVlsm = rtrim($configResult['vlsm']['domain'], "/") . '/api/v1.1/vl/fetch-results.php';
-            //echo $urlVlsm."     ";
-            $rResult = $recencyDb->fetchPendingVlSampleData();
-            $sampleCodes = array();
-            $facilityIds = array();
-            $uniqueIds = array();
-            $sampleCollectionDates = array();
-            $fromAndToDate = [];
-            if (count($rResult) > 0) {
-                foreach ($rResult as $row) {
-                    if (isset($row['unique_id']) && $row['unique_id'] != '') {
-                        $uniqueIds[] = $row['unique_id'];
-                    }
-                    if (isset($row['facility_id']) && $row['facility_id'] != '') {
-                        $facilityIds[] = $row['facility_id'];
-                    }
-                    if (isset($row['sample_collection_date']) && $row['sample_collection_date'] != '') {
-                        $sampleCollectionDates[] = $row['sample_collection_date'];
-                    }
-                    if (isset($row['lis_vl_sample_code']) && $row['lis_vl_sample_code'] != '') {
-                        $sampleCodes[] = $row['lis_vl_sample_code'];
-                    }
-                }
-            }
-            if ($sampleCollectionDates !== []) {
-                $fromDate = date('Y-m-d', strtotime(min($sampleCollectionDates)));
-                $toDate = date('Y-m-d', strtotime(max($sampleCollectionDates)));
-                $fromAndToDate[] = $fromDate;
-                $fromAndToDate[] = $toDate;
-            }
-            if ($sampleCodes !== []) {
-                $params = array(
-                    'uniqueId'   => $uniqueIds,
-                    'facility' => $facilityIds,
-                    'sampleCode' => $sampleCodes,
-                    'sampleCollectionDate' => $fromAndToDate
-                );
-                $requestData = json_encode($params, JSON_PRETTY_PRINT);
-
-                $response = $client->request('GET', $urlVlsm, [
-                    'headers' => [
-                        'Authorization' => 'Bearer ' . $authToken,
-                        'Content-Type' => 'application/json',
-                    ],
-                    'json' => $params,
-                ]);
-                $jsonResponse = $response->getBody();
-                $response = json_decode($jsonResponse, true);
-
-                if ($response != '' && isset($response['data']) && $response['data'] != '') {
-                    $responseData = $response['data'];
-                    if ($response['status'] === 'success') {
-                        foreach ($responseData as $data) {
-                            $finaloutcome = '';
-                            if ((isset($data['vlResult']) && $data['vlResult'] > 1000) || (isset($data['vlResultCategory']) && $data['vlResultCategory'] == "not suppressed")) {
-                                $finaloutcome = "RITA Recent";
-                            }
-                            if ((isset($data['vlResult']) && $data['vlResult'] <= 1000) || (isset($data['vlResultCategory']) && $data['vlResultCategory'] == "suppressed")) {
-                                $finaloutcome = "Long Term";
-                            }
-                            if (isset($data['serialNo']) && $data['serialNo'] != '' && $data['serialNo'] != 'undefined' && $finaloutcome != '') {
-                                $recencyDb->updatefinalOutComeBySampleId($data, $finaloutcome);
-                            }
-                        }
-                        $transactionId = $response['transactionId'] ?? null;
-                        $userDb = $this->sm->get('UserTable');
-                        $user = $userDb->fetchUserDetailsByauthToken($authToken);
-                        $trackApiDb = $this->sm->get('TrackApiRequestsTable');
-                        $trackApiDb->addApiTracking($transactionId, $user['user_id'], count($responseData), 'fetch-results', 'vl', '/api/v1.1/vl/fetch-results.php', $requestData, $response, 'json');
-                    }
-                }
-            }
-        } catch (Exception $e) {
-            error_log('Error :' . $e->getMessage());
-        }
-    }
-    public function VlsmSampleStatus()
-    {
-        try {
-            $recencyDb = $this->sm->get('RecencyTable');
-            $client = new GuzzleHttp\Client();
-            $configResult = $this->sm->get('Config');
-            $authToken = $configResult['authToken'];
-            $urlVlsm = rtrim($configResult['vlsm']['domain'], "/") . '/api/v1.1/sample-status.php';
-            //echo $urlVlsm."     ";
-            $rResult = $recencyDb->fetchPendingVlSampleData();
-            $uniqueIds = array();
-            $sampleCodes = array();
-            if (count($rResult) > 0) {
-                foreach ($rResult as $row) {
-                    if (isset($row['unique_id']) && $row['unique_id'] != '') {
-                        $uniqueIds[] = $row['unique_id'];
-                    }
-                    if (isset($row['lis_vl_sample_code']) && $row['lis_vl_sample_code'] != '') {
-                        $sampleCodes[] = $row['lis_vl_sample_code'];
-                    }
-                }
-            }
-            if ($sampleCodes !== [] && $uniqueIds !== []) {
-                $params = array(
-                    'uniqueId'   => $uniqueIds,
-                    'sampleCode' => $sampleCodes,
-                    'testType' => 'vl',
-                );
-                $requestData = json_encode($params, JSON_PRETTY_PRINT);
-                $response = $client->request('GET', $urlVlsm, [
-                    'headers' => [
-                        'Authorization' => 'Bearer ' . $authToken,
-                        'Content-Type' => 'application/json',
-                    ],
-                    'json' => $params,
-                ]);
-                $jsonResponse = $response->getBody();
-                $response = json_decode($jsonResponse, true);
-                if ($response != '' && isset($response['data']) && $response['data'] != '') {
-                    $responseData = $response['data'];
-                    if ($response['status'] === 'success') {
-                        foreach ($responseData as $data) {
-                            if (isset($data['appSampleCode']) && $data['appSampleCode'] != '' && $data['appSampleCode'] != 'undefined') {
-                                $recencyDb->updateSampleStatusBySampleId($data);
-                            }
-                        }
-                        $transactionId = $response['transactionId'] ?? null;
-                        $userDb = $this->sm->get('UserTable');
-                        $user = $userDb->fetchUserDetailsByauthToken($authToken);
-                        $trackApiDb = $this->sm->get('TrackApiRequestsTable');
-                        $trackApiDb->addApiTracking($transactionId, $user['user_id'], count($responseData), 'sample-status', 'vl', '/api/v1.1/sample-status.php', $requestData, $response, 'json');
-                    }
-                }
-            }
-        } catch (Exception $e) {
-            error_log('Error :' . $e->getMessage());
-        }
-    }
 
     public function systemAlerts()
     {

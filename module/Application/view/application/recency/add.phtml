@@ -6,7 +6,6 @@ $configResult = $this->CustomConfig();
 $sessionLogin = new Container('credo');
 $roleCode = $sessionLogin->roleCode;
 $arr = array();
-$syn = false;
 $recencyTestResults = '';
 $recencyTestResultsBlock = 'style="display:none;"';
 $recencySampleId = $sampleId['recencyId'];
@@ -19,9 +18,6 @@ if ($roleCode == 'remote_order_user') {
 
 for ($i = 0; $i < sizeof($globalConfigResult); $i++) {
     $arr[$globalConfigResult[$i]['global_name']] = $globalConfigResult[$i]['global_value'];
-    if ($globalConfigResult[$i]['global_name'] == 'recency_to_vlsm_sync' && $globalConfigResult[$i]['global_value'] == 'yes') {
-        $syn = true;
-    }
 }
 
 $resultArr = array();
@@ -265,7 +261,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                             </div>
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Facility Name", $resultArr2) ? "showFields" : "hideFields"; ?>" for="facilityId"> Facility <?php echo (in_array("Facility Name", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Facility Name", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <select class="form-control <?php echo $facility; ?> select2" id="facilityId" name="facilityId" title="Please select the facility name" onchange="getLocationDataByFacility(); getFacilities();">
+                                                <select class="form-control <?php echo $facility; ?> select2" id="facilityId" name="facilityId" title="Please select the facility name" onchange="getLocationDataByFacility(); ">
                                                     <option value="">--Select--</option>
                                                     <?php foreach ($facilityResult['facility'] as $facility) { ?>
                                                         <option value="<?php echo base64_encode($facility['facility_id']); ?>"><?php echo $facility['facility_name']; ?></option>
@@ -639,36 +635,8 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                                         < 40</option>
                                                 </select>
                                             </div>
-                                            <?php if ($syn) { ?>
-                                                <div class="is-vl-lab col-sm-12 col-lg-12 col-md-12" style="display:none;clear:both;">
-                                                    <label class="col-sm-2 form-check-label rm-lab-req" for="sendVlsm" style=" padding-top: 35px; ">Send a Viral Load Test Request to VLSM</label>
-                                                    <div class="col-sm-4 rm-lab-req" style=" padding-top: 35px; ">
-                                                        <!-- <input type="checkbox" class="isVlLabRequired form-check-input" name="sendVlsm" id="sendVlsm" onchange="sendViralLoadTestRequest(this);" value="yes">&nbsp;Yes -->
-                                                        <select class="form-control isVlLabRequired" name="sendVlsm" id="sendVlsm" onchange="sendViralLoadTestRequest(this)">
-                                                            <option value="">-- Select -- </option>
-                                                            <option value="yes">Yes</option>
-                                                            <option value="no">No</option>
-                                                        </select>
-                                                    </div>
-                                                </div>
-                                            <?php } ?>
-
                                             <div class="col-md-12" style="display: inherit;padding-top: 30px;">
-                                                <?php if ($syn) { ?>
-                                                    <div class="col-sm-6 vlsyn" style="display:none;">
-                                                        <div class="col-sm-2">
-                                                            <label class="col-form-label" for="isFacilityLab">Viral Load Facility <span class='mandatory'>*</span></label>
-                                                            <label class="col-form-label" for="isVlLab" style=" padding-top: 35px; ">Viral Load Lab <span class='mandatory'>*</span></label>
-                                                        </div>
-
-                                                        <div class="col-sm-4">
-                                                            <select class="select2 vlsync form-control is-facility" name="isFacilityLab" id="isFacilityLab" title="Please select facility lab"></select>
-                                                            <select class="select2 vlsync form-control is-viral-lab" name="isVlLab" id="isVlLab" title="Please select viral load lab" style=" margin-top: 35px; ">-- Select --</select>
-                                                        </div>
-                                                    </div>
-                                                <?php } ?>
                                                 <div class="col-sm-6 vlResultoutcomeDiv">
-                                                    <input type="hidden" name="isViralLabText" id="isViralLabText" />
                                                     <label class="col-sm-2 col-form-label vlResultoutcome " style="visibility:hidden" for="">Final Outcome</label>
                                                     <div class="col-sm-4  vlResultoutcome" style="visibility:hidden">
                                                         <span class=" form-control " style="border:none;" id="vlResultoutcome"></span>
@@ -757,8 +725,6 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
         $('.actualresult').css('display', 'none');
         $('.actualresult-input').val('');
         $('.actualresult-input').removeClass('isRequired');
-        $('.isVlLabRequired').removeClass('isRequired');
-        $('.is-vl-lab').css('display', 'none');
         if (ctrlLine != '' && postiveLine != '' && longTermLine != '') {
             if (ctrlLine == 'absent' && postiveLine == 'absent' && longTermLine == 'absent') {
                 $(".outcome").css({
@@ -826,8 +792,6 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                 $(".outcome").css({
                     "visibility": "visible"
                 });
-                $('.is-vl-lab').css('display', 'contents');
-                $('.isVlLabRequired').addClass('isRequired');
                 updateVlResultFields('Assay Recent');
                 //$.unblockUI();
             } else if (ctrlLine == 'present' && postiveLine == 'present' && longTermLine == 'present') {
@@ -859,7 +823,6 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
             _outcomeId = $("#outcomeActual"),
             _outcomeData = $("#outcomeDataActual"),
             _color = '<?php echo $lineOutComeColor; ?>';
-        $('.is-vl-lab').css('display', 'none');
         if (_ctrl.val() != '' && _postive.val() != '' && _longTerm.val() != '') {
             if (_ctrl.val() == 'absent' && _postive.val() == 'absent' && _longTerm.val() == 'absent') {
                 _outcomeId.html('Invalid – Please Verify').css({
@@ -923,8 +886,6 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                     "visibility": "visible"
                 });
                 _outcomeData.val('Assay Recent');
-                $('.is-vl-lab').css('display', 'contents');
-                $('.isVlLabRequired').addClass('isRequired');
                 updateVlResultFields('Assay Recent');
                 //$.unblockUI();
             } else if (_ctrl.val() == 'present' && _postive.val() == 'present' && _longTerm.val() == 'present') {
@@ -946,26 +907,6 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                 "visibility": "hidden"
             });
         }
-    }
-
-    function getFacilities() {
-        // read Facility List
-        //console.log($('.is-facility').html());
-        //if ($('.is-facility').html() == "") {
-        <?php if ($syn) { ?>
-            var selectedFacility = 0
-            if ($('#facilityId').val()) {
-                selectedFacility = atob($('#facilityId').val());
-                selectedFacilityText = $("#facilityId option:selected").text();
-                $('.is-facility').html('');
-                var $newOption = $("<option selected='selected'></option>").val(selectedFacility).text(selectedFacilityText)
-
-                $('.is-facility').append($newOption).trigger('change');
-            }
-
-
-        <?php } ?>
-        //}
     }
 
     function updateVlResultFields(fieldValue = null) {
@@ -1127,9 +1068,6 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
     }
 
     jQuery(document).ready(function($) {
-        $(".is-viral-lab").change(function() {
-            $('#isViralLabText').val($("#isVlLab option:selected").html());
-        });
         if ($("#vlLoadResult")) {
             $("#vlLoadResult").on('keyup keypress blur change paste', function() {
                 if ($('#vlLoadResult').val() != $('#vlLoadResult').val().replace(/[^\d\.]/g, "")) {
@@ -1188,12 +1126,6 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
             } else {
                 $("#otherFacilityName").removeClass("isRequired").hide();
             }
-        });
-        // VLSM Facility and VLlab API select
-        $("#isFacilityLab").select2({
-            placeholder: "Select the facility",
-            width: "260px",
-            allowClear: true,
         });
         $("#facilityId").select2({
             placeholder: "Choose Facility",
@@ -1381,20 +1313,6 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                         $("#location_three").html("<option value=''>-- Select --</option><option value='other'>Other</option>");
                     }
                 });
-        }
-    }
-
-    function sendViralLoadTestRequest(obj) {
-        if ($(obj).val() == 'yes') {
-            // $('.hide-lab-req').hide(500);
-            $('.rm-lab-req').css('padding-top', '0px')
-            $('.vlsyn').css('display', 'contents');
-            $('.vlsync').addClass('isRequired');
-        } else if ($(obj).val() == 'no') {
-            $('.vlsyn').css('display', 'none');
-            $('.vlsync').removeClass('isRequired');
-            // $('.hide-lab-req').show(500);
-            $('.rm-lab-req').css('padding-top', '35px')
         }
     }
 

@@ -2,12 +2,6 @@
 
 use Laminas\Session\Container;
 
-$syn = false;
-foreach ($globalConfigResult as $result) {
-    if ($result['global_name'] == 'recency_to_vlsm_sync' && $result['global_value'] == 'yes') {
-        $syn = true;
-    }
-}
 $sessionLogin = new Container('credo');
 $roleCode = $sessionLogin->roleCode;
 $acl=$this->layout()->acl;
@@ -45,10 +39,7 @@ $acl=$this->layout()->acl;
                     <li class="breadcrumb-item">
                         <?php if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\VlDataController', 'upload-result')) { ?>
                             <a href="<?php echo $this->url('vl-data', array('action' => 'upload-result')); ?>" class="btn btn-primary pull-right" style="margin-top:-5px;"><i class="fa fa-plus"></i>&nbsp;Upload Viral Load Data</a>
-                            <?php if ($syn) { ?>
-                                <a href="<?php echo $this->url('vl-data', array('action' => 'request-vl-test-on-vlsm')); ?>" class="btn btn-primary pull-right" style="margin-top:-5px;"><i class="fa fa-file-medical-alt"></i>&nbsp;Request VL Test on VLSM</a>
-                        <?php }
-                        } ?>
+                        <?php } ?>
                     </li>
                 </ol>
             </nav>

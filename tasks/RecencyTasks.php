@@ -55,27 +55,4 @@ $schedule->run("$console system-alerts")
     ->description('Record alerts for results pending over 30 days')
     ->appendOutputTo("$logDir/cron-system-alerts.log");
 
-if (($customConfig['vlsm']['sync'] ?? false) === true && !empty($customConfig['vlsm']['domain'])) {
-    $schedule->run("$console vlsm-send-requests")
-        ->everyTenMinutes()
-        ->timezone($timezone)
-        ->preventOverlapping()
-        ->description('Send VL test requests to InteLIS')
-        ->appendOutputTo("$logDir/cron-vlsm-send-requests.log");
-
-    $schedule->run("$console vlsm-receive-results")
-        ->everyThirtyMinutes()
-        ->timezone($timezone)
-        ->preventOverlapping()
-        ->description('Fetch VL results from InteLIS')
-        ->appendOutputTo("$logDir/cron-vlsm-receive-results.log");
-
-    $schedule->run("$console vlsm-sample-status")
-        ->everyThirtyMinutes()
-        ->timezone($timezone)
-        ->preventOverlapping()
-        ->description('Fetch VL sample status from InteLIS')
-        ->appendOutputTo("$logDir/cron-vlsm-sample-status.log");
-}
-
 return $schedule;

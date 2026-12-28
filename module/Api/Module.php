@@ -21,7 +21,6 @@ use Api\Controller\TatReportController;
 use Api\Controller\TechnicalSupportController;
 use Api\Controller\TestKitInfoController;
 use Api\Controller\UpdatePasswordController;
-use Api\Controller\VlTestResultController;
 
 class Module
 {
@@ -152,14 +151,6 @@ class Module
                     {
                         $recencyService = $diContainer->get('RecencyService');
                         return new RecencySampleidController($recencyService);
-                    }
-                },
-                'Api\Controller\VlTestResultController' => new class
-                {
-                    public function __invoke($diContainer)
-                    {
-                        $recencyService = $diContainer->get('RecencyService');
-                        return new VlTestResultController($recencyService);
                     }
                 },
                 'Api\Controller\TestKitInfoController' => new class

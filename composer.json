@@ -1,7 +1,7 @@
 {
     "name": "deforay/recency-web",
     "description": "HIV Recency Web Application",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "type": "project",
     "license": "BSD-3-Clause",
     "keywords": [

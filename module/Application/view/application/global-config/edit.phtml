@@ -136,11 +136,6 @@ $allFileds2 = json_encode($formFields2);
                                 <input type="file" class="form-control logoImg" title="please choose Profile Picture" name="<?php echo $config['global_name']; ?>" id="configValue" style="display:<?php echo ($isUploadFiles == true) ? '' : 'none'; ?>">
                                 <input type="hidden" id="removeLogoImage" name="removeLogoImage" />
 
-                                <?php } else if ($config['global_name'] == 'recency_to_vlsm_sync') { ?>
-                                <select name="<?php echo $config['global_name']; ?>" id="<?php echo $config['global_name']; ?>" class="form-control isRequired">
-                                    <option value='yes' <?php echo ($config['global_value'] == 'yes') ? 'selected="selected"' : '' ?>>Yes</option>
-                                    <option value='no' <?php echo ($config['global_value'] == 'no') ? 'selected="selected"' : '' ?>> No </option>
-                                </select>
                                 <?php } else { ?>
                                 <input type="text" value="<?php echo $config['global_value']; ?>" class="form-control isRequired" id="configValue" name="<?php echo $config['global_name']; ?>" placeholder="Enter the config value" title="Please enter the config value">
                                 <input type="hidden" name="gobalConfigId[]" value="<?php echo base64_encode($config['config_id']); ?>" />

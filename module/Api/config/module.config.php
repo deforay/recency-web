@@ -217,18 +217,6 @@ return array(
                          ),
                     ),
                ),
-               'api-vl-test-result' => array(
-                    'type'  => 'segment',
-                    'options' => array(
-                         'route'  => '/api/vl-test-result[/:id]',
-                         'constraints' => array(
-                              'id'   => '[0-9]+',
-                         ),
-                         'defaults' => array(
-                              'controller' => 'Api\Controller\VlTestResultController',
-                         ),
-                    ),
-               ),
                'api-test-kit-info' => array(
                     'type'  => 'segment',
                     'options' => array(

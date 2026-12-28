@@ -32,8 +32,4 @@ class CronController extends AbstractActionController
     $this->recencyService->updateOutcome();
   }
 
-  public function vlsmSyncAction()
-  {
-    $this->recencyService->vlsmSync();
-  }
 }
