@@ -202,6 +202,9 @@ class RecencyController extends AbstractActionController
 
          $this->recencyService->UpdatePdfUpdatedDate($params['recencyId']);
          $result = $this->recencyService->getRecencyDetailsForPDF($params['recencyId']);
+         if (!$result) {
+             return $this->notFoundAction();
+         }
 
          $globalConfigResult = $this->globalConfigService->fetchGlobalConfig();
          $viewModel = new ViewModel();

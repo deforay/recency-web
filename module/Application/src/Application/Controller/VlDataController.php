@@ -81,6 +81,9 @@ class VlDataController extends AbstractActionController
         if ($request->isPost()) {
             $params = $request->getPost();
             $result = $this->recencyService->getRecentDetailsForPDF($params['recencyId']);
+            if (!$result) {
+                return $this->notFoundAction();
+            }
             $viewModel = new ViewModel();
             $viewModel->setVariables(array('result' => $result));
             $viewModel->setTerminal(true);
@@ -94,6 +97,9 @@ class VlDataController extends AbstractActionController
         if ($request->isPost()) {
             $params = $request->getPost();
             $result = $this->recencyService->getLTermDetailsForPDF($params['recencyId']);
+            if (!$result) {
+                return $this->notFoundAction();
+            }
             $viewModel = new ViewModel();
             $viewModel->setVariables(array('result' => $result));
             $viewModel->setTerminal(true);

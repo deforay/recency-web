@@ -10,6 +10,7 @@ use Laminas\Db\Adapter\Adapter;
 use Laminas\Db\Sql\Expression;
 use Laminas\Db\Sql\Predicate\Like;
 use Laminas\Db\Sql\Sql;
+use Laminas\Db\Sql\Where;
 use Laminas\Db\TableGateway\AbstractTableGateway;
 use Laminas\Session\Container;
 use Application\Model\CityTable;
@@ -640,7 +641,7 @@ class RecencyTable extends AbstractTableGateway
             ->join(array('d' => 'district_details'), 'd.district_id = r.location_two', array('district_name'), 'left')
             ->join(array('c' => 'city_details'), 'c.city_id = r.location_three', array('city_name'), 'left')
             ->join(array('st' => 'r_sample_types'), 'st.sample_id = r.received_specimen_type', array('sample_name'), 'left')
-            ->where(array('recency_id' => $recencyId));
+            ->where($this->ownSamples($recencyId, 'r.'));
 
         $sQueryStr = $sql->buildSqlString($sQuery);
         $rResult = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
@@ -2072,10 +2073,24 @@ class RecencyTable extends AbstractTableGateway
         return $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
     }
 
-    /** The numbers in a comma-separated list from the browser. Other text becomes 0, which matches no row. */
-    private static function ids(string $list): array
+    /**
+     * Limits a query to the sample IDs from the browser, in the facilities of the
+     * signed-in user. A user without a facility list sees every facility.
+     * Text that is not a number becomes 0, which matches no row.
+     */
+    private function ownSamples(mixed $ids, string $prefix = ''): Where
     {
-        return array_map('intval', explode(',', $list));
+        $where = new Where();
+        $where->in($prefix . 'recency_id', array_map('intval', explode(',', (string) $ids)));
+        if ($this->sessionLogin->facilityMap != null) {
+            $facilities = explode(',', $this->sessionLogin->facilityMap);
+            $where->nest()
+                ->in($prefix . 'facility_id', $facilities)
+                ->or
+                ->in($prefix . 'testing_facility_id', $facilities)
+                ->unnest();
+        }
+        return $where;
     }
 
     public function fetchEmailSendResult($params)
@@ -2088,9 +2103,7 @@ class RecencyTable extends AbstractTableGateway
             ->join(array('p' => 'province_details'), 'p.province_id = r.location_one', array('province_name'))
             ->join(array('d' => 'district_details'), 'd.district_id = r.location_two', array('district_name'))
             ->join(array('st' => 'r_sample_types'), 'st.sample_id = r.received_specimen_type', array('sample_name'));
-        if ($params['selectedSampleId'] != '') {
-            $sQuery->where(['r.recency_id' => self::ids($params['selectedSampleId'])]);
-        }
+        $sQuery->where($this->ownSamples($params['selectedSampleId'], 'r.'));
 
         $sQueryStr = $sql->buildSqlString($sQuery);
         return $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
@@ -2114,10 +2127,7 @@ class RecencyTable extends AbstractTableGateway
         $mailResult = 0;
         $mailResult = $tempDb->insertTempMailDetails($to, $subject, $message, $fromMail, $fromName, $cc = null, $bcc = null, $attachment);
         if ($mailResult > 0 && !empty($emailFormField['selectedSampleId'])) {
-            $recencyIds = explode(",", $emailFormField['selectedSampleId']);
-            foreach ($recencyIds as $recencyId) {
-                $this->update(array('mail_sent_status' => 'yes'), array('recency_id' => $recencyId));
-            }
+            $this->update(array('mail_sent_status' => 'yes'), $this->ownSamples($emailFormField['selectedSampleId']));
         }
         return $mailResult;
     }
@@ -4582,7 +4592,7 @@ class RecencyTable extends AbstractTableGateway
             ->join(array('p' => 'province_details'), 'p.province_id = r.location_one', array('province_name'), 'left')
             ->join(array('d' => 'district_details'), 'd.district_id = r.location_two', array('district_name'), 'left')
             ->join(array('c' => 'city_details'), 'c.city_id = r.location_three', array('city_name'), 'left')
-            ->where(array('recency_id' => $recencyId));
+            ->where($this->ownSamples($recencyId, 'r.'));
 
         $sQueryStr = $sql->buildSqlString($sQuery);
         return $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
@@ -4598,7 +4608,7 @@ class RecencyTable extends AbstractTableGateway
             ->join(array('p' => 'province_details'), 'p.province_id = r.location_one', array('province_name'), 'left')
             ->join(array('d' => 'district_details'), 'd.district_id = r.location_two', array('district_name'), 'left')
             ->join(array('c' => 'city_details'), 'c.city_id = r.location_three', array('city_name'), 'left')
-            ->where(array('recency_id' => $recencyId));
+            ->where($this->ownSamples($recencyId, 'r.'));
 
         $sQueryStr = $sql->buildSqlString($sQuery);
         return $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
@@ -4611,10 +4621,10 @@ class RecencyTable extends AbstractTableGateway
         $dbAdapter = $this->adapter;
         $sql = new Sql($dbAdapter);
         $fQuery = $sql->select()->from(array('r' => 'recency'))
-            ->where(array('(recency_id="' . $recenyId . '" )'));
+            ->where($this->ownSamples($recenyId, 'r.'));
         $fQueryStr = $sql->buildSqlString($fQuery);
         $fResult = $dbAdapter->query($fQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
-        if (!isset($fResult['result_printed_on']) && $fResult['result_printed_on'] == '') {
+        if ($fResult && $fResult['result_printed_on'] == '') {
             $results = $this->update(array('result_printed_on' => date("Y-m-d H:i:s")), array('recency_id' => $recenyId));
         } else {
             $results = "0";
@@ -4628,7 +4638,7 @@ class RecencyTable extends AbstractTableGateway
         $dbAdapter = $this->adapter;
         $sql = new Sql($dbAdapter);
         $fQuery = $sql->select()->from(array('r' => 'recency'))
-            ->where(['recency_id' => self::ids($params['selectedSampleId'])]);
+            ->where($this->ownSamples($params['selectedSampleId'], 'r.'));
         $fQueryStr = $sql->buildSqlString($fQuery);
         $fResult = $dbAdapter->query($fQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
         $results = "0";
