@@ -4635,7 +4635,7 @@ class RecencyTable extends AbstractTableGateway
         $fQueryStr = $sql->buildSqlString($fQuery);
         $fResult = $dbAdapter->query($fQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
         if ($fResult && $fResult['result_printed_on'] == '') {
-            $results = $this->update(array('result_printed_on' => date("Y-m-d H:i:s")), array('recency_id' => $recenyId));
+            $results = $this->update(array('result_printed_on' => date("Y-m-d H:i:s")), array('recency_id' => $fResult['recency_id']));
         } else {
             $results = "0";
         }
