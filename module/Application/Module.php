@@ -28,6 +28,7 @@ use Application\Model\ResourcesTable;
 use Application\Model\FacilitiesTable;
 use Application\Service\CommonService;
 use Application\Service\ListRequest;
+use Application\Service\PageAccess;
 use Application\Model\SampleTypesTable;
 use Application\Service\RecencyService;
 use Application\Model\AuditRecencyTable;
@@ -173,10 +174,6 @@ class Module implements ConfigProviderInterface
                 $response->setStatusCode(401);
                 return $response;
             }
-            if ($isAjax) {
-                // A signed-in page's AJAX calls are not checked against the ACL, as before
-                return;
-            }
             if (!empty($session->userId) && $controller == 'Application\Controller\TemporaryFileController') {
                 // The controller opens only files this session made
                 return;
@@ -212,7 +209,12 @@ class Module implements ConfigProviderInterface
                 $role = $session->roleCode;
 
 
-                if (!$acl->hasResource($resource) || (!$acl->isAllowed($role, $resource, $privilege))) {
+                if (!PageAccess::isAllowed($acl, $role, $resource, $privilege)) {
+                    if ($isAjax) {
+                        $response = $e->getResponse();
+                        $response->setStatusCode(403);
+                        return $response;
+                    }
 
                     /** @var Response $response */
                     $response = $e->getResponse();
