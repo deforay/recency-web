@@ -1,4 +1,4 @@
-<?php if(count($result)>0){ ?>
+<?php if (!empty($result['finalOutCome'])) { ?>
 <script>
 Highcharts.chart('hivViralLoad', {
     credits: {
@@ -68,7 +68,7 @@ Highcharts.chart('hivViralLoad', {
         name: '',
         data: [
             <?php foreach($result['finalOutCome'] as $key=>$val){
-                echo "['".ucwords($key)."',".$val."],";  
+                echo "['".$this->escapeJs(ucwords($key))."',".$val."],";  
              } ?>
             
         ]
@@ -78,5 +78,5 @@ Highcharts.chart('hivViralLoad', {
 });
 </script>
 <?php }else{
-    echo "<br><br><br><br><br><br><br><h2 style='text-align:center;color:#aaa'>No data available</h2>";
+    echo "<br><br><br><br><br><br><br><h2 style='text-align:center;color:#aaa'>No data for these filters</h2>";
 } ?>

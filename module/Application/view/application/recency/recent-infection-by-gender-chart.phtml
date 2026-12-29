@@ -2,7 +2,7 @@
 
 $format = $result['format'];
 
-if(count($result)>0){
+if (!empty($result['gender'])) {
 $color=['#ad7bf7','#0178b7','#898989','#cca9ff','#4fafe2','#a8a8a8','#dfd0f4','#9cd5f4','#dbd9d9'];
 ?>
 <script>
@@ -43,7 +43,7 @@ Highcharts.chart('container', {
     xAxis: {
         categories: [
             <?php  foreach($result['gender'] as $res){?>
-                    '<?php echo $res; ?>',
+                    '<?php echo $this->escapeJs($res); ?>',
                <?php } ?>
         ],
         crosshair: true,
@@ -113,14 +113,14 @@ Highcharts.chart('container', {
               foreach($result['finalOutCome'] as $seriesName => $values){
               ?>
         {
-        name: '<?php echo $seriesName;?>',
+        name: '<?php echo $this->escapeJs($seriesName); ?>',
         color : "#555",
         data: [<?php
                   foreach($values as $valueName => $count){
                     //echo $count.",";
                 ?>
                 
-                { name : '<?php echo $valueName; ?>', y: <?php echo $count; ?>, color: '<?php echo $color[$k]; ?>'}, 
+                { name : '<?php echo $this->escapeJs($valueName); ?>', y: <?php echo $count; ?>, color: '<?php echo $color[$k]; ?>'}, 
                 <?php
                 $k++;
                   }
@@ -138,5 +138,5 @@ Highcharts.chart('container', {
 });
 </script>
 <?php }else{
-    echo "<br><br><br><br><br><br><br><h2 style='text-align:center;color:#aaa'>No data available</h2>";
+    echo "<br><br><br><br><br><br><br><h2 style='text-align:center;color:#aaa'>No data for these filters</h2>";
 } ?>

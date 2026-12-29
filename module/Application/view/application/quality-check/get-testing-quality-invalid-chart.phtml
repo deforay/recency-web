@@ -1,7 +1,7 @@
 <?php
 // \Zend\Debug\Debug::dump($result['result']);die;
 $format = $result['format'];
-if (isset($result['result']) && count($result['result']) > 0) { ?>
+if (isset($result['result']['invalid'])) { ?>
     <script>
         Highcharts.chart('testingQualityChartInvalid', {
             chart: {
@@ -81,5 +81,5 @@ if (isset($result['result']) && count($result['result']) > 0) { ?>
         });
     </script>
 <?php } else {
-    echo "<br><br><br><br><br><br><br><h2 style='text-align:center;color:#aaa'>No data available</h2>";
+    echo "<br><br><br><br><br><br><br><h2 style='text-align:center;color:#aaa'>No data for these filters</h2>";
 } ?>

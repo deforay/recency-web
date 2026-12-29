@@ -3113,7 +3113,7 @@ class RecencyTable extends AbstractTableGateway
             $result['finalOutCome']['Total'][$j] = (isset($sRow['totalSamples']) && $sRow['totalSamples'] != null) ? $sRow['totalSamples'] : 0;
             $result['finalOutCome']['Assay Long Term'][$j] = (isset($sRow['assayLongTerm']) && $sRow['assayLongTerm'] != null) ? $sRow['assayLongTerm'] : 0;
             $result['finalOutCome']['Assay Recent'][$j] = (isset($sRow['assayRecent']) && $sRow['assayRecent'] != null) ? $sRow['assayRecent'] : 0;
-            $result['finalOutCome']['Assay Invaild'][$j] = (isset($sRow['assayInvalid']) && $sRow['assayInvalid'] != null) ? $sRow['assayInvalid'] : 0;
+            $result['finalOutCome']['Assay Invalid'][$j] = (isset($sRow['assayInvalid']) && $sRow['assayInvalid'] != null) ? $sRow['assayInvalid'] : 0;
             $result['testerName'][$j] = $sRow['tester_name'];
 
             $result['total'] += $result['finalOutCome']['Total'][$j];
@@ -3189,9 +3189,9 @@ class RecencyTable extends AbstractTableGateway
                 continue;
             }
 
-            $result['finalOutCome']['Assay Invaild'][$j] = (isset($sRow['inconclusive']) && $sRow['inconclusive'] != null) ? $sRow['inconclusive'] : 0;
+            $result['finalOutCome']['Assay Invalid'][$j] = (isset($sRow['inconclusive']) && $sRow['inconclusive'] != null) ? $sRow['inconclusive'] : 0;
             $result['testerName'][$j] = $sRow['tester_name'];
-            $result['total'] += $result['finalOutCome']['Assay Invaild'][$j];
+            $result['total'] += $result['finalOutCome']['Assay Invalid'][$j];
             $j++;
         }
         return $result;
@@ -3257,9 +3257,9 @@ class RecencyTable extends AbstractTableGateway
                 continue;
             }
 
-            $result['fInvalidReport']['Assay Invaild'][$j] = (isset($sRow['inconclusive']) && $sRow['inconclusive'] != null) ? $sRow['inconclusive'] : 0;
+            $result['fInvalidReport']['Assay Invalid'][$j] = (isset($sRow['inconclusive']) && $sRow['inconclusive'] != null) ? $sRow['inconclusive'] : 0;
             $result['facilityName'][$j] = $sRow['facility_name'];
-            $result['total'] += $result['fInvalidReport']['Assay Invaild'][$j];
+            $result['total'] += $result['fInvalidReport']['Assay Invalid'][$j];
             $j++;
         }
         return $result;
@@ -3315,6 +3315,7 @@ class RecencyTable extends AbstractTableGateway
         $sQueryStr = $sql->buildSqlString($sQuery);
         //\Zend\Debug\Debug::dump($sQueryStr);die;
         $rResult = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
+        $result = [];
         foreach ($rResult as $sRow) {
             $expDate = "";
             if ($sRow["kit_lot_no"] == null) {
@@ -4164,7 +4165,7 @@ class RecencyTable extends AbstractTableGateway
             //$result['finalOutCome']['Total'][$j] = (isset($sRow['totalSamples']) && $sRow['totalSamples'] != null) ? $sRow['totalSamples'] : 0;
             $result['finalOutCome']['Assay Long Term'][$j] = (isset($sRow['assayLongTerm']) && $sRow['assayLongTerm'] != null) ? round($sRow['assayLongTerm'], 2) : 0;
             $result['finalOutCome']['Assay Recent'][$j] = (isset($sRow['assayRecent']) && $sRow['assayRecent'] != null) ? round($sRow['assayRecent'], 2) : 0;
-            $result['finalOutCome']['Assay Invaild'][$j] = (isset($sRow['assayInvalid']) && $sRow['assayInvalid'] != null) ? round($sRow['assayInvalid'], 2) : 0;
+            $result['finalOutCome']['Assay Invalid'][$j] = (isset($sRow['assayInvalid']) && $sRow['assayInvalid'] != null) ? round($sRow['assayInvalid'], 2) : 0;
             $result['modality'][$j] = ($sRow["testing_facility_type_name"]) . " (N=$n)";
 
             $result['total'] += $n;

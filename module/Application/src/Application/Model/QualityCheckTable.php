@@ -469,6 +469,7 @@ class QualityCheckTable extends AbstractTableGateway
           $sQueryStr = $sql->buildSqlString($sQuery);
           //\Zend\Debug\Debug::dump($sQueryStr);die;
           $rResult = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
+          $result = [];
           foreach ($rResult as $sRow) {
                if ($sRow["tester_name"] == null) {
                     continue;
@@ -576,10 +577,8 @@ class QualityCheckTable extends AbstractTableGateway
           $result = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
 
           // To get total count from the list
-          foreach ($result as $count) {
-               $total[] = $count['total'];
-          }
-          $totalVal = array_sum($total);
+          $totalVal = array_sum(array_column($result, 'total'));
+          $totalResult = [];
           // To get format list
           if ($format == "percentage") {
                foreach ($result as $count) {
@@ -627,10 +626,8 @@ class QualityCheckTable extends AbstractTableGateway
           $result = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
 
           // To get total count from the list
-          foreach ($result as $count) {
-               $total[] = $count['total'];
-          }
-          $totalVal = array_sum($total);
+          $totalVal = array_sum(array_column($result, 'total'));
+          $totalResult = [];
           // To get format list
           if ($format == "percentage") {
                foreach ($result as $count) {
@@ -942,9 +939,9 @@ class QualityCheckTable extends AbstractTableGateway
           foreach ($rResult as $aRow) {
 
                $row = array();
-               $row[] = ucwords($aRow['facility_name']);
-               $row[] = ucwords($aRow['kit_lot_no']);
-               $row[] = $aRow['district_name'];
+               $row[] = htmlspecialchars(ucwords($aRow['facility_name'] ?? ''));
+               $row[] = htmlspecialchars(ucwords($aRow['kit_lot_no'] ?? ''));
+               $row[] = htmlspecialchars((string) $aRow['district_name']);
                $row[] = round($aRow['pass'], 2);
 
                $output['aaData'][] = $row;

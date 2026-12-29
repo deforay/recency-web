@@ -1,4 +1,4 @@
-<?php if(count($result)>0){
+<?php if (!empty($result['testerName'])) {
     $n=count($result['testerName']);
     if($n>4){
         $max='4';
@@ -42,12 +42,12 @@ Highcharts.chart('finalOutcomeChart', {
     xAxis: {
         categories: [
             <?php  foreach($result['testerName'] as $res){?>
-                    '<?php echo $res; ?>',
+                    '<?php echo $this->escapeJs($res); ?>',
                <?php } ?>
         ],
         crosshair: true,
         min: 0,
-        max: '<?php echo $max; ?>',
+        max: <?php echo (int) $max; ?>,
         scrollbar: {
             enabled: true
         },
@@ -102,7 +102,7 @@ Highcharts.chart('finalOutcomeChart', {
               foreach($result['finalOutCome'] as $key=>$condition){
               ?>
         {
-        name: '<?php echo $key;?>',
+        name: '<?php echo $this->escapeJs($key); ?>',
         data: [<?php
                   foreach($condition as $count){
                     echo $count.",";
@@ -119,5 +119,5 @@ Highcharts.chart('finalOutcomeChart', {
 });
 </script>
 <?php }else{
-    echo "<br><br><br><br><br><br><br><h2 style='text-align:center;color:#aaa'>No data available</h2>";
+    echo "<br><br><br><br><br><br><br><h2 style='text-align:center;color:#aaa'>No data for these filters</h2>";
 } ?>

@@ -2,7 +2,7 @@
 
 $format = $result['format'];
 
-if(count($result)>0){
+if (!empty($result['finalOutCome'])) {
 ?>
 <script>
 Highcharts.chart('infectionByAge', {
@@ -37,7 +37,7 @@ Highcharts.chart('infectionByAge', {
     xAxis: {
         categories: [
             <?php  foreach($result['ageGroup'] as $res){?>
-                    '<?php echo $res; ?>',
+                    '<?php echo $this->escapeJs($res); ?>',
                <?php } ?>
         ],
         crosshair: true,
@@ -98,7 +98,7 @@ Highcharts.chart('infectionByAge', {
               foreach($result['finalOutCome'] as $key=>$condition){
               ?>
         {
-        name: '<?php echo $key;?>',
+        name: '<?php echo $this->escapeJs($key); ?>',
         data: [<?php
                   foreach($condition as $count){
                 ?>
@@ -120,5 +120,5 @@ Highcharts.chart('infectionByAge', {
 });
 </script>
 <?php }else{
-    echo "<br><br><br><br><br><br><br><h2 style='text-align:center;color:#aaa'>No data available</h2>";
+    echo "<br><br><br><br><br><br><br><h2 style='text-align:center;color:#aaa'>No data for these filters</h2>";
 } ?>

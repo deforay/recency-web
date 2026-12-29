@@ -1,4 +1,4 @@
-<?php if(count($result)>0){ ?>
+<?php if (!empty($result)) { ?>
 <script>
 // Build the chart
 Highcharts.chart('qualityCheckVolume', {
@@ -64,7 +64,7 @@ Highcharts.chart('qualityCheckVolume', {
             <?php
 				foreach($result as $key=>$val){
 					?>
-					{name:'<?php echo ucwords($key);?>',y:<?php echo $val;?>},
+					{name:'<?php echo $this->escapeJs(ucwords($key)); ?>',y:<?php echo $val;?>},
 					<?php
 				}
 			?>
@@ -73,5 +73,5 @@ Highcharts.chart('qualityCheckVolume', {
 });
 </script>
 <?php }else{
-    echo "<br><br><br><br><br><br><br><h2 style='text-align:center;color:#aaa'>No data available</h2>";
+    echo "<br><br><br><br><br><br><br><h2 style='text-align:center;color:#aaa'>No data for these filters</h2>";
 } ?>

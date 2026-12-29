@@ -1,6 +1,6 @@
 <?php
 $format = $result['format'];
-if (isset($result['result']) && count($result['result']) > 0) {
+if (!empty($result['result'])) {
     $n=count($result['result']);
     if($n>4){
         $max='4';
@@ -39,12 +39,12 @@ if (isset($result['result']) && count($result['result']) > 0) {
 
             xAxis: {
                 categories: [
-                    <?php foreach ($result['result'] as $key=>$res) { ?> '<?php echo $key; ?>',
+                    <?php foreach ($result['result'] as $key=>$res) { ?> '<?php echo $this->escapeJs($key); ?>',
                     <?php } ?>
                 ],
                 crosshair: true,
                 min: 0,
-                max: '<?php echo $max; ?>',
+                max: <?php echo (int) $max; ?>,
                 scrollbar: {
                     enabled: true
                 },
@@ -112,5 +112,5 @@ if (isset($result['result']) && count($result['result']) > 0) {
         });
     </script>
 <?php } else {
-    echo "<br><br><br><br><br><br><br><h2 style='text-align:center;color:#aaa'>No data available</h2>";
+    echo "<br><br><br><br><br><br><br><h2 style='text-align:center;color:#aaa'>No data for these filters</h2>";
 } ?>

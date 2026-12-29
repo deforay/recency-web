@@ -1,5 +1,5 @@
 <?php
-$per = (($result['minimum'] * 100) / $result['total']);
+$per = $result['total'] > 0 ? ($result['minimum'] * 100) / $result['total'] : 0;
 ?>
 <script>
     var gaugeOptions = {
@@ -36,7 +36,7 @@ $per = (($result['minimum'] * 100) / $result['total']);
     };
 
     // The speed gauge
-    var chartSpeed = Highcharts.chart('<?php echo $result['bind'];?>', Highcharts.merge(gaugeOptions, {
+    var chartSpeed = Highcharts.chart('<?php echo $this->escapeJs($result['bind']); ?>', Highcharts.merge(gaugeOptions, {
         yAxis: {
             min: 0,
             max: 100,

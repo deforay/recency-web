@@ -1,6 +1,6 @@
 <?php 
 $format = $result['format'];
-if(count($result)>0){
+if (!empty($result['date'])) {
 ?>
 <script>
 Highcharts.chart('recentInfectionBySex', {
@@ -15,7 +15,7 @@ Highcharts.chart('recentInfectionBySex', {
             categories: [<?php
                     if (isset($result['date']) && count($result['date']) > 0) {
                         foreach ($result['date'] as $date) {
-                            echo "'" . $date . "',";
+                            echo "'" . $this->escapeJs($date) . "',";
                         }
                     }
     ?>]
@@ -99,5 +99,5 @@ Highcharts.chart('recentInfectionBySex', {
 });
 </script>
 <?php }else{
-    echo "<br><br><br><br><br><br><br><h2 style='text-align:center;color:#aaa'>No data available</h2>";
+    echo "<br><br><br><br><br><br><br><h2 style='text-align:center;color:#aaa'>No data for these filters</h2>";
 } ?>
