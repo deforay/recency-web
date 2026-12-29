@@ -1,5 +1,3 @@
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.4.0/dist/leaflet.css" integrity="sha512-puBpdR0798OZvTTbP4A8Ix/l+A4dHDD0DGqYW6RQ+9jxkRFclaxxQb/SJAWZfWAkuyeQUytO7+7N4QKrDh+drA==" crossorigin="" />
-
 <?php
 
 use Laminas\Session\Container;
@@ -39,29 +37,29 @@ $currentDate = date('d-M-Y');
 	<div class="row sticky-div" style=" position: sticky; top: 70px; z-index: 3;background: #f0f8ffbf;margin-bottom: 20px; ">
 		<div class="form-group row" style="border: 1px solid #80808069;margin: 0px !important;padding: 15px 0px;">
 			<div class="col-sm-4" style=" margin-top:10px;">
-				<input type="text" id="sampleTestedDates" name="sampleTestedDates" class="form-control" placeholder="Select Date Range" readonly style="background:#fff;" value="" />
+				<input type="text" id="sampleTestedDates" name="sampleTestedDates" class="form-control" placeholder="Select the date range" readonly style="background:#fff;" value="" />
 			</div>
 			<?php
 			foreach ($globalConfigResult as $config) { ?>
 				<?php if ($config['global_name'] == 'location_one' || $config['global_name'] == 'location_two' || $config['global_name'] == 'location_three') { ?>
 					<div class="col-sm-2" style=" margin-top: 10px;width:100%; ">
-						<select class="form-control" id="<?php echo $config['global_name']; ?>" name="<?php echo $config['global_name']; ?>" title="Please enter the <?php echo lcfirst($config['global_value']); ?>" onchange="getLocationDeatils('<?php echo $config["global_name"]; ?>');">
+						<select class="form-control" id="<?php echo $config['global_name']; ?>" name="<?php echo $config['global_name']; ?>" title="Enter the <?php echo $this->escapeHtmlAttr(lcfirst($config['global_value'])); ?>." onchange="getLocationDeatils('<?php echo $config["global_name"]; ?>');">
 							<option value="">-- Select --</option>
 						</select>
 					</div>
 			<?php }
 			} ?>
 			<div class="col-sm-2" style=" margin-top: 10px; ">
-				<select class="form-control" id="facilityId" name="facilityId" title="Please choose facility" style="width:100%;">
+				<select class="form-control" id="facilityId" name="facilityId" title="Select the facility." style="width:100%;">
 					<option value="">-- Select --</option>
 				</select>
 			</div>
 
 			<div class="col-sm-2" style=" margin-top: 10px; ">
-				<select class="form-control" id="testingFacility" name="testingFacility" title="Please select testing facility name" style="width:100%;">
+				<select class="form-control" id="testingFacility" name="testingFacility" title="Select the testing facility name." style="width:100%;">
 					<option value=""> -- Select-- </option>
 					<?php foreach ($facilityResult['facilityTest'] as $facilityRow) { ?>
-						<option value="<?php echo $facilityRow['facility_id']; ?>"><?php echo ucwords($facilityRow['facility_name']); ?></option>
+						<option value="<?php echo $facilityRow['facility_id']; ?>"><?php echo $this->escapeHtml(ucwords($facilityRow['facility_name'])); ?></option>
 					<?php } ?>
 				</select>
 			</div>
@@ -138,121 +136,18 @@ $currentDate = date('d-M-Y');
 			</div>
 		</div>
 	</div>
-	<div class="row" style=" border: 1px solid #8080806b; background: aliceblue;margin-bottom: 20px; ">
-		<div class="col-md-12">
-			<h2 class="content-heading">
-				<i class="fa fa-angle-right text-muted mr-1"></i> Map (feature is under development)
-			</h2>
-			<div class="block block-rounded block-bordered">
-				<div class="block-content block-content-full">
-					<div id="mapid" style="height: 480px;z-index: 1;"></div>
-				</div>
-			</div>
-		</div>
-	</div>
-	<div class="row" style=" border: 1px solid #8080806b; background: aliceblue;margin-bottom: 20px; ">
-		<div class="col-md-12">
-			<h2 class="content-heading">
-				<i class="fa fa-angle-right text-muted mr-1"></i> # of Recent (feature is under development)
-			</h2>
-			<div class="block block-rounded block-bordered">
-				<div class="block-content block-content-full">
-					<div id="circleMap" style="height: 600px;z-index:1;"></div>
-				</div>
-			</div>
-		</div>
-	</div>
 </div>
 
 <script src="https://code.highcharts.com/stock/highstock.js"></script>
 <script src="<?php echo $this->basePath() . '/assets/js/exporting.js'; ?>"></script>
 <script src="<?php echo $this->basePath() . '/assets/js/export-data.js'; ?>"></script>
 
-<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB2D8wrWMY3XZnuHO6C31uq90JiuaFzGws"></script>
-<script src="<?php echo $this->basePath() . '/assets/_es6/pages/be_comp_maps_google.js'; ?>"></script>
-<script src="<?php echo $this->basePath() . '/assets/js/plugins/gmaps/gmaps.min.js'; ?>"></script>
-<script src="<?php echo $this->basePath() . '/assets/js/pages/be_comp_maps_google.min.js'; ?>"></script>
-<script src="https://unpkg.com/leaflet@1.4.0/dist/leaflet.js" integrity="sha512-QVftwZFqvtRNi0ZyCtsznlKSWOStnDORoefr1enyq5mVL4tmKB3S/EnC3rRJcxCPavG10IcrVGSmPh6Qw5lwrg==" crossorigin=""></script>
 <script type="text/javascript">
 	var hidebtn = true; 
-	var mymap = L.map('mapid').setView([-1.9565912, 30.0595336], 14);
-	var citymap = {
-        Butare: {
-          center: {lat: -2.608007, lng: 29.735934},
-          population: 27800
-        },
-        Kibungo: {
-          center: {lat: -2.161069, lng: 30.544063},
-          population: 57800
-        },
-        Ruhengeri: {
-          center: {lat: -1.503175, lng: 29.631295},
-          population: 07800
-        },
-        Gitarama: {
-          center: {lat: -2.082385, lng: 29.717131},
-          population: 47800
-        },
-        Kigarama: {
-          center: {lat: -1.980945, lng: 30.071184},
-          population: 25800
-        },
-        Musasa: {
-          center: {lat: -1.819176, lng: 29.850755},
-          population: 37800
-        }
-	};
-	function initMapMarkers() {
-		var map = new google.maps.Map(document.getElementById('circleMap'), {
-          zoom: 8,
-          center: {lat: -1.986817, lng: 29.952009},
-          mapTypeId: 'roadmap'
-        });
-
-        for (var city in citymap) {
-          var cityCircle = new google.maps.Circle({
-            strokeColor: '#FF0000',
-            strokeOpacity: 0.8,
-            strokeWeight: 2,
-            fillColor: '#FF0000',
-            fillOpacity: 0.35,
-            map: map,
-            center: citymap[city].center,
-            radius: Math.sqrt(citymap[city].population) * 100
-          });
-        }
-        /* if (jQuery('#circleMap').length) {
-            new GMaps({
-                div: '#circleMap',
-                lat: 48.8566,
-                lng: 2.3522,
-                zoom: 11,
-                scrollwheel: false
-            }).addMarkers([
-                {lat: 48.79, lng: 2.31, title: 'Map Marker #1', animation: google.maps.Animation.DROP, infoWindow: {content: 'Map Marker #1'}},
-                {lat: 48.88, lng: 2.42, title: 'Map Marker #2', animation: google.maps.Animation.DROP, infoWindow: {content: 'Map Marker #2'}},
-                {lat: 48.90, lng: 2.36, title: 'Map Marker #3', animation: google.maps.Animation.DROP, infoWindow: {content: 'Map Marker #3'}},
-                {lat: 48.79, lng: 2.39, title: 'Map Marker #4', animation: google.maps.Animation.DROP, infoWindow: {content: 'Map Marker #4'}},
-                {lat: 48.77, lng: 2.44, title: 'Map Marker #5', animation: google.maps.Animation.DROP, infoWindow: {content: 'Map Marker #5'}}
-            ]);
-		} */
-	}
-	
-	L.tileLayer('https://api.tiles.mapbox.com/v4/{id}/{z}/{x}/{y}.png?access_token=pk.eyJ1IjoibWFwYm94IiwiYSI6ImNpejY4NXVycTA2emYycXBndHRqcmZ3N3gifQ.rJcFIG214AriISLbB6B5aw', {
-		maxZoom: 18,
-		attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors, ' +
-			'<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC-BY-SA</a>, ' +
-			'Imagery &copy; <a href="https://www.mapbox.com/">Mapbox</a>',
-		id: 'mapbox.streets'
-	}).addTo(mymap);
-
-	L.marker([-1.9565912, 30.0595336]).addTo(mymap);
-
 	/* Table initialisation */
 	oTable = null;
 	$(document).ready(function() {
 		$('#page-container').removeClass('sidebar-o');
-		initMapMarkers();
 		$("#location_one").select2({
 			placeholder: "Choose Province",
 			allowClear: true,
