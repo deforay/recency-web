@@ -10,6 +10,7 @@ use DateTime;
 use Laminas\Db\Adapter\Adapter;
 use Laminas\Db\Sql\Expression;
 use Laminas\Db\Sql\Predicate\Like;
+use Laminas\Db\Sql\Predicate\PredicateSet;
 use Laminas\Db\Sql\Sql;
 use Laminas\Db\Sql\Where;
 use Laminas\Db\TableGateway\AbstractTableGateway;
@@ -49,29 +50,30 @@ class RecencyTable extends AbstractTableGateway
 
         $sessionLogin = new Container('credo');
         // We only want samples which do not have Manifest generated (manifest_id is blank or null) AND are not yet tested (term_outcome is blank or null)
+        $where = [];
         $whereCondition = "(manifest_id='' OR manifest_id IS NULL) AND (term_outcome='' OR term_outcome IS NULL) AND (sample_id not like '' AND sample_id IS NOT NULL)";
 
         if ($sessionLogin->facilityMap != null) {
             $whereCondition .= ' AND facility_id IN (' . $sessionLogin->facilityMap . ') ';
         }
         if (!empty($testingFacilityId)) {
-            $whereCondition .= ' AND testing_facility_id = ' . $testingFacilityId;
+            $where['testing_facility_id'] = $testingFacilityId;
         }
 
-        return $this->select($whereCondition)->toArray();
+        return $this->select([$whereCondition] + $where)->toArray();
     }
 
     public function fetchSamplesByManifestId($manifestId)
     {
 
         $sessionLogin = new Container('credo');
-        $whereCondition = "(manifest_id='$manifestId')";
+        $where = ['manifest_id' => $manifestId];
 
         if ($sessionLogin->facilityMap != null) {
-            $whereCondition .= ' AND  facility_id IN (' . $sessionLogin->facilityMap . ') ';
+            $where[] = 'facility_id IN (' . $sessionLogin->facilityMap . ')';
         }
 
-        return $this->select($whereCondition)->toArray();
+        return $this->select($where)->toArray();
     }
 
     public function fetchRecencyDetails($parameters, $acl)
@@ -627,7 +629,7 @@ class RecencyTable extends AbstractTableGateway
         $dbAdapter = $this->adapter;
         $sql = new Sql($dbAdapter);
         $sQuery = $sql->select()->from('recency')
-            ->where("(sample_id = '$sampleId' OR patient_id = '$sampleId')");
+            ->where(['sample_id' => (string) $sampleId, 'patient_id' => (string) $sampleId], PredicateSet::OP_OR);
         $sQueryStr = $sql->buildSqlString($sQuery); // Get the string of the Sql, instead of the Select-instance
         return $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
     }
@@ -1317,8 +1319,8 @@ class RecencyTable extends AbstractTableGateway
 
         $sQuery = $sql->select()->from(array('r' => 'recency'))
             ->columns(array('tester_name'))
-            ->where('(tester_name like "%' . $strSearch . '%" OR tester_name like "%' . $strSearch . '%")')
             ->limit('100');
+        $sQuery->where->like('tester_name', '%' . $strSearch . '%');
 
         $sQueryStr = $sql->buildSqlString($sQuery);
         $rResult = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
@@ -5055,7 +5057,7 @@ class RecencyTable extends AbstractTableGateway
         if (isset($params['recencyTestDate']) && $params['recencyTestDate'] != null) {
             $recencyTestDate = $common->dbDateFormat($params['recencyTestDate']);
             $sQuery = $sql->select()->from(array('t' => 'test_kit_information'))
-                ->where("kit_expiry_date >= '$recencyTestDate'")
+                ->where(['kit_expiry_date >= ?' => $recencyTestDate])
                 ->where(array('status' => 'active'));
             $sQueryStr = $sql->buildSqlString($sQuery);
             return $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();

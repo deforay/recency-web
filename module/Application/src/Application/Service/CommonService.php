@@ -117,25 +117,25 @@ class CommonService
           return count(iterator_to_array($sql->prepareStatementForSqlObject($select)->execute(), false));
      }
 
+     /** Turns 01-Dec-2026 into 2026-12-01. Many queries put the result into SQL, so a day or a year that is not a number is left out. The database refuses the incomplete date. */
      public function dbDateFormat($date)
      {
           if (!isset($date) || $date == null || $date == "" || $date == "0000-00-00") {
                return "0000-00-00";
           } else {
                $dateArray = explode('-', $date);
-               if (count($dateArray) == 0) {
-                    return;
-               }
-               $newDate = $dateArray[2] . "-";
+               [$day, $month, $year] = array_map('trim', $dateArray + ['', '', '']);
+               $day = ctype_digit($day) ? $day : '';
+               $year = ctype_digit($year) ? $year : '';
 
                $monthsArray = array('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec');
                $mon = 1;
-               $mon += array_search(ucfirst($dateArray[1]), $monthsArray);
+               $mon += array_search(ucfirst($month), $monthsArray);
 
                if (strlen($mon) == 1) {
                     $mon = "0" . $mon;
                }
-               return $newDate .= $mon . "-" . $dateArray[0];
+               return $year . "-" . $mon . "-" . $day;
           }
      }
 

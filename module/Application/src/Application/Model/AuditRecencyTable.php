@@ -3,6 +3,7 @@
 namespace Application\Model;
 
 use Laminas\Db\Adapter\Adapter;
+use Laminas\Db\Sql\Predicate\PredicateSet;
 use Laminas\Db\Sql\Sql;
 use Laminas\Db\TableGateway\AbstractTableGateway;
 use Laminas\Db\Sql\Expression;
@@ -46,7 +47,7 @@ class AuditRecencyTable extends AbstractTableGateway
         $response['currentRecord'] = $recencyDb->fetchRecencyDetailsBySampleId($sampleCode);
         if (isset($sampleCode) && $sampleCode != '') {
             $sQuery = $sql->select()->from(array('a' => 'audit_recency'))
-                ->where("(sample_id = '$sampleCode' OR patient_id = '$sampleCode')");
+                ->where(['sample_id' => $sampleCode, 'patient_id' => $sampleCode], PredicateSet::OP_OR);
             $sQueryStr = $sql->buildSqlString($sQuery);
             $response['auditInfo'] = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
         } else {
