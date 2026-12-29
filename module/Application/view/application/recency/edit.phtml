@@ -481,8 +481,8 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
 												<select class="form-control section2" id="maritalStatus" name="maritalStatus" title="Select the marital status.">
 													<option value="">--Select--</option>
 													<option value="never_married" <?php echo ($result['marital_status'] == 'never_married') ? 'selected="selected"' : ''; ?>>Never Married</option>
-													<option value="married_cohabited" <?php echo ($result['marital_status'] == 'married_cohabited') ? 'selected="selected"' : ''; ?>>Married or cohabiting</option>
-													<option value="married_cohabiting" <?php echo ($result['marital_status'] == 'married_cohabiting') ? 'selected="selected"' : ''; ?>>Married or cohabiting</option>
+													<option value="married_cohabited" <?php echo ($result['marital_status'] == 'married_cohabited') ? 'selected="selected"' : ''; ?>>Married, cohabited</option>
+													<option value="married_cohabiting" <?php echo ($result['marital_status'] == 'married_cohabiting') ? 'selected="selected"' : ''; ?>>Married, cohabiting</option>
 													<option value="widow" <?php echo ($result['marital_status'] == 'widow') ? 'selected="selected"' : ''; ?>>Widowed</option>
 													<option value="divorce_separated" <?php echo ($result['marital_status'] == 'divorce_separated') ? 'selected="selected"' : ''; ?>>Divorced or separated</option>
 												</select>
@@ -1230,7 +1230,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
 			$("#vlLoadResult").on('keyup keypress blur change paste', function() {
 				if ($('#vlLoadResult').val() != $('#vlLoadResult').val().replace(/[^\d\.]/g, "")) {
 					$('#vlLoadResult').val('');
-					alert('Enter the viral load result as a number.')
+					alert('Enter the viral load result as a number.', 'err')
 				}
 			});
 		}

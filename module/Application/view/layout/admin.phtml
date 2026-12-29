@@ -294,15 +294,7 @@ $recentActivity = "";
           });
           $(function() {
 
-               <?php
-               if (isset($alertContainer->alertMsg) && $alertContainer->alertMsg != "") {
-               ?>
-                    alert("<?php echo $alertContainer->alertMsg; ?>");
-               <?php
-                    $alertContainer->alertMsg = "";
-                    unset($alertContainer->alertMsg);
-               }
-               ?>
+               <?php include __DIR__ . '/_message.phtml'; ?>
           });
           jQuery(".checkNum").keydown(function(e) {
                // Allow: backspace, delete, tab, escape, enter and .

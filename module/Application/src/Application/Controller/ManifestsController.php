@@ -103,6 +103,7 @@ class ManifestsController extends AbstractActionController
         if (count($result) == 0) {
             $alertContainer = new Container('alert');
             $alertContainer->alertMsg = 'The manifest has no samples. Add samples, then print it.';
+            $alertContainer->alertType = 'err';
             return $this->redirect()->toRoute('manifests');
         }
         // \Zend\Debug\Debug::dump($result);die;

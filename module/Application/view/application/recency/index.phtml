@@ -510,7 +510,7 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
             function(data) {
                 if (data == "" || data == null || data == undefined) {
                     $.unblockUI();
-                    alert('The file could not be created. Try again.');
+                    alert('The file could not be created. Try again.', 'err');
                 } else {
                     $.unblockUI();
                     document.location.href = '/temporary/' + data;
@@ -526,7 +526,7 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
             function(data) {
                 if (data == "" || data == null || data == undefined) {
                     $.unblockUI();
-                    alert('The file could not be created. Try again.');
+                    alert('The file could not be created. Try again.', 'err');
                 } else {
                     $.unblockUI();
                     window.open('/temporary/' + data, 'blank');

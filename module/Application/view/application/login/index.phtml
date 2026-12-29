@@ -28,6 +28,7 @@ $configResult = $this->CustomConfig();
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito+Sans:300,400,400i,600,700">
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
     <link rel="stylesheet" href="<?php echo $this->basePath() . '/assets/css/dashmix.min.css' ?>" rel="stylesheet">
+    <link rel="stylesheet" href="<?php echo $this->basePath() . '/assets/css/alert.css' ?>">
 
     <!-- You can include a specific file from css/themes/ folder to alter the default color theme of the template. eg: -->
     <!-- <link rel="stylesheet" id="css-theme" href="assets/css/themes/xwork.min.css"> -->
@@ -78,7 +79,7 @@ $configResult = $this->CustomConfig();
                                                 </div>
                                                 <div class="col-md-7">
 
-                                                    <input type="text" class="pull-right form-control isRequired" placeholder="Enter the text from the image" id="challengeResponse" title="Enter the text from the image." maxlength="5" />
+                                                    <input type="text" class="pull-right form-control isRequired" placeholder="Text in the image" id="challengeResponse" title="Enter the text from the image." maxlength="5" />
                                                     &nbsp;<a id="captcha-reload" href="javascript:getCaptcha('capDiv');">Get a new image</a>
 
                                                 </div>
@@ -121,6 +122,7 @@ $configResult = $this->CustomConfig();
     <!-- END Page Container -->
 
     <script src="<?php echo $this->basePath() . '/assets/js/dashmix.core.min.js'; ?>"></script>
+    <script src="<?php echo $this->basePath() . '/assets/js/alert.js'; ?>"></script>
     <script src="<?php echo $this->basePath() . '/assets/js/deforayValidation.js'; ?>"></script>
     <script src="<?php echo $this->basePath() . '/assets/js/plugins/jquery-validation/jquery.validate.min.js'; ?>"></script>
 
@@ -134,12 +136,7 @@ $configResult = $this->CustomConfig();
                     $('<iframe src="<?php echo rtrim($configResult['vlsm']['domain'], "/") . '/login/logout.php'; ?>" frameborder="0" scrolling="no" id="myFrame" style="display:none;"></iframe>').appendTo('body');
                 }
             <?php }
-            if (isset($container->alertMsg) && $container->alertMsg != "") {
-            ?> alert("<?php echo $container->alertMsg; ?>");
-            <?php
-                $container->alertMsg = "";
-                unset($container->alertMsg);
-            }
+            include __DIR__ . '/../../layout/_message.phtml';
             ?>
         });
 

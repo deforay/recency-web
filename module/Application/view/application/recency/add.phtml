@@ -406,8 +406,8 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                                 <select class="form-control section2" id="maritalStatus" name="maritalStatus" title="Select the marital status.">
                                                     <option value="">--Select--</option>
                                                     <option value="never_married">Never Married</option>
-                                                    <option value="married_cohabited">Married or cohabiting</option>
-                                                    <option value="married_cohabiting">Married or cohabiting</option>
+                                                    <option value="married_cohabited">Married, cohabited</option>
+                                                    <option value="married_cohabiting">Married, cohabiting</option>
                                                     <option value="widow">Widowed</option>
                                                     <option value="divorce_separated">Divorced or separated</option>
                                                 </select>
@@ -1072,7 +1072,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
             $("#vlLoadResult").on('keyup keypress blur change paste', function() {
                 if ($('#vlLoadResult').val() != $('#vlLoadResult').val().replace(/[^\d\.]/g, "")) {
                     $('#vlLoadResult').val('');
-                    alert('Enter the viral load result as a number.')
+                    alert('Enter the viral load result as a number.', 'err')
                 }
             });
         }

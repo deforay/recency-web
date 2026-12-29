@@ -386,7 +386,7 @@ $ageArray = array('15-19', '20-24', '25-29', '30-34', '35-39', '40-44', '45-49',
         }, function(data) {
             if (data == "" || data == null || data == undefined) {
                 $.unblockUI();
-                alert('The file could not be created. Try again.');
+                alert('The file could not be created. Try again.', 'err');
             } else {
                 $.unblockUI();
                 document.location.href = '/temporary/' + data;

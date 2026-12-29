@@ -207,7 +207,7 @@ $editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sCl
             function(data) {
                 if (data == "" || data == null || data == undefined) {
                     $.unblockUI();
-                    alert('The file could not be created. Try again.');
+                    alert('The file could not be created. Try again.', 'err');
                 } else {
                     $.unblockUI();
                     document.location.href = '/temporary/' + data;

@@ -438,7 +438,7 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\Monitoring
                     $.unblockUI();
                     alert(response.status === 401
                          ? 'You are signed out. Sign in again. Your last change is not saved.'
-                         : 'Your role does not allow this. Nothing is saved.');
+                         : 'Your role does not allow this. Nothing is saved.', 'err');
                }
           });
      </script>
@@ -478,12 +478,8 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\Monitoring
 
      <script type="text/javascript">
           $(document).ready(function() {
-               <?php if (isset($alertContainer->alertMsg) && $alertContainer->alertMsg != "") { ?>
-                    alert("<?php echo $alertContainer->alertMsg; ?>");
-               <?php $alertContainer->alertMsg = "";
-                    unset($alertContainer->alertMsg);
-               }
-               if ($crossLoginSession->logged) { ?>
+               <?php include __DIR__ . '/_message.phtml'; ?>
+               <?php if ($crossLoginSession->logged) { ?>
                     setCrossLogin();
                <?php } ?>
                <?php if (isset($nonRemoteUserMsg) && $nonRemoteUserMsg != "") { ?>
@@ -565,7 +561,7 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\Monitoring
                if (typeof(Storage) !== "undefined") {
                     sessionStorage.setItem("crosslogin", "true");
                } else {
-                    alert("This browser cannot keep the InteLIS sign-in. Use a current browser.");
+                    alert("This browser cannot keep the InteLIS sign-in. Use a current browser.", 'err');
                     sessionStorage.setItem("crosslogin", "false");
                }
           }

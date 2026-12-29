@@ -181,6 +181,7 @@ class UserTable extends AbstractTableGateway
             //User log details
             $userLoginHistoryDb->addUserLoginHistory($params, 'failed');
             $alertContainer->alertMsg = 'The text does not match the image. Try again.';
+            $alertContainer->alertType = 'err';
             return 'login';
         }
         /* Cross login credential check */
@@ -192,6 +193,7 @@ class UserTable extends AbstractTableGateway
                 // Not made with the shared key, or altered on the way
                 $userLoginHistoryDb->addUserLoginHistory($params, 'failed');
                 $alertContainer->alertMsg = 'The email address or password is incorrect.';
+                $alertContainer->alertType = 'err';
                 return 'login';
             }
             $params['loginPassword'] = $decryptedPassword;
@@ -199,6 +201,7 @@ class UserTable extends AbstractTableGateway
             //User log details
             $userLoginHistoryDb->addUserLoginHistory($params, 'failed');
             $alertContainer->alertMsg = 'Sign-in through InteLIS is not set up. Sign in here with your email address.';
+            $alertContainer->alertType = 'err';
             return 'login';
         }
 
@@ -223,6 +226,7 @@ class UserTable extends AbstractTableGateway
             if ($error !== null) {
                 $userLoginHistoryDb->addUserLoginHistory($params, 'failed');
                 $alertContainer->alertMsg = $error;
+                $alertContainer->alertType = 'err';
                 return 'login';
             }
 
@@ -233,6 +237,7 @@ class UserTable extends AbstractTableGateway
                     //User log details
                     $userLoginHistoryDb->addUserLoginHistory($params, 'locked');
                     $alertContainer->alertMsg = 'Your account is inactive. Contact the administrator (' . $adminEmail . ' or ' . $adminPhone . ').';
+                    $alertContainer->alertType = 'err';
                     return 'login';
                 }
                 $ufmResult = $userFacilityMapDb->select(array('user_id' => $userRow->user_id))->toArray();
@@ -280,6 +285,7 @@ class UserTable extends AbstractTableGateway
                 $alertResult = $dbAdapter->query($alertQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
                 if (isset($alertResult['count']) && $alertResult['count'] > 0) {
                     $alertContainer->alertMsg = 'There are ' . $alertResult['count'] . ' recent results without a viral load result.';
+                    $alertContainer->alertType = 'info';
                 }
                 //User log details
                 $userLoginHistoryDb->addUserLoginHistory($params, 'successful');
@@ -296,12 +302,14 @@ class UserTable extends AbstractTableGateway
                 //User log details
                 $userLoginHistoryDb->addUserLoginHistory($params, 'failed');
                 $alertContainer->alertMsg = 'The email address or password is incorrect.';
+                $alertContainer->alertType = 'err';
                 return 'login';
             }
         } else {
             //User log details
             $userLoginHistoryDb->addUserLoginHistory($params, 'failed');
             $alertContainer->alertMsg = 'The email address or password is incorrect.';
+            $alertContainer->alertType = 'err';
             return 'login';
         }
     }
@@ -551,6 +559,7 @@ class UserTable extends AbstractTableGateway
                 if ($problem !== null) {
                     $alert = new Container('alert');
                     $alert->alertMsg = $problem;
+                    $alert->alertType = 'err';
                     return 0;
                 }
             }

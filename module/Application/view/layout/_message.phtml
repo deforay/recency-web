@@ -1,0 +1,9 @@
+<?php
+
+// Shows the message that the last request left for the user, once.
+$alert = new \Laminas\Session\Container('alert');
+if (($alert->alertMsg ?? '') !== '') {
+    $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE;
+    echo 'alert(' . json_encode((string) $alert->alertMsg, $flags) . ', ' . json_encode($alert->alertType ?? 'success', $flags) . ');';
+}
+unset($alert->alertMsg, $alert->alertType);

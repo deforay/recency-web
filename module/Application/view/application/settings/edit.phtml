@@ -106,7 +106,7 @@ if($result['kit_expiry_date']!= '' && $result['kit_expiry_date']!= null && $resu
             function(data) {
                 if (data > 0)
                 {
-                        alert(msg);
+                        alert(msg, 'err');
                         duplicateName = false;
                         document.getElementById(obj.id).value = "";
                 }
