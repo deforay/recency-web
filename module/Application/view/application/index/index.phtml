@@ -11,10 +11,7 @@
 	$startDate = date('d-M-Y', strtotime('today - 365 days'));
 	$currentDate = date('d-M-Y');
 	?>
-	<!-- <script src="https://code.highcharts.com/highcharts.js"></script> -->
-	<script src="https://code.highcharts.com/stock/highstock.js"></script>
-	<script src="https://code.highcharts.com/highcharts-more.js"></script>
-	<script src="https://code.highcharts.com/modules/solid-gauge.js"></script>
+	<?php echo $this->partial('layout/_charts'); ?>
 	<style>
 		.highcharts-container {
 			height: 160px !important;
@@ -555,8 +552,6 @@
 	</div>
 	<script src="<?php echo $this->basePath() . '/assets/js/plugins/moment/moment.min.js'; ?>"></script>
 	<script src="<?php echo $this->basePath() . '/assets/js/select2.full.min.js'; ?>"></script>
-	<script src="<?php echo $this->basePath() . '/assets/js/exporting.js'; ?>"></script>
-	<script src="<?php echo $this->basePath() . '/assets/js/export-data.js'; ?>"></script>
 
 	<script type="text/javascript">
 		var hidebtn = true;

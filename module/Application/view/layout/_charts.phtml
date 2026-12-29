@@ -1,0 +1,48 @@
+<?php $charts = $this->basePath() . '/assets/js/highcharts/'; ?>
+<?php foreach (['highstock', 'highcharts-more', 'solid-gauge', 'exporting', 'export-data', 'offline-exporting'] as $file) { ?>
+<script src="<?php echo $charts . $file; ?>.js?v=13.1.1"></script>
+<?php } ?>
+<script>
+	// The browser makes each download. No chart goes to another server.
+	Highcharts.setOptions({ exporting: { fallbackToExportServer: false, libURL: '<?php echo $this->escapeJs($charts . 'lib/'); ?>' } });
+	(function (exporting) {
+		var getDataRows = exporting.getDataRows, getCSV = exporting.getCSV;
+		// Some names hold a line break for the chart. The data table, CSV and Excel show a space.
+		exporting.getDataRows = function () {
+			var rows = getDataRows.apply(this, arguments), file = this.makesFile;
+			rows.forEach(function (row) {
+				row.forEach(function (cell, i) {
+					if (typeof cell === 'string') {
+						cell = cell.replace(/\s*<br\s*\/?>\s*/gi, ' ');
+						// A spreadsheet runs a cell that starts with one of these characters as a formula.
+						if (file && /^\s*[=+\-@]/.test(cell)) {
+							cell = "'" + cell;
+						}
+						row[i] = file === 'csv' ? cell.replace(/"/g, '""') : cell;
+					}
+				});
+			});
+			return rows;
+		};
+		// The library does not double the quotes inside a CSV cell.
+		exporting.getCSV = function () {
+			this.makesFile = 'csv';
+			try {
+				return getCSV.apply(this, arguments);
+			} finally {
+				this.makesFile = null;
+			}
+		};
+		// The Excel download is an HTML file. The library writes names into it without escaping.
+		exporting.getTable = function (useLocalDecimalPoint) {
+			var box = document.createElement('div');
+			this.makesFile = 'xls';
+			try {
+				new Highcharts.AST([this.getTableAST(useLocalDecimalPoint)]).addToDOM(box);
+			} finally {
+				this.makesFile = null;
+			}
+			return box.innerHTML.replace(/class="highcharts-(text|number)/g, 'class="$1');
+		};
+	})(Highcharts.Exporting.prototype);
+</script>
