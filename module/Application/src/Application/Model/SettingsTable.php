@@ -27,8 +27,8 @@ class SettingsTable extends AbstractTableGateway
          */
         $sessionLogin = new Container('credo');
         $common = new CommonService();
-        $aColumns = array('reference_result', 'kit_lot_no', 'DATE_FORMAT(kit_expiry_date,"%d-%b-%Y")', 'status');
-        $orderColumns = array('reference_result', 'kit_lot_no', 'kit_expiry_date', 'status');
+        $aColumns = array('reference_result', 'kit_lot_no', 'DATE_FORMAT(kit_expiry_date,"%d-%b-%Y")', 't.status');
+        $orderColumns = array('reference_result', 'kit_lot_no', 'kit_expiry_date', 't.status');
 
         /* Paging */
         $sLimit = "";

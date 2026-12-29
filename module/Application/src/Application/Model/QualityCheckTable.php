@@ -1091,7 +1091,8 @@ class QualityCheckTable extends AbstractTableGateway
           */
           $sessionLogin = new Container('credo');
           $common = new CommonService();
-          $aColumns = array('qc.tester_name', 'total', 'ft.facility_name');
+          // A search cannot use total: it is counted after the search
+          $aColumns = array('qc.tester_name', 'qc.tester_name', 'ft.facility_name');
           $orderColumns = array('qc.tester_name', 'total', 'ft.facility_name');
           $general = new CommonService();
           /* Paging */

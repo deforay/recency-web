@@ -7,8 +7,6 @@
  * A job whose settings are missing is not scheduled at all, so it never fails
  * every tick against empty settings:
  *   - send-mail needs email.host and email.config.username.
- *   - The three InteLIS jobs need vlsm.sync set to true and vlsm.domain set.
- *     They are off by default: most installs enter VL results by hand.
  */
 
 use Crunz\Schedule;

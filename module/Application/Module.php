@@ -27,6 +27,7 @@ use Application\Model\ManifestsTable;
 use Application\Model\ResourcesTable;
 use Application\Model\FacilitiesTable;
 use Application\Service\CommonService;
+use Application\Service\ListRequest;
 use Application\Model\SampleTypesTable;
 use Application\Service\RecencyService;
 use Application\Model\AuditRecencyTable;
@@ -146,6 +147,9 @@ class Module implements ConfigProviderInterface
         $application = $e->getApplication();
         /** @var Request $request */
         $request = $e->getRequest();
+        foreach ([$request->getPost(), $request->getQuery()] as $params) {
+            ListRequest::clean($params, $application->getServiceManager()->get('Laminas\Db\Adapter\Adapter')->getPlatform());
+        }
 
 
 

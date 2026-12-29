@@ -35,8 +35,9 @@ class ManifestsTable extends AbstractTableGateway
         $sessionLogin = new Container('credo');
 
         $common = new CommonService();
-        $aColumns = array('manifest_code', 'manifest_code', 'added_on', 'u.user_name');
-        $orderColumns = array('manifest_code', 'manifest_code', 'added_on', 'u.user_name');
+        // The recency table has manifest_code and added_on too, so name the table
+        $aColumns = array('m.manifest_code', 'm.manifest_code', 'm.added_on', 'u.user_name');
+        $orderColumns = array('m.manifest_code', 'totalSamples', 'm.added_on', 'u.user_name');
 
         /* Paging */
         $sLimit = "";
@@ -50,7 +51,7 @@ class ManifestsTable extends AbstractTableGateway
         if (isset($parameters['iSortCol_0'])) {
             for ($i = 0; $i < (int) $parameters['iSortingCols']; $i++) {
                 if ($parameters['bSortable_' . (int) $parameters['iSortCol_' . $i]] == "true") {
-                    $sOrder .= $aColumns[(int) $parameters['iSortCol_' . $i]] . " " . ($parameters['sSortDir_' . $i]) . ",";
+                    $sOrder .= $orderColumns[(int) $parameters['iSortCol_' . $i]] . " " . ($parameters['sSortDir_' . $i]) . ",";
                 }
             }
             $sOrder = substr_replace($sOrder, "", -1);
