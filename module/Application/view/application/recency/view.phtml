@@ -53,7 +53,7 @@ $lineOutComeColor2 = "#000000";
                                              <label for="company" class="col-lg-4 control-label">Sample ID</label>
                                              <label for="company" class="col-lg-1 control-label">: </label>
                                              <span style="text-align: left;" for="company" class="col-lg-6 control-label">
-                                                  <?php echo ucwords($result['sample_id']); ?>
+                                                  <?php echo $this->escapeHtml(ucwords($result['sample_id'])); ?>
                                              </span>
                                         </div>
                                    </div>
@@ -62,7 +62,7 @@ $lineOutComeColor2 = "#000000";
                                              <label for="company" class="col-lg-4 control-label">Patient ID</label>
                                              <label for="company" class="col-lg-1 control-label">: </label>
                                              <span style="text-align: left;" for="company" class="col-lg-6 control-label">
-                                                  <?php echo ucwords($result->patient_id); ?>
+                                                  <?php echo $this->escapeHtml(ucwords($result->patient_id)); ?>
                                              </span>
                                         </div>
                                    </div>
@@ -91,7 +91,7 @@ $lineOutComeColor2 = "#000000";
                                              <label for="company" class="col-lg-4 control-label">Received Specimen Type</label>
                                              <label for="company" class="col-lg-1 control-label">: </label>
                                              <span style="text-align: left;" for="company" class="col-lg-6 control-label">
-                                             <?php echo ucwords(str_replace('_', ' ', $result->received_specimen_type)); ?>
+                                             <?php echo $this->escapeHtml(ucwords(str_replace('_', ' ', $result->received_specimen_type))); ?>
                                              </span>
                                         </div>
                                    </div>
@@ -111,17 +111,17 @@ $lineOutComeColor2 = "#000000";
                                                     <label for="orderDate" class="col-lg-4 control-label">Facility Name</label>
                                                     <label for="company" class="col-lg-1 control-label">: </label>
                                                     <span style="text-align: left;" for="company" class="col-lg-4 control-label">
-                                                        <?php echo ucwords($result->facility_name); ?>
+                                                        <?php echo $this->escapeHtml(ucwords($result->facility_name)); ?>
                                                     </span>
                                                 </div>
                                             </div>
                                         
                                             <div class="col-md-6">
                                                 <div class="form-group">
-                                                    <label for="orderDate" class="col-lg-4 control-label"><?php echo ucfirst($globalConfigResult[0]['global_value']); ?></label>
+                                                    <label for="orderDate" class="col-lg-4 control-label"><?php echo $this->escapeHtml(ucfirst($globalConfigResult[0]['global_value'])); ?></label>
                                                     <label for="company" class="col-lg-1 control-label">: </label>
-                                                    <span style="text-align: left;" id="<?php echo $globalConfigResult[0]['global_name']; ?>" for="company" class="col-lg-4 control-label">
-                                                        <?php echo ucwords($result->province_name); ?>
+                                                    <span style="text-align: left;" id="<?php echo $this->escapeHtml($globalConfigResult[0]['global_name']); ?>" for="company" class="col-lg-4 control-label">
+                                                        <?php echo $this->escapeHtml(ucwords($result->province_name)); ?>
                                                     </span>
                                                 </div>
                                             </div>
@@ -129,10 +129,10 @@ $lineOutComeColor2 = "#000000";
                                             <?php if(isset($globalConfigResult[1]['global_value']) && $globalConfigResult[1]['global_value']!=''){ ?>
                                             <div class="col-md-6">
                                                     <div class="form-group">
-                                                        <label for="orderDate" class="col-lg-4 control-label"><?php echo ucfirst($globalConfigResult[1]['global_value']); ?></label>
+                                                        <label for="orderDate" class="col-lg-4 control-label"><?php echo $this->escapeHtml(ucfirst($globalConfigResult[1]['global_value'])); ?></label>
                                                         <label for="company" class="col-lg-1 control-label">: </label>
-                                                        <span style="text-align: left;" id="<?php echo $globalConfigResult[1]['global_name']; ?>" for="company" class="col-lg-4 control-label">
-                                                            <?php echo ucwords($result->district_name); ?>
+                                                        <span style="text-align: left;" id="<?php echo $this->escapeHtml($globalConfigResult[1]['global_name']); ?>" for="company" class="col-lg-4 control-label">
+                                                            <?php echo $this->escapeHtml(ucwords($result->district_name)); ?>
                                                         </span>
                                                     </div>
                                             </div>
@@ -140,10 +140,10 @@ $lineOutComeColor2 = "#000000";
                                             <?php } if(isset($globalConfigResult[2]['global_value']) && $globalConfigResult[2]['global_value']!=''){ ?>
                                             <div class="col-md-6">
                                                 <div class="form-group">
-                                                    <label for="orderDate" class="col-lg-4 control-label"><?php echo ucfirst($globalConfigResult[2]['global_value']); ?></label>
+                                                    <label for="orderDate" class="col-lg-4 control-label"><?php echo $this->escapeHtml(ucfirst($globalConfigResult[2]['global_value'])); ?></label>
                                                     <label for="company" class="col-lg-1 control-label">: </label>
-                                                    <span style="text-align: left;" id="<?php echo $globalConfigResult[2]['global_name']; ?>" for="company" class="col-lg-4 control-label">
-                                                        <?php echo ucwords($result->city_name); ?>
+                                                    <span style="text-align: left;" id="<?php echo $this->escapeHtml($globalConfigResult[2]['global_name']); ?>" for="company" class="col-lg-4 control-label">
+                                                        <?php echo $this->escapeHtml(ucwords($result->city_name)); ?>
                                                     </span>
                                                 </div>
                                             </div>
@@ -177,7 +177,7 @@ $lineOutComeColor2 = "#000000";
                                              <label for="termsOfPay" class="col-lg-4 control-label">Past HIV Testing</label>
                                              <label for="company" class="col-lg-1 control-label">: </label>
                                              <span style="text-align: left;" for="company" class="col-lg-4 control-label">
-                                                  <?php echo ucwords($result->past_hiv_testing); ?>
+                                                  <?php echo $this->escapeHtml(ucwords($result->past_hiv_testing)); ?>
                                              </span>
                                         </div>
                                    </div>
@@ -187,7 +187,7 @@ $lineOutComeColor2 = "#000000";
                                              <label for="otherRef" class="col-lg-4 control-label">Tested in the Last 12 Months?</label>
                                              <label for="company" class="col-lg-1 control-label">: </label>
                                              <span style="text-align: left;" for="company" class="col-lg-4 control-label">
-                                                  <?php echo ucwords(str_replace('_', ' ', $result->test_last_12_month)); ?>
+                                                  <?php echo $this->escapeHtml(ucwords(str_replace('_', ' ', $result->test_last_12_month))); ?>
                                              </span>
                                         </div>
                                    </div>
@@ -197,7 +197,7 @@ $lineOutComeColor2 = "#000000";
                                              <label for="otherRef" class="col-lg-4 control-label">Last HIV Status</label>
                                              <label for="company" class="col-lg-1 control-label">: </label>
                                              <span style="text-align: left;" for="company" class="col-lg-4 control-label">
-                                                  <?php echo ucwords(str_replace('_', ' ', $result->last_hiv_status)); ?>
+                                                  <?php echo $this->escapeHtml(ucwords(str_replace('_', ' ', $result->last_hiv_status))); ?>
                                              </span>
                                         </div>
                                    </div>
@@ -209,7 +209,7 @@ $lineOutComeColor2 = "#000000";
                                                   <label for="otherRef" class="col-lg-4 control-label">Is the Patient on ART? </label>
                                                   <label for="company" class="col-lg-1 control-label">: </label>
                                                   <span style="text-align: left;" for="company" class="col-lg-4 control-label">
-                                                       <?php echo ucwords(str_replace('_', ' ', $result->patient_on_art)); ?>
+                                                       <?php echo $this->escapeHtml(ucwords(str_replace('_', ' ', $result->patient_on_art))); ?>
                                                   </span>
                                              </div>
                                         </div>
@@ -335,10 +335,10 @@ $lineOutComeColor2 = "#000000";
                                                         <?php
                                                         if($result['recency_test_not_performed'] == 'other')
                                                         {
-                                                                echo ucwords(str_replace('_', ' ', $result->other_recency_test_not_performed));
+                                                                echo $this->escapeHtml(ucwords(str_replace('_', ' ', $result->other_recency_test_not_performed)));
                                                         }else
                                                         {
-                                                            echo ucwords(str_replace('_', ' ', $result->recency_test_not_performed));
+                                                            echo $this->escapeHtml(ucwords(str_replace('_', ' ', $result->recency_test_not_performed)));
                                                         }
                                                         ?>
 
@@ -352,7 +352,7 @@ $lineOutComeColor2 = "#000000";
                                                     <label for="otherRef" class="col-lg-4 control-label">Assay Outcome</label>
                                                     <label for="company" class="col-lg-1 control-label">: </label>
                                                     <span style="text-align: left;" id="outcome" for="company" class="col-lg-4 control-label">
-                                                    <?php echo $result['term_outcome'];?>
+                                                    <?php echo $this->escapeHtml($result['term_outcome']);?>
                                                     </span>
                                                 </div>
                                             </div>
@@ -373,7 +373,7 @@ $lineOutComeColor2 = "#000000";
                                                     <label for="otherRef" class="col-lg-4 control-label">Testing Facility</label>
                                                     <label for="company" class="col-lg-1 control-label">: </label>
                                                     <span style="text-align: left;" for="company" class="col-lg-4 control-label">
-                                                    <?php echo $result['testFacilityName'];?>
+                                                    <?php echo $this->escapeHtml($result['testFacilityName']);?>
                                                     </span>
                                                 </div>
                                             </div>
@@ -383,7 +383,7 @@ $lineOutComeColor2 = "#000000";
                                                     <label for="otherRef" class="col-lg-4 control-label">Test Kit No</label>
                                                     <label for="company" class="col-lg-1 control-label">: </label>
                                                     <span style="text-align: left;" for="company" class="col-lg-4 control-label">
-                                                    <?php echo $result['kit_lot_no'];?>
+                                                    <?php echo $this->escapeHtml($result['kit_lot_no']);?>
                                                     </span>
                                                 </div>
                                             </div>
@@ -410,7 +410,7 @@ $lineOutComeColor2 = "#000000";
                                                     <label for="otherRef" class="col-lg-4 control-label">Viral Load Result (cp/ml)</label>
                                                     <label for="company" class="col-lg-1 control-label">: </label>
                                                     <span style="text-align: left;" for="company" class="col-lg-4 control-label">
-                                                        <?php echo $result['vl_result'];?>
+                                                        <?php echo \Application\Service\ListRequest::escapeText($result['vl_result']);?>
                                                     </span>
                                                 </div>
                                             </div>
@@ -419,7 +419,7 @@ $lineOutComeColor2 = "#000000";
                                                     <label for="otherRef" class="col-lg-4 control-label">Final Outcome</label>
                                                     <label for="company" class="col-lg-1 control-label">: </label>
                                                     <span style="text-align: left;" id="outcome" for="company" class="col-lg-4 control-label">
-                                                    <?php echo $result['final_outcome'];?>
+                                                    <?php echo $this->escapeHtml($result['final_outcome']);?>
                                                     </span>
                                                 </div>
                                             </div>
@@ -428,7 +428,7 @@ $lineOutComeColor2 = "#000000";
                                                     <label for="otherRef" class="col-lg-4 control-label">Tester Name</label>
                                                     <label for="company" class="col-lg-1 control-label">: </label>
                                                     <span style="text-align: left;" for="company" class="col-lg-4 control-label">
-                                                        <?php echo $result['tester_name'];?>
+                                                        <?php echo $this->escapeHtml($result['tester_name']);?>
                                                     </span>
                                                 </div>
                                             </div>
@@ -456,7 +456,7 @@ $lineOutComeColor2 = "#000000";
                                         <label for="otherRef" class="col-lg-4 control-label"> Age</label>
                                         <label for="company" class="col-lg-1 control-label">: </label>
                                         <span style="text-align: left;" for="company" class="col-lg-4 control-label">
-                                            <?php echo ucwords($result->age); ?>
+                                            <?php echo $this->escapeHtml(ucwords($result->age)); ?>
                                         </span>
                                     </div>
                                 </div>
@@ -468,7 +468,7 @@ $lineOutComeColor2 = "#000000";
                                             <label for="termsOfPay" class="col-lg-4 control-label">Gender</label>
                                             <label for="company" class="col-lg-1 control-label">: </label>
                                             <span style="text-align: left;" for="company" class="col-lg-4 control-label">
-                                                <?php echo ucwords(str_replace('_', ' ', $result->gender));?>
+                                                <?php echo $this->escapeHtml(ucwords(str_replace('_', ' ', $result->gender)));?>
                                             </span>
                                     </div>
                                 </div>
@@ -478,7 +478,7 @@ $lineOutComeColor2 = "#000000";
                                         <label for="termsOfPay" class="col-lg-4 control-label">Pregnancy Status</label>
                                         <label for="company" class="col-lg-1 control-label">: </label>
                                         <span style="text-align: left;" for="company" class="col-lg-4 control-label">
-                                            <?php echo ucwords(str_replace('_', ' ', $result->pregnancy_status));?>
+                                            <?php echo $this->escapeHtml(ucwords(str_replace('_', ' ', $result->pregnancy_status)));?>
                                         </span>
                                     </div>
                                 </div>
@@ -491,7 +491,7 @@ $lineOutComeColor2 = "#000000";
                                              <label for="company" class="col-lg-4 control-label">Marital Status</label>
                                              <label for="company" class="col-lg-1 control-label">: </label>
                                              <span style="text-align: left;" for="company" class="col-lg-6 control-label">
-                                                  <?php echo ucwords(str_replace('_', ' ', $result->marital_status));?>
+                                                  <?php echo $this->escapeHtml(ucwords(str_replace('_', ' ', $result->marital_status)));?>
                                              </span>
                                         </div>
                                    </div>
@@ -500,7 +500,7 @@ $lineOutComeColor2 = "#000000";
                                              <label for="orderDate" class="col-lg-4 control-label">Education Level</label>
                                              <label for="company" class="col-lg-1 control-label">: </label>
                                              <span style="text-align: left;" for="company" class="col-lg-4 control-label">
-                                                  <?php echo ucwords(str_replace('_', ' ', $result->education_level));?>
+                                                  <?php echo $this->escapeHtml(ucwords(str_replace('_', ' ', $result->education_level)));?>
                                              </span>
                                         </div>
                                    </div>
@@ -511,7 +511,7 @@ $lineOutComeColor2 = "#000000";
                                              <label for="orderDate" class="col-lg-4 control-label">Risk Population</label>
                                              <label for="company" class="col-lg-1 control-label">: </label>
                                              <span style="text-align: left;" for="company" class="col-lg-4 control-label">
-                                                  <?php  echo ucwords(str_replace('_', ' ', $result->name)); ?>
+                                                  <?php  echo $this->escapeHtml(ucwords(str_replace('_', ' ', $result->name))); ?>
                                              </span>
                                         </div>
                                    </div>
@@ -520,7 +520,7 @@ $lineOutComeColor2 = "#000000";
                                              <label for="company" class="col-lg-4 control-label">Residence</label>
                                              <label for="company" class="col-lg-1 control-label">: </label>
                                              <span style="text-align: left;" for="company" class="col-lg-6 control-label">
-                                                  <?php echo ucwords($result->residence); ?>
+                                                  <?php echo $this->escapeHtml(ucwords($result->residence)); ?>
                                              </span>
                                         </div>
                                    </div>
@@ -532,7 +532,7 @@ $lineOutComeColor2 = "#000000";
                                              <label for="otherRef" class="col-lg-4 control-label">Current Sexual Partner</label>
                                              <label for="company" class="col-lg-1 control-label">: </label>
                                              <span style="text-align: left;" for="company" class="col-lg-4 control-label">
-                                                  <?php echo ucwords(str_replace('_', ' - ', $result->current_sexual_partner));?>
+                                                  <?php echo $this->escapeHtml(ucwords(str_replace('_', ' - ', $result->current_sexual_partner)));?>
                                              </span>
                                         </div>
                                    </div>
@@ -541,7 +541,7 @@ $lineOutComeColor2 = "#000000";
                                              <label for="otherRef" class="col-lg-4 control-label">Experienced Violence in the Last 12 Months</label>
                                              <label for="company" class="col-lg-1 control-label">: </label>
                                              <span style="text-align: left;" for="company" class="col-lg-4 control-label">
-                                                  <?php echo ucwords(str_replace('_', ' - ', $result->exp_violence_last_12_month));?>
+                                                  <?php echo $this->escapeHtml(ucwords(str_replace('_', ' - ', $result->exp_violence_last_12_month)));?>
                                              </span>
                                         </div>
                                    </div>
@@ -553,7 +553,7 @@ $lineOutComeColor2 = "#000000";
                                              <label for="otherRef" class="col-lg-4 control-label">Comments</label>
                                              <label for="company" class="col-lg-1 control-label">: </label>
                                              <span style="text-align: left;" for="company" class="col-lg-4 control-label">
-                                                  <?php echo ucwords(str_replace('_', ' ', $result->notes));?>
+                                                  <?php echo $this->escapeHtml(ucwords(str_replace('_', ' ', $result->notes)));?>
                                              </span>
                                         </div>
                                    </div>
@@ -568,9 +568,9 @@ $lineOutComeColor2 = "#000000";
 <script>
 function changeTermLine()
 {
-    var ctrlLine = '<?php echo $result['control_line'];?>';
-    var postiveLine = '<?php echo $result['positive_verification_line'];?>';
-    var longTermLine = '<?php echo $result['long_term_verification_line'];?>';
+    var ctrlLine = '<?php echo $this->escapeJs($result['control_line']);?>';
+    var postiveLine = '<?php echo $this->escapeJs($result['positive_verification_line']);?>';
+    var longTermLine = '<?php echo $this->escapeJs($result['long_term_verification_line']);?>';
     if(ctrlLine!='' && postiveLine!='' && longTermLine!=''){
       if(ctrlLine=='absent' && postiveLine=='absent' && longTermLine=='absent'){
           $("#outcome").html('Invalid – Please Verify').css({"color":"<?php echo $lineOutComeColor;?>"});

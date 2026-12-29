@@ -239,7 +239,7 @@ $pdf->Output(TempFile::newPath($filename), 'F');
                                         for ($s = 0; $s < count($result); $s++) {
                                         ?>
                                              <tr>
-                                                  <td style="text-align:left;"><?php echo $result[$s]['sample_id']; ?></td>
+                                                  <td style="text-align:left;"><?php echo $this->escapeHtml($result[$s]['sample_id']); ?></td>
                                              </tr>
                                         <?php }  ?>
                                    </tbody>
@@ -249,7 +249,7 @@ $pdf->Output(TempFile::newPath($filename), 'F');
                          <div class="row items-push">
                               <div class="col-lg-7 offset-lg-4">
                                    <input type="hidden" name="pdfFile" value="<?php echo $filename; ?>" />
-                                   <input type="hidden" name="emailResultFields" value='<?php echo $formFields; ?>' />
+                                   <input type="hidden" name="emailResultFields" value='<?php echo $this->escapeHtml($formFields); ?>' />
                                    <a href="<?php echo $this->url('recency', array('action' => 'email-result')); ?>" class="btn btn-danger">Cancel</a>&nbsp;
                                    <button type="submit" class="btn btn-primary" onclick="validateNow();return false;"><i class="fa fa-fw fa-check"></i> Send</button>
                               </div>

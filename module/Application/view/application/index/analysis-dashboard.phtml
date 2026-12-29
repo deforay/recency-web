@@ -40,7 +40,7 @@ $currentDate = date('d-M-Y');
 			foreach ($globalConfigResult as $config) { ?>
 				<?php if ($config['global_name'] == 'location_one' || $config['global_name'] == 'location_two' || $config['global_name'] == 'location_three') { ?>
 					<div class="col-sm-2" style=" margin-top: 10px;width:100%; ">
-						<select class="form-control" id="<?php echo $config['global_name']; ?>" name="<?php echo $config['global_name']; ?>" title="Enter the <?php echo $this->escapeHtmlAttr(lcfirst($config['global_value'])); ?>." onchange="getLocationDeatils('<?php echo $config["global_name"]; ?>');">
+						<select class="form-control" id="<?php echo $this->escapeHtml($config['global_name']); ?>" name="<?php echo $this->escapeHtml($config['global_name']); ?>" title="Enter the <?php echo $this->escapeHtmlAttr(lcfirst($config['global_value'])); ?>." onchange="getLocationDeatils('<?php echo $this->escapeJs($config["global_name"]); ?>');">
 							<option value="">-- Select --</option>
 						</select>
 					</div>
@@ -171,7 +171,7 @@ $currentDate = date('d-M-Y');
 		//getHivViralLoadChart();
 		<?php foreach ($globalConfigResult as $config) {
 			?>
-			getLocationDeatils('<?php echo $config["global_name"]; ?>');
+			getLocationDeatils('<?php echo $this->escapeJs($config["global_name"]); ?>');
 			<?php
 			break;
 		} ?>

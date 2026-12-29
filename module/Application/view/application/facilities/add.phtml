@@ -72,9 +72,9 @@ button#search_rightAll:hover, button#search_rightSelected:hover, button#search_l
 
                                 <?php foreach($globalConfigResult as $config){ ?>
                                     <?php if($config['global_name'] == 'location_one' || $config['global_name'] == 'location_two' || $config['global_name'] == 'location_three'){ ?>
-                                        <label style=" margin-bottom: 4%; " class="col-sm-2 col-form-label" for=""><?php echo ucfirst($config['global_value']); ?></label>
+                                        <label style=" margin-bottom: 4%; " class="col-sm-2 col-form-label" for=""><?php echo $this->escapeHtml(ucfirst($config['global_value'])); ?></label>
                                         <div class="col-sm-4">
-                                            <select class="form-control" id="<?php echo $config['global_name']; ?>" name="<?php echo $config['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($config['global_value']); ?>" title="Enter the <?php echo lcfirst($config['global_value']); ?>." onchange="getLocationDeatils('<?php echo $config["global_name"];?>');">
+                                            <select class="form-control" id="<?php echo $this->escapeHtml($config['global_name']); ?>" name="<?php echo $this->escapeHtml($config['global_name']); ?>" placeholder="Enter the <?php echo $this->escapeHtml(lcfirst($config['global_value'])); ?>" title="Enter the <?php echo $this->escapeHtml(lcfirst($config['global_value'])); ?>." onchange="getLocationDeatils('<?php echo $this->escapeJs($config["global_name"]);?>');">
                                                 <option value="">-- Select --</option>
                                             </select>
                                         </div>
@@ -152,7 +152,7 @@ button#search_rightAll:hover, button#search_rightSelected:hover, button#search_l
          <?php
          foreach($globalConfigResult as $config){
              ?>
-             getLocationDeatils('<?php echo $config["global_name"];?>');
+             getLocationDeatils('<?php echo $this->escapeJs($config["global_name"]);?>');
              <?php
              break;
          }

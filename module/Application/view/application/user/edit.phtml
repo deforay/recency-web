@@ -43,7 +43,7 @@ button#search_rightAll:hover, button#search_rightSelected:hover, button#search_l
                     <div class="form-group row">
                         <label class="col-sm-2 col-form-label" for="">User Name<span class="mandatory">*</span></label>
                         <div class="col-sm-4">
-                            <input type="text" value="<?php echo $result['user_name']; ?>" class="form-control isRequired" id="userName" name="userName" placeholder="Enter the user name" title="Enter the user name." >
+                            <input type="text" value="<?php echo $this->escapeHtml($result['user_name']); ?>" class="form-control isRequired" id="userName" name="userName" placeholder="Enter the user name" title="Enter the user name." >
                         </div>
 
                         <label class="col-sm-2 col-form-label" for="">Role<span class="mandatory">*</span></label>
@@ -60,12 +60,12 @@ button#search_rightAll:hover, button#search_rightSelected:hover, button#search_l
                     <div class="form-group row">
                         <label class="col-sm-2 col-form-label" for="">Login Email<span class="mandatory">*</span></label>
                         <div class="col-sm-4">
-                            <input type="email" value="<?php echo $result['email']; ?>" class="form-control isRequired" id="email" name="email" placeholder="Enter the email address" title="Enter the email address." onblur="checkNameValidation('users', 'email', this,'<?php echo "user_id##".$result['user_id'];?>', 'This email already exists. Enter another one.');">
+                            <input type="email" value="<?php echo $this->escapeHtml($result['email']); ?>" class="form-control isRequired" id="email" name="email" placeholder="Enter the email address" title="Enter the email address." onblur="checkNameValidation('users', 'email', this,'<?php echo "user_id##".$result['user_id'];?>', 'This email already exists. Enter another one.');">
                         </div>
 
                         <label class="col-sm-2 col-form-label" for="">Alternate Email</label>
                         <div class="col-sm-4">
-                            <input type="email" value="<?php echo $result['alt_email']; ?>" class="form-control" id="altEmail" name="altEmail" placeholder="Enter the alternate email address" title="Enter the alternate email address.">
+                            <input type="email" value="<?php echo $this->escapeHtml($result['alt_email']); ?>" class="form-control" id="altEmail" name="altEmail" placeholder="Enter the alternate email address" title="Enter the alternate email address.">
                         </div>
                     </div>
 
@@ -82,18 +82,18 @@ button#search_rightAll:hover, button#search_rightSelected:hover, button#search_l
 
                         <label class="col-sm-2 col-form-label" for="">Mobile<span class="mandatory">*</span></label>
                         <div class="col-sm-4">
-                            <input type="number" value="<?php echo $result['mobile']; ?>" class="form-control isRequired" id="mobile" name="mobile" placeholder="Enter the mobile number" title="Enter the mobile number.">
+                            <input type="number" value="<?php echo $this->escapeHtml($result['mobile']); ?>" class="form-control isRequired" id="mobile" name="mobile" placeholder="Enter the mobile number" title="Enter the mobile number.">
                         </div>
                     </div>
                     <div class="form-group row">
                         <label class="col-sm-2 col-form-label" for="">Alternate Mobile</label>
                         <div class="col-sm-4">
-                            <input type="number" value="<?php echo $result['alt_mobile']; ?>" class="form-control" id="altMobile" name="altMobile" placeholder="Enter the alternate mobile number" title="Enter the alternate mobile number.">
+                            <input type="number" value="<?php echo $this->escapeHtml($result['alt_mobile']); ?>" class="form-control" id="altMobile" name="altMobile" placeholder="Enter the alternate mobile number" title="Enter the alternate mobile number.">
                         </div>
 
                         <label class="col-sm-2 col-form-label" for="">Job Responsibility<span class="mandatory">*</span></label>
                         <div class="col-sm-4">
-                            <input type="text" value="<?php echo $result['job_responsibility']; ?>" class="form-control isRequired" id="JobResponse" name="JobResponse" placeholder="Enter the job responsibility" title="Enter the job responsibility.">
+                            <input type="text" value="<?php echo $this->escapeHtml($result['job_responsibility']); ?>" class="form-control isRequired" id="JobResponse" name="JobResponse" placeholder="Enter the job responsibility" title="Enter the job responsibility.">
                         </div>
                     </div>
                     <div class="form-group row">
@@ -119,11 +119,11 @@ button#search_rightAll:hover, button#search_rightSelected:hover, button#search_l
                     <div class="form-group row">
                     <label class="col-sm-2 col-form-label" for="">QC Reminder Alert (in Days)</label>
                         <div class="col-sm-4">
-                            <input type="text" class="form-control" id="noOfDays" name="noOfDays" placeholder="Number of days" title="Enter the number of days." value="<?php echo $result['qc_sync_in_days']; ?>">
+                            <input type="text" class="form-control" id="noOfDays" name="noOfDays" placeholder="Number of days" title="Enter the number of days." value="<?php echo $this->escapeHtml($result['qc_sync_in_days']); ?>">
                         </div>
                         <label class="col-sm-2 col-form-label" for="">Comments</label>
                         <div class="col-sm-4">
-                            <textarea rows="4" cols="50" class="form-control" id="comments" name="comments" placeholder="Enter the comments" title="Enter the comments."><?php echo $result['comments']; ?></textarea>
+                            <textarea rows="4" cols="50" class="form-control" id="comments" name="comments" placeholder="Enter the comments" title="Enter the comments."><?php echo $this->escapeHtml($result['comments']); ?></textarea>
                         </div>
                     </div>
                     <hr>
@@ -133,9 +133,9 @@ button#search_rightAll:hover, button#search_rightSelected:hover, button#search_l
                         $inc = 1;
                          foreach($globalConfigResult as $config){ ?>
                             <?php if($config['global_name'] == 'location_one' || $config['global_name'] == 'location_two' || $config['global_name'] == 'location_three'){ ?>
-                                <label style=" margin-bottom: 4%; " class="col-sm-2 col-form-label" for=""><?php echo ucfirst($config['global_value']); ?></label>
+                                <label style=" margin-bottom: 4%; " class="col-sm-2 col-form-label" for=""><?php echo $this->escapeHtml(ucfirst($config['global_value'])); ?></label>
                                 <div class="col-sm-4">
-                                    <select class="form-control" id="<?php echo $config['global_name']; ?>" name="<?php echo $config['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($config['global_value']); ?>" title="Enter the <?php echo lcfirst($config['global_value']); ?>." onchange="getLocationDeatils('<?php echo $config["global_name"];?>');">
+                                    <select class="form-control" id="<?php echo $this->escapeHtml($config['global_name']); ?>" name="<?php echo $this->escapeHtml($config['global_name']); ?>" placeholder="Enter the <?php echo $this->escapeHtml(lcfirst($config['global_value'])); ?>" title="Enter the <?php echo $this->escapeHtml(lcfirst($config['global_value'])); ?>." onchange="getLocationDeatils('<?php echo $this->escapeJs($config["global_name"]);?>');">
                                         <option value="">-- Select --</option>
                                     </select>
                                 </div>
@@ -221,7 +221,7 @@ button#search_rightAll:hover, button#search_rightSelected:hover, button#search_l
         <?php
          foreach($globalConfigResult as $config){
              ?>
-             getLocationDeatils('<?php echo $config["global_name"];?>','<?php echo json_encode($facilityId);?>');
+             getLocationDeatils('<?php echo $this->escapeJs($config["global_name"]);?>','<?php echo json_encode($facilityId);?>');
              <?php
              break;
          }

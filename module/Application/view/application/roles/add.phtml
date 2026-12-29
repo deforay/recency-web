@@ -130,17 +130,17 @@ $sessionLogin = new Container('credo');
                                     ?>
                                         <small class="toggler">
                                             <h4 style="font-weight: bold;">
-                                                <?= _(ucwords($value['display_name'])); ?>
+                                                <?= $this->escapeHtml(_(ucwords($value['display_name']))); ?>
                                             </h4>
                                             <div class="switch-field pull-right">
-                                                <input type='radio' class='display_name' id='all<?= str_replace(' ', '', $value['display_name']); ?>'
-                                                    name='<?= str_replace(' ', '', $value['display_name']); ?>'
-                                                    onclick='togglePrivilegesForThisResource("<?= str_replace(' ', '', $value['display_name']); ?>",true);'>
-                                                <label for='all<?= str_replace(' ', '', $value['display_name']); ?>'><?= _("All"); ?></label>
-                                                <input type='radio' class='display_name' id='none<?= str_replace(' ', '', $value['display_name']); ?>'
-                                                    name='<?= str_replace(' ', '', $value['display_name']); ?>'
-                                                    onclick='togglePrivilegesForThisResource("<?= str_replace(' ', '', $value['display_name']); ?>",false);'>
-                                                <label for='none<?= str_replace(' ', '', $value['display_name']); ?>'><?= _("None"); ?></label>
+                                                <input type='radio' class='display_name' id='all<?= $this->escapeHtml(str_replace(' ', '', $value['display_name'])); ?>'
+                                                    name='<?= $this->escapeHtml(str_replace(' ', '', $value['display_name'])); ?>'
+                                                    onclick='togglePrivilegesForThisResource("<?= $this->escapeJs(str_replace(' ', '', $value['display_name'])); ?>",true);'>
+                                                <label for='all<?= $this->escapeHtml(str_replace(' ', '', $value['display_name'])); ?>'><?= _("All"); ?></label>
+                                                <input type='radio' class='display_name' id='none<?= $this->escapeHtml(str_replace(' ', '', $value['display_name'])); ?>'
+                                                    name='<?= $this->escapeHtml(str_replace(' ', '', $value['display_name'])); ?>'
+                                                    onclick='togglePrivilegesForThisResource("<?= $this->escapeJs(str_replace(' ', '', $value['display_name'])); ?>",false);'>
+                                                <label for='none<?= $this->escapeHtml(str_replace(' ', '', $value['display_name'])); ?>'><?= _("None"); ?></label>
                                             </div>
                                         </small>
                                         <?php

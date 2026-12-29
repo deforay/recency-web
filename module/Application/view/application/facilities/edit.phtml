@@ -50,22 +50,22 @@ foreach($result['facilityMap'] as $data){
                     <div class="form-group row">
                         <label class="col-sm-2 col-form-label" for="">Facility Name<span class="mandatory">*</span></label>
                         <div class="col-sm-4">
-                            <input type="text" value="<?php echo $result['facility_name']; ?>" class="form-control isRequired" id="facilityName" name="facilityName" placeholder="Enter the facility name" title="Enter the facility name." onblur="checkNameValidation('facility', 'facility_name', this,'<?php echo 'facility_id##' . (int) $result['facility_id']; ?>', 'This facility name already exists. Enter another one.');">
+                            <input type="text" value="<?php echo $this->escapeHtml($result['facility_name']); ?>" class="form-control isRequired" id="facilityName" name="facilityName" placeholder="Enter the facility name" title="Enter the facility name." onblur="checkNameValidation('facility', 'facility_name', this,'<?php echo 'facility_id##' . (int) $result['facility_id']; ?>', 'This facility name already exists. Enter another one.');">
                         </div>
                         <label class="col-sm-2 col-form-label" for="">Email</label>
                         <div class="col-sm-4">
-                            <input type="text" value="<?php echo $result['email']; ?>" class="form-control" id="email" name="email" placeholder="Enter the email address" title="Enter the email address.">
+                            <input type="text" value="<?php echo $this->escapeHtml($result['email']); ?>" class="form-control" id="email" name="email" placeholder="Enter the email address" title="Enter the email address.">
                         </div>
                     </div>
 
                     <div class="form-group row">
                     <label class="col-sm-2 col-form-label" for="">Alternate Email</label>
                         <div class="col-sm-4">
-                            <input type="text" value="<?php echo $result['alt_email']; ?>" class="form-control" id="altEmail" name="altEmail" placeholder="Enter the alternate email address" title="Enter the alternate email address.">
+                            <input type="text" value="<?php echo $this->escapeHtml($result['alt_email']); ?>" class="form-control" id="altEmail" name="altEmail" placeholder="Enter the alternate email address" title="Enter the alternate email address.">
                         </div>
                         <label class="col-sm-2 col-form-label" for="">Latitude</label>
                         <div class="col-sm-4">
-                            <input type="text" value="<?php echo $result['latitude']; ?>"  class="form-control" id="latitude" name="latitude" placeholder="Enter the latitude" title="Enter the latitude.">
+                            <input type="text" value="<?php echo $this->escapeHtml($result['latitude']); ?>"  class="form-control" id="latitude" name="latitude" placeholder="Enter the latitude" title="Enter the latitude.">
                         </div>
 
 
@@ -74,14 +74,14 @@ foreach($result['facilityMap'] as $data){
                     <div class="form-group row">
                     <label class="col-sm-2 col-form-label" for="">Longitude</label>
                         <div class="col-sm-4">
-                            <input type="text" value="<?php echo $result['longitude']; ?>"  class="form-control" id="longitude" name="longitude" placeholder="Enter the longitude" title="Enter the longitude.">
+                            <input type="text" value="<?php echo $this->escapeHtml($result['longitude']); ?>"  class="form-control" id="longitude" name="longitude" placeholder="Enter the longitude" title="Enter the longitude.">
                         </div>
 
                         <?php foreach($globalConfigResult as $config){ ?>
                             <?php if($config['global_name'] == 'location_one' || $config['global_name'] == 'location_two' || $config['global_name'] == 'location_three'){ ?>
-                                <label style=" margin-bottom: 4%; " class="col-sm-2 col-form-label" for=""><?php echo ucfirst($config['global_value']); ?></label>
+                                <label style=" margin-bottom: 4%; " class="col-sm-2 col-form-label" for=""><?php echo $this->escapeHtml(ucfirst($config['global_value'])); ?></label>
                                 <div class="col-sm-4">
-                                    <select class="form-control" id="<?php echo $config['global_name']; ?>" name="<?php echo $config['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($config['global_value']); ?>" title="Enter the <?php echo lcfirst($config['global_value']); ?>." onchange="getLocationDeatils('<?php echo $config["global_name"];?>',null,null,null);">
+                                    <select class="form-control" id="<?php echo $this->escapeHtml($config['global_name']); ?>" name="<?php echo $this->escapeHtml($config['global_name']); ?>" placeholder="Enter the <?php echo $this->escapeHtml(lcfirst($config['global_value'])); ?>" title="Enter the <?php echo $this->escapeHtml(lcfirst($config['global_value'])); ?>." onchange="getLocationDeatils('<?php echo $this->escapeJs($config["global_name"]);?>',null,null,null);">
                                         <option value="">-- Select --</option>
                                     </select>
                                 </div>
@@ -168,17 +168,17 @@ foreach($result['facilityMap'] as $data){
          foreach($globalConfigResult as $config){
              if($config['global_name']=='location_one'){
              ?>
-             getLocationDeatils('<?php echo $config["global_name"];?>','<?php echo $result['province'];?>',null,null);
+             getLocationDeatils('<?php echo $this->escapeJs($config["global_name"]);?>','<?php echo $this->escapeJs($result['province']);?>',null,null);
              <?php
              }else if($config['global_name']=='location_two')
              {
                  ?>
-                getLocationDeatils('<?php echo $config["global_name"];?>','<?php echo $result['province'];?>','<?php echo $result['district'];?>',null);
+                getLocationDeatils('<?php echo $this->escapeJs($config["global_name"]);?>','<?php echo $this->escapeJs($result['province']);?>','<?php echo $this->escapeJs($result['district']);?>',null);
                 <?php
              }else if($config['global_name']=='location_three')
              {
                  ?>
-                getLocationDeatils('<?php echo $config["global_name"];?>','<?php echo $result['province'];?>','<?php echo $result['district'];?>','<?php echo $result['city'];?>');
+                getLocationDeatils('<?php echo $this->escapeJs($config["global_name"]);?>','<?php echo $this->escapeJs($result['province']);?>','<?php echo $this->escapeJs($result['district']);?>','<?php echo $this->escapeJs($result['city']);?>');
                 <?php
              }
          }

@@ -33,7 +33,7 @@
 
                             <label class="col-sm-2 col-form-label" for="sampleNo">QC Sample ID<span class="mandatory">*</span></label>
                             <div class="col-sm-4">
-                                <input type="text" class="form-control isRequired" id="sampleNo" name="sampleNo" value="<?php echo $result['qc_sample_no']; ?>"  placeholder="Enter the QC sample ID" title="Enter the sample ID." onblur="checkNameValidation('qc_samples', 'qc_sample_no', this,'<?php echo "qc_sample_no##".$result['qc_sample_no'];?>', 'This QC sample ID already exists. Enter another one.');">
+                                <input type="text" class="form-control isRequired" id="sampleNo" name="sampleNo" value="<?php echo $this->escapeHtml($result['qc_sample_no']); ?>"  placeholder="Enter the QC sample ID" title="Enter the sample ID." onblur="checkNameValidation('qc_samples', 'qc_sample_no', this,'<?php echo $this->escapeJs("qc_sample_no##".$result['qc_sample_no']);?>', 'This QC sample ID already exists. Enter another one.');">
                             </div>
                             <label class="col-sm-2 col-form-label" for="status">QC Sample Status<span class="mandatory">*</span></label>
                             <div class="col-sm-4">

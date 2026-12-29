@@ -8,10 +8,10 @@ $sessionLogin = new Container('credo');
 <div class="bg-body-light">
      <div class="content content-full">
           <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
-               <h1 class="flex-sm-fill font-size-h2 font-w400 mt-2 mb-0 mb-sm-2"><?php echo $globalConfigResult[1]['global_value'] ?></h1>
+               <h1 class="flex-sm-fill font-size-h2 font-w400 mt-2 mb-0 mb-sm-2"><?php echo $this->escapeHtml($globalConfigResult[1]['global_value']) ?></h1>
                <nav class="flex-sm-00-auto ml-sm-3" aria-label="breadcrumb">
                     <ol class="breadcrumb">
-                         <a href="<?php echo $this->url('district', array('action' => 'index')); ?>"><li class="breadcrumb-item"><?php echo $globalConfigResult[1]['global_value'] ?> Details</li></a>
+                         <a href="<?php echo $this->url('district', array('action' => 'index')); ?>"><li class="breadcrumb-item"><?php echo $this->escapeHtml($globalConfigResult[1]['global_value']) ?> Details</li></a>
                          <li class="breadcrumb-item active" aria-current="page">&nbsp;/ Edit</li>
                     </ol>
                </nav>
@@ -22,17 +22,17 @@ $sessionLogin = new Container('credo');
 <div class="content">
      <div class="block block-rounded block-bordered">
           <div class="block-header block-header-default">
-               <h3 class="block-title">Edit <?php echo $globalConfigResult[1]['global_value'] ?> Details</h3>
+               <h3 class="block-title">Edit <?php echo $this->escapeHtml($globalConfigResult[1]['global_value']) ?> Details</h3>
           </div>
           <div class="block-content">
                <div class="col-md-12 table-responsive" id="hide">
                     <form name="districtInformation" id="districtInformation"  class="mb-5" action="<?php echo $this->url('district', array('action' => 'edit')); ?>" method="post">
                          <div class="form-group row">
-                              <label class="col-sm-2 col-form-label" for=""><?php echo $globalConfigResult[1]['global_value'] ?> Name<span class="mandatory">*</span></label>
+                              <label class="col-sm-2 col-form-label" for=""><?php echo $this->escapeHtml($globalConfigResult[1]['global_value']) ?> Name<span class="mandatory">*</span></label>
                               <div class="col-sm-4">
-                                   <input type="text" class="form-control isRequired" id="districtName" name="districtName" placeholder="Enter the <?php echo $globalConfigResult[1]['global_value'] ?> name" value="<?php echo $result['district_name']; ?>" title="Enter the <?php echo $globalConfigResult[1]['global_value'] ?> name." onblur="checkNameValidation('district_details', 'district_name', this,'<?php echo "district_id##".$result['district_id'];?>', 'This <?php echo $globalConfigResult[1]['global_value'] ?> name already exists. Enter another one.');">
+                                   <input type="text" class="form-control isRequired" id="districtName" name="districtName" placeholder="Enter the <?php echo $this->escapeHtml($globalConfigResult[1]['global_value']) ?> name" value="<?php echo $this->escapeHtml($result['district_name']); ?>" title="Enter the <?php echo $this->escapeHtml($globalConfigResult[1]['global_value']) ?> name." onblur="checkNameValidation('district_details', 'district_name', this,'<?php echo "district_id##".$result['district_id'];?>', 'This <?php echo $this->escapeJs($globalConfigResult[1]['global_value']) ?> name already exists. Enter another one.');">
                               </div>
-                              <label class="col-sm-2 col-form-label" for=""><?php echo $globalConfigResult[0]['global_value'] ?> Name</label>
+                              <label class="col-sm-2 col-form-label" for=""><?php echo $this->escapeHtml($globalConfigResult[0]['global_value']) ?> Name</label>
                               <div class="col-sm-4">
                                    <select  id="provinceName" class="form-control" name="provinceName" >
                                    <option value="">--select--</option>

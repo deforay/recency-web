@@ -35,8 +35,14 @@ final class ListRequest
     {
         $safe = [];
         foreach ($row as $name => $value) {
-            $safe[$name] = is_string($value) ? htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) : $value;
+            $safe[$name] = is_string($value) ? self::escapeText($value) : $value;
         }
         return $safe;
+    }
+
+    /** Use this for a value that can hold a viral load result, and escapeHtml for the others. */
+    public static function escapeText(?string $text): string
+    {
+        return htmlspecialchars($text ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
     }
 }

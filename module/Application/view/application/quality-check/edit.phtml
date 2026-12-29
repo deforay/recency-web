@@ -152,13 +152,13 @@ $lineOutComeColor2 = "#000000";
                               </div>
                               <label class="col-sm-2 col-form-label outcome" for="">Outcome</label>
                               <div class="col-sm-4 outcome">
-                                   <span class="outcome form-control" style="border:none;" id="outcome"><?php echo $result['term_outcome']; ?></span>
-                                   <input type="hidden" name="outcomeData" id="outcomeData" value="<?php echo $result['term_outcome']; ?>" />
-                                   <input type="hidden" name="finalResult" id="finalResult" vlue="<?php echo $result['final_result']; ?>" />
+                                   <span class="outcome form-control" style="border:none;" id="outcome"><?php echo $this->escapeHtml($result['term_outcome']); ?></span>
+                                   <input type="hidden" name="outcomeData" id="outcomeData" value="<?php echo $this->escapeHtml($result['term_outcome']); ?>" />
+                                   <input type="hidden" name="finalResult" id="finalResult" vlue="<?php echo $this->escapeHtml($result['final_result']); ?>" />
                               </div>
                               <label class="col-sm-2 col-form-label" for="">Tester Name<span class="mandatory">*</span></label>
                               <div class="col-sm-4">
-                                   <input type="text" value="<?php echo $result['tester_name']; ?>" class="form-control isRequired" id="testerName" name="testerName" placeholder="Enter the tester name" title="Enter the tester name.">
+                                   <input type="text" value="<?php echo $this->escapeHtml($result['tester_name']); ?>" class="form-control isRequired" id="testerName" name="testerName" placeholder="Enter the tester name" title="Enter the tester name.">
                               </div>
                               <label class="col-sm-2 col-form-label " for="">Testing Facility<span class="mandatory">*</span></label>
                               <div class="col-sm-4">
@@ -176,7 +176,7 @@ $lineOutComeColor2 = "#000000";
 
                               <label class="col-sm-2 col-form-label" for="">Comments<span class="mandatory">*</span></label>
                               <div class="col-sm-4">
-                                   <textarea class="form-control isRequired" name="comment" id="comment" title="Enter the comments."><?php echo $result['comment']; ?></textarea>
+                                   <textarea class="form-control isRequired" name="comment" id="comment" title="Enter the comments."><?php echo $this->escapeHtml($result['comment']); ?></textarea>
                               </div>
                          </div>
 

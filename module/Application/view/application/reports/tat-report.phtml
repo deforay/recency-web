@@ -25,13 +25,13 @@ $editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sCl
             
             <label style=" margin-bottom: 2.5%; " class="col-sm-2 col-form-label" for="Province">Province</label>
             <div class="col-sm-4">
-            <select class="form-control <?php echo $locationOne; ?>" id="<?php echo $globalConfigResult[0]['global_name']; ?>" name="<?php echo $globalConfigResult[0]['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($globalConfigResult[0]['global_value']); ?>" title="Enter the <?php echo lcfirst($globalConfigResult[0]['global_value']); ?>." onchange="getLocationDeatils('<?php echo $globalConfigResult[0]['global_name']; ?>');">
+            <select class="form-control <?php echo $locationOne; ?>" id="<?php echo $this->escapeHtml($globalConfigResult[0]['global_name']); ?>" name="<?php echo $this->escapeHtml($globalConfigResult[0]['global_name']); ?>" placeholder="Enter the <?php echo $this->escapeHtml(lcfirst($globalConfigResult[0]['global_value'])); ?>" title="Enter the <?php echo $this->escapeHtml(lcfirst($globalConfigResult[0]['global_value'])); ?>." onchange="getLocationDeatils('<?php echo $this->escapeJs($globalConfigResult[0]['global_name']); ?>');">
                                                                 <option value="">-- Select --</option>
                                                             </select>
             </div>
             <label style=" margin-bottom: 2.5%; " class="col-sm-2 col-form-label" for="District">District:</label>
             <div class="col-sm-4">
-            <select class="form-control <?php echo $locationTwo; ?>" id="<?php echo $globalConfigResult[1]['global_name']; ?>" name="<?php echo $globalConfigResult[1]['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($globalConfigResult[1]['global_value']); ?>" title="Enter the <?php echo lcfirst($globalConfigResult[1]['global_value']); ?>." onchange="getLocationDeatils('<?php echo $globalConfigResult[1]['global_name']; ?>');">
+            <select class="form-control <?php echo $locationTwo; ?>" id="<?php echo $this->escapeHtml($globalConfigResult[1]['global_name']); ?>" name="<?php echo $this->escapeHtml($globalConfigResult[1]['global_name']); ?>" placeholder="Enter the <?php echo $this->escapeHtml(lcfirst($globalConfigResult[1]['global_value'])); ?>" title="Enter the <?php echo $this->escapeHtml(lcfirst($globalConfigResult[1]['global_value'])); ?>." onchange="getLocationDeatils('<?php echo $this->escapeJs($globalConfigResult[1]['global_name']); ?>');">
                         <option value="">-- Select --</option>
                 </select>
             </div>
@@ -186,7 +186,7 @@ $editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sCl
         });
 
         <?php foreach ($globalConfigResult as $config) { ?>
-            getLocationDeatils('<?php echo $config["global_name"]; ?>');
+            getLocationDeatils('<?php echo $this->escapeJs($config["global_name"]); ?>');
         <?php break;
         } ?>
     });

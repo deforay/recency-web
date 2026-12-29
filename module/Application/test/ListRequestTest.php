@@ -185,4 +185,31 @@ final class ListRequestTest extends TestCase
         }
         self::assertGreaterThan(6, $names);
     }
+
+    /** The forms and the view pages. Counts and IDs are numbers, but users type the sample ID and the patient ID. */
+    public function testEachPageEscapesTheValuesOfARecord(): void
+    {
+        $numbers = '/(?<!\'sample|\'patient)_id\'\]|_id$|\[["\'](total|negativeCount|invalidCount|negative|lt|r|others)["\']\]|^\$result\[0\]\[|^\$configResult|^\$color\[/';
+        $values = 0;
+        $open = [];
+        foreach (glob(__DIR__ . '/../view/{application/*,layout}/*.phtml', GLOB_BRACE) as $file) {
+            $code = php_strip_whitespace($file); // Without the comments
+            $values += preg_match_all('/escape(Html|Js|Text)\(/', $code);
+            preg_match_all('/(?:<\?=|\becho)\s*\(?((?:(?:ucwords|ucfirst|lcfirst|trim|str_replace)\((?:\'[^\']*\',\s*)*)*\$(?!this\b|common\b)\w+(?:\[|->)[^;?]*)/', $code, $echoes);
+            foreach ($echoes[1] as $echo) {
+                if (!preg_match($numbers, trim($echo)) && !preg_match('/[=!]=/', $echo)) {
+                    $open[] = basename(dirname($file)) . '/' . basename($file) . ': ' . trim($echo);
+                }
+            }
+        }
+        self::assertSame([], $open);
+        self::assertGreaterThan(300, $values);
+    }
+
+    public function testTheApiHistoryShowsARequestAsText(): void
+    {
+        $code = file_get_contents(__DIR__ . '/../view/application/monitoring/api-history.phtml');
+        self::assertStringContainsString("$('<pre>').text(JSON.stringify(apiData.userRequest", $code);
+        self::assertStringContainsString("$('<pre>').text(JSON.stringify(apiData.userResponse", $code);
+    }
 }

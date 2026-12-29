@@ -57,9 +57,9 @@ $acl=$this->layout()->acl;
                 <div class="form-group row">
                     <?php foreach ($globalConfigResult as $config) { ?>
                         <?php if ($config['global_name'] == 'location_one' || $config['global_name'] == 'location_two' || $config['global_name'] == 'location_three') { ?>
-                            <label style=" margin-bottom: 2.5%; " class="col-sm-2 col-form-label" for=""><?php echo ucfirst($config['global_value']); ?></label>
+                            <label style=" margin-bottom: 2.5%; " class="col-sm-2 col-form-label" for=""><?php echo $this->escapeHtml(ucfirst($config['global_value'])); ?></label>
                             <div class="col-sm-4">
-                                <select class="form-control" id="<?php echo $config['global_name']; ?>" name="<?php echo $config['global_name']; ?>" title="Enter the <?php echo lcfirst($config['global_value']); ?>." onchange="getLocationDeatils('<?php echo $config["global_name"]; ?>');">
+                                <select class="form-control" id="<?php echo $this->escapeHtml($config['global_name']); ?>" name="<?php echo $this->escapeHtml($config['global_name']); ?>" title="Enter the <?php echo $this->escapeHtml(lcfirst($config['global_value'])); ?>." onchange="getLocationDeatils('<?php echo $this->escapeJs($config["global_name"]); ?>');">
                                     <option value="">-- Select --</option>
                                 </select>
                             </div>
@@ -139,7 +139,7 @@ $acl=$this->layout()->acl;
             allowClear: true,
         });
         <?php foreach ($globalConfigResult as $config) { ?>
-            getLocationDeatils('<?php echo $config["global_name"]; ?>');
+            getLocationDeatils('<?php echo $this->escapeJs($config["global_name"]); ?>');
         <?php break;
         } ?>
         searchData('yes');
@@ -292,11 +292,11 @@ $acl=$this->layout()->acl;
             function(data) {
                 var obj = JSON.parse(data);
                 //if(obj.provinceId>0){
-                    $('#<?php echo $globalConfigResult[0]['global_name']; ?>').select2('destroy');
+                    $('#<?php echo $this->escapeJs($globalConfigResult[0]['global_name']); ?>').select2('destroy');
                     // ... code to load new options ...
-                    $('#<?php echo $globalConfigResult[0]['global_name']; ?>').val(obj.provinceId);
+                    $('#<?php echo $this->escapeJs($globalConfigResult[0]['global_name']); ?>').val(obj.provinceId);
                     
-                    $("#<?php echo $globalConfigResult[0]['global_name']; ?>").select2({
+                    $("#<?php echo $this->escapeJs($globalConfigResult[0]['global_name']); ?>").select2({
                          placeholder: "Choose Province",
                          width: "280px",
                          allowClear: true,
@@ -307,9 +307,9 @@ $acl=$this->layout()->acl;
                     },
                     function(data) {
                         var splitOption = data.split("##");
-                        $("#<?php echo $globalConfigResult[1]['global_name']; ?>").html(splitOption[0]);
+                        $("#<?php echo $this->escapeJs($globalConfigResult[1]['global_name']); ?>").html(splitOption[0]);
                         if(obj.districtId>0){
-                            $("#<?php echo $globalConfigResult[1]['global_name']; ?>").val(obj.districtId);
+                            $("#<?php echo $this->escapeJs($globalConfigResult[1]['global_name']); ?>").val(obj.districtId);
                         }
                     });
                 //}

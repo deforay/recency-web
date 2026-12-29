@@ -168,7 +168,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                             <?php
                             if (isset($arr['admin_message']) && $arr['admin_message'] != '') {
                             ?>
-                                <h4><?php echo ucwords($arr['admin_message']); ?></h4>
+                                <h4><?php echo $this->escapeHtml(ucwords($arr['admin_message'])); ?></h4>
                             <?php
                             }
                             ?>
@@ -184,7 +184,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Sample Id", $resultArr2) ? "showFields" : "hideFields"; ?>" for="sampleId">Sample ID<?php echo (in_array("Sample Id", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Sample Id", $resultArr2) ? "showFields" : "hideFields"; ?>">
                                                 <input type="text" class="form-control <?php echo $sample;
-                                                                                        echo in_array("Sample Id", $resultArr2) ? "showFields" : "hideFields"; ?>" id="sampleId" name="sampleId" value="<?php echo $recencySampleId; ?>" placeholder="Enter the sample ID" title="Enter the sample ID." disabled />
+                                                                                        echo in_array("Sample Id", $resultArr2) ? "showFields" : "hideFields"; ?>" id="sampleId" name="sampleId" value="<?php echo $this->escapeHtml($recencySampleId); ?>" placeholder="Enter the sample ID" title="Enter the sample ID." disabled />
                                             </div>
 
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Patient Id", $resultArr2) ? "showFields" : "hideFields"; ?>" for="patientId">Unique Patient ID/UPID <?php echo (in_array("Patient Id", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
@@ -209,7 +209,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                                 <select class="form-control <?php echo $receivedSpecimenTypeMandatory; ?> <?php echo in_array("Received Specimen Type", $resultArr2) ? "showFields" : "hideFields"; ?>" id="receivedSpecimenType" name="receivedSpecimenType" title="Enter the received specimen type.">
                                                     <option value="">--Select--</option>
                                                     <?php foreach ($sampleTypes as $sampleType) { ?>
-                                                        <option value="<?php echo $sampleType['sample_id']; ?>"><?php echo $this->escapeHtml($sampleType['sample_name']); ?></option>
+                                                        <option value="<?php echo $this->escapeHtml($sampleType['sample_id']); ?>"><?php echo $this->escapeHtml($sampleType['sample_name']); ?></option>
                                                     <?php } ?>
                                                 </select>
                                             </div>
@@ -243,16 +243,16 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                         <div class="form-group row form-horizontal col-sm-12">
 
 
-                                            <label style="margin-bottom: 4%; " class="col-sm-2 col-form-label <?php echo in_array("Province", $resultArr2) ? "showFields" : "hideFields"; ?>" for="<?php echo $globalConfigResult[0]['global_name']; ?>"><?php echo ucfirst($globalConfigResult[0]['global_value']); ?><?php echo (in_array("Province", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
+                                            <label style="margin-bottom: 4%; " class="col-sm-2 col-form-label <?php echo in_array("Province", $resultArr2) ? "showFields" : "hideFields"; ?>" for="<?php echo $this->escapeHtml($globalConfigResult[0]['global_name']); ?>"><?php echo $this->escapeHtml(ucfirst($globalConfigResult[0]['global_value'])); ?><?php echo (in_array("Province", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Province", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <select class="form-control <?php echo $locationOne; ?>" id="<?php echo $globalConfigResult[0]['global_name']; ?>" name="<?php echo $globalConfigResult[0]['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($globalConfigResult[0]['global_value']); ?>" title="Enter the <?php echo lcfirst($globalConfigResult[0]['global_value']); ?>." onchange="getLocationDeatils('<?php echo $globalConfigResult[0]['global_name']; ?>');">
+                                                <select class="form-control <?php echo $locationOne; ?>" id="<?php echo $this->escapeHtml($globalConfigResult[0]['global_name']); ?>" name="<?php echo $this->escapeHtml($globalConfigResult[0]['global_name']); ?>" placeholder="Enter the <?php echo $this->escapeHtml(lcfirst($globalConfigResult[0]['global_value'])); ?>" title="Enter the <?php echo $this->escapeHtml(lcfirst($globalConfigResult[0]['global_value'])); ?>." onchange="getLocationDeatils('<?php echo $this->escapeJs($globalConfigResult[0]['global_name']); ?>');">
                                                     <option value="">-- Select --</option>
                                                 </select>
                                             </div>
 
-                                            <label style="margin-bottom: 4%; " class="col-sm-2 col-form-label <?php echo in_array("District", $resultArr2) ? "showFields" : "hideFields"; ?>" for="<?php echo $globalConfigResult[1]['global_name']; ?>"><?php echo ucfirst($globalConfigResult[1]['global_value']); ?><?php echo (in_array("District", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
+                                            <label style="margin-bottom: 4%; " class="col-sm-2 col-form-label <?php echo in_array("District", $resultArr2) ? "showFields" : "hideFields"; ?>" for="<?php echo $this->escapeHtml($globalConfigResult[1]['global_name']); ?>"><?php echo $this->escapeHtml(ucfirst($globalConfigResult[1]['global_value'])); ?><?php echo (in_array("District", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("District", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <select class="form-control <?php echo $locationTwo; ?>" id="<?php echo $globalConfigResult[1]['global_name']; ?>" name="<?php echo $globalConfigResult[1]['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($globalConfigResult[1]['global_value']); ?>" title="Enter the <?php echo lcfirst($globalConfigResult[1]['global_value']); ?>." onchange="getLocationDeatils('<?php echo $globalConfigResult[1]['global_name']; ?>');">
+                                                <select class="form-control <?php echo $locationTwo; ?>" id="<?php echo $this->escapeHtml($globalConfigResult[1]['global_name']); ?>" name="<?php echo $this->escapeHtml($globalConfigResult[1]['global_name']); ?>" placeholder="Enter the <?php echo $this->escapeHtml(lcfirst($globalConfigResult[1]['global_value'])); ?>" title="Enter the <?php echo $this->escapeHtml(lcfirst($globalConfigResult[1]['global_value'])); ?>." onchange="getLocationDeatils('<?php echo $this->escapeJs($globalConfigResult[1]['global_name']); ?>');">
                                                     <option value="">-- Select --</option>
                                                 </select>
                                                 &nbsp;
@@ -272,9 +272,9 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                                 <input style="display:none;" type="text" class="form-control col-sm-12" id="otherFacilityName" name="otherFacilityName" title="Enter the facility name." value="" placeholder="Enter the facility name">
                                                 &nbsp;
                                             </div>
-                                            <label style="margin-bottom: 4%; " class="col-sm-2 col-form-label <?php echo in_array("City", $resultArr2) ? "showFields" : "hideFields"; ?>" for="<?php echo $globalConfigResult[2]['global_name']; ?>"><?php echo ucfirst($globalConfigResult[2]['global_value']); ?><?php echo (in_array("City", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
+                                            <label style="margin-bottom: 4%; " class="col-sm-2 col-form-label <?php echo in_array("City", $resultArr2) ? "showFields" : "hideFields"; ?>" for="<?php echo $this->escapeHtml($globalConfigResult[2]['global_name']); ?>"><?php echo $this->escapeHtml(ucfirst($globalConfigResult[2]['global_value'])); ?><?php echo (in_array("City", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("City", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <select class="form-control <?php echo $locationThree; ?>" id="<?php echo $globalConfigResult[2]['global_name']; ?>" name="<?php echo $globalConfigResult[2]['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($globalConfigResult[2]['global_value']); ?>" title="Enter the <?php echo lcfirst($globalConfigResult[2]['global_value']); ?>." onchange="getLocationDeatils('<?php echo $globalConfigResult[2]['global_name']; ?>');">
+                                                <select class="form-control <?php echo $locationThree; ?>" id="<?php echo $this->escapeHtml($globalConfigResult[2]['global_name']); ?>" name="<?php echo $this->escapeHtml($globalConfigResult[2]['global_name']); ?>" placeholder="Enter the <?php echo $this->escapeHtml(lcfirst($globalConfigResult[2]['global_value'])); ?>" title="Enter the <?php echo $this->escapeHtml(lcfirst($globalConfigResult[2]['global_value'])); ?>." onchange="getLocationDeatils('<?php echo $this->escapeJs($globalConfigResult[2]['global_name']); ?>');">
                                                     <option value="">-- Select --</option>
                                                 </select>
                                                 &nbsp;
@@ -1150,7 +1150,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
         });
 
         <?php foreach ($globalConfigResult as $config) { ?>
-            getLocationDeatils('<?php echo $config["global_name"]; ?>');
+            getLocationDeatils('<?php echo $this->escapeJs($config["global_name"]); ?>');
         <?php break;
         } ?>
     });
@@ -1300,15 +1300,15 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                 function(data) {
                     jsonData = JSON.parse(data);
                     if (typeof jsonData.province != "undefined" && jsonData.province != '') {
-                        $("#location_one").html("<option value=''>-- Select --</option><option value='" + jsonData.province + "' selected>" + jsonData.province_name + "</option>");
+                        $("#location_one").html("<option value=''>-- Select --</option>").append(new Option(jsonData.province_name, jsonData.province, true, true));
                     }
                     if (typeof jsonData.district != "undefined" && jsonData.district != '') {
-                        $("#location_two").html("<option value=''>-- Select --</option><option value='" + jsonData.district + "' selected>" + jsonData.district_name + "</option>");
+                        $("#location_two").html("<option value=''>-- Select --</option>").append(new Option(jsonData.district_name, jsonData.district, true, true));
                     } else {
                         $("#location_two").html("<option value=''>-- Select --</option>");
                     }
                     if (typeof jsonData.city != "undefined" && jsonData.city != '') {
-                        $("#location_three").html("<option value=''>-- Select --</option><option value='" + jsonData.city + "' selected>" + jsonData.city_name + "</option><option value='other'>Other</option>");
+                        $("#location_three").html("<option value=''>-- Select --</option>").append(new Option(jsonData.city_name, jsonData.city, true, true), new Option("Other", "other"));
                     } else {
                         $("#location_three").html("<option value=''>-- Select --</option><option value='other'>Other</option>");
                     }

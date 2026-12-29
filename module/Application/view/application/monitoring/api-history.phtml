@@ -180,12 +180,10 @@ $editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sCl
                     apiTrackId: val,
                 },
                 function(data) {
-                    console.log(data);
                     if (data != "") {
                         var apiData = JSON.parse(data);
-                        console.log(apiData);
-                        var userRequestContent = '<pre>' + JSON.stringify(apiData.userRequest, null, 2) + '</pre>';
-                        var userResponseContent = '<pre>' + JSON.stringify(apiData.userResponse, null, 2) + '</pre>';
+                        var userRequestContent = $('<pre>').text(JSON.stringify(apiData.userRequest, null, 2));
+                        var userResponseContent = $('<pre>').text(JSON.stringify(apiData.userResponse, null, 2));
                         $("#userRequestContent").html(userRequestContent);
                         $("#userResponseContent").html(userResponseContent);
                         $('#apiDataModal').modal('show');

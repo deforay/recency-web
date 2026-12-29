@@ -357,7 +357,7 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\Monitoring
                               <!-- Crosss Login Block End -->
                               <button type="button" class="btn btn-dual" id="page-header-user-dropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                    <i class="fa fa-fw fa-user d-sm-none"></i>
-                                   <span class="d-none d-sm-inline-block"><?php echo $userName; ?></span>
+                                   <span class="d-none d-sm-inline-block"><?php echo $this->escapeHtml($userName); ?></span>
                                    <i class="fa fa-fw fa-angle-down ml-1 d-none d-sm-inline-block"></i>
                               </button>
                               <div class="dropdown-menu dropdown-menu-right p-0" aria-labelledby="page-header-user-dropdown">
@@ -483,7 +483,7 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\Monitoring
                     setCrossLogin();
                <?php } ?>
                <?php if (isset($nonRemoteUserMsg) && $nonRemoteUserMsg != "") { ?>
-                    $("#nonRemoteUserMsg").text('<?php echo $nonRemoteUserMsg; ?>');
+                    $("#nonRemoteUserMsg").text('<?php echo $this->escapeJs($nonRemoteUserMsg); ?>');
                     $("#recencyAlert").css("display", "inline-block");
 
                <?php } ?>

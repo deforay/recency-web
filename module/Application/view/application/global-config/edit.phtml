@@ -112,14 +112,14 @@ $allFileds2 = json_encode($formFields2);
                         <?php foreach ($globalConfigResult as $config) { ?>
                         <?php if ($config['global_name'] != 'mandatory_fields' && $config['global_name'] != 'display_fields') { ?>
                         <div class="col-md-6">
-                            <label class="col-form-label" for="<?php echo $config['global_name']; ?>"><?php echo ucfirst($config['display_name']);
+                            <label class="col-form-label" for="<?php echo $this->escapeHtml($config['global_name']); ?>"><?php echo $this->escapeHtml(ucfirst($config['display_name']));
                                                                             if ($config['global_name'] != 'admin_message') { ?>
                                 <span class="mandatory">*</span>
                                 <?php } ?>
                             </label>
                             <div class="">
                                 <?php if ($config['global_name'] == 'admin_message') {  ?>
-                                <textarea class="form-control " id="configValue" name="<?php echo $config['global_name']; ?>" placeholder="Enter the value" title="Enter the value."><?php echo $config['global_value']; ?></textarea>
+                                <textarea class="form-control " id="configValue" name="<?php echo $this->escapeHtml($config['global_name']); ?>" placeholder="Enter the value" title="Enter the value."><?php echo $this->escapeHtml($config['global_value']); ?></textarea>
                                 <?php } else if ($config['global_name'] == 'logo_image') {
 
                                             $isUploadFiles = true;
@@ -129,15 +129,15 @@ $allFileds2 = json_encode($formFields2);
                                 <!-- <?php //echo $config['global_value']; 
                                                         ?> -->
                                 <span id="imgSection">
-                                    <img src="/uploads/logo_image/<?php echo $config['global_value']; ?>" style="width:100px;height:100px;" /><br>
-                                    <a href="/uploads/logo_image/<?php echo $config['global_value']; ?>" target="_blank"><?php echo $config['global_value']; ?></a>&nbsp;&nbsp;<a href="javascript:void(0);" onclick="removeLogoImage();" title="Remove"><i class="si si-close"></i></a></span>
-                                <input type="hidden" name="existLogoImage" id="existLogoImage" value="<?php echo $config['global_value']; ?>" />
+                                    <img src="/uploads/logo_image/<?php echo $this->escapeHtml($config['global_value']); ?>" style="width:100px;height:100px;" /><br>
+                                    <a href="/uploads/logo_image/<?php echo $this->escapeHtml($config['global_value']); ?>" target="_blank"><?php echo $this->escapeHtml($config['global_value']); ?></a>&nbsp;&nbsp;<a href="javascript:void(0);" onclick="removeLogoImage();" title="Remove"><i class="si si-close"></i></a></span>
+                                <input type="hidden" name="existLogoImage" id="existLogoImage" value="<?php echo $this->escapeHtml($config['global_value']); ?>" />
                                 <?php  } ?>
-                                <input type="file" class="form-control logoImg" title="Select the image." name="<?php echo $config['global_name']; ?>" id="configValue" style="display:<?php echo ($isUploadFiles == true) ? '' : 'none'; ?>">
+                                <input type="file" class="form-control logoImg" title="Select the image." name="<?php echo $this->escapeHtml($config['global_name']); ?>" id="configValue" style="display:<?php echo ($isUploadFiles == true) ? '' : 'none'; ?>">
                                 <input type="hidden" id="removeLogoImage" name="removeLogoImage" />
 
                                 <?php } else { ?>
-                                <input type="text" value="<?php echo $config['global_value']; ?>" class="form-control isRequired" id="configValue" name="<?php echo $config['global_name']; ?>" placeholder="Enter the value" title="Enter the value.">
+                                <input type="text" value="<?php echo $this->escapeHtml($config['global_value']); ?>" class="form-control isRequired" id="configValue" name="<?php echo $this->escapeHtml($config['global_name']); ?>" placeholder="Enter the value" title="Enter the value.">
                                 <input type="hidden" name="gobalConfigId[]" value="<?php echo base64_encode($config['config_id']); ?>" />
                                 <?php } ?>
                             </div>
@@ -148,7 +148,7 @@ $allFileds2 = json_encode($formFields2);
 
                     <div class="display-fields">
                         <div class="form-group row">
-                            <label class="col-sm-2 col-form-label" for=""><?php echo ucfirst($globalConfigResult[6]['display_name']); ?><span class="mandatory">*</span></label>
+                            <label class="col-sm-2 col-form-label" for=""><?php echo $this->escapeHtml(ucfirst($globalConfigResult[6]['display_name'])); ?><span class="mandatory">*</span></label>
                             <div class="col-sm-4">
                                 <select id="search2" class="form-control" size="8" multiple="multiple">
                                     <option value="Sample Id" data-index='0' <?php echo (in_array("Sample Id", $resultArr2) ? "selected='selected'" : ""); ?>>Sample ID</option>
@@ -209,7 +209,7 @@ $allFileds2 = json_encode($formFields2);
                     </div>
 
                     <div class="form-group row">
-                        <label class="col-sm-2 col-form-label" for=""><?php echo ucfirst($globalConfigResult[3]['display_name']); ?><span class="mandatory">*</span></label>
+                        <label class="col-sm-2 col-form-label" for=""><?php echo $this->escapeHtml(ucfirst($globalConfigResult[3]['display_name'])); ?><span class="mandatory">*</span></label>
                         <div class="col-sm-4">
                             <select id="search" class="form-control" size="8" multiple="multiple" onchange="setReqValue();">
                                 <option value="Sample Id" data-index='0' <?php echo (in_array("Sample Id", $resultArr) ? "selected='selected'" : ""); ?>>Sample ID</option>
@@ -273,8 +273,8 @@ $allFileds2 = json_encode($formFields2);
                             <input type="hidden" name="selectedRecencyDataAttr" id="selectedRecencyDataAttr" />
                             <input type="hidden" name="selectedRecencyUser2" id="selectedRecencyUser2" />
                             <input type="hidden" name="selectedRecencyDataAttr2" id="selectedRecencyDataAttr2" />
-                            <input type="hidden" name="allFields" id="allFields" value='<?php echo $allFileds; ?>' />
-                            <input type="hidden" name="allFields2" id="allFields2" value='<?php echo $allFileds2; ?>' />
+                            <input type="hidden" name="allFields" id="allFields" value='<?php echo $this->escapeHtml($allFileds); ?>' />
+                            <input type="hidden" name="allFields2" id="allFields2" value='<?php echo $this->escapeHtml($allFileds2); ?>' />
                             <a href="<?php echo $this->url('global-config', array('action' => 'index')); ?>" class="btn btn-danger">Cancel</a>&nbsp;
                             <button type="submit" class="btn btn-primary" onclick="validateNow();return false;"><i class="fa fa-fw fa-check"></i>Submit</button>
                         </div>

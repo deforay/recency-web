@@ -36,7 +36,7 @@ $sampleCode = $params['sampleCode'];
                          <div class="form-group row">
                               <label class="col-sm-4 col-form-label" for="">Sample Code OR Patient ID<span class="mandatory">*</span></label>
                               <div class="col-sm-4">
-                                   <input type="text" value="<?php echo $sampleCode; ?>" class="form-control isRequired" id="sampleCode" name="sampleCode" placeholder="Enter the sample ID or the patient ID" title="Enter the sample ID or the patient ID.">
+                                   <input type="text" value="<?php echo $this->escapeHtml($sampleCode); ?>" class="form-control isRequired" id="sampleCode" name="sampleCode" placeholder="Enter the sample ID or the patient ID" title="Enter the sample ID or the patient ID.">
                               </div>
                          </div>
                          <div class="row items-push">
@@ -53,7 +53,7 @@ $sampleCode = $params['sampleCode'];
 	
 	if (!empty($auditRecency)) {
 	?>
-     <h3> Audit Trail for Sample <?php echo $sampleCode; ?></h3>
+     <h3> Audit Trail for Sample <?php echo $this->escapeHtml($sampleCode); ?></h3>
 	 
 	 <select name="auditColumn[]" id="auditColumn" class="form-control" multiple="multiple">
 	<?php
@@ -78,7 +78,7 @@ $sampleCode = $params['sampleCode'];
 										?>
 											<th>
 												<?php
-												echo $col['COLUMN_NAME'];
+												echo $this->escapeHtml($col['COLUMN_NAME']);
 												?>
 											</th>
 										<?php } ?>
@@ -94,9 +94,9 @@ $sampleCode = $params['sampleCode'];
 												for ($j = 0; $j < count($colArr); $j++) {
 
 													if (($j > 3) && ($i > 0) && $auditRecency[$i][$colArr[$j]] != $auditRecency[$i - 1][$colArr[$j]]) {
-														echo '<td style="background: orange; color:black;" >' . $auditRecency[$i][$colArr[$j]] . '</td>';
+														echo '<td style="background: orange; color:black;" >' . \Application\Service\ListRequest::escapeText((string) $auditRecency[$i][$colArr[$j]]) . '</td>';
 													} else {
-														echo '<td>' . $auditRecency[$i][$colArr[$j]] . '</td>';
+														echo '<td>' . \Application\Service\ListRequest::escapeText((string) $auditRecency[$i][$colArr[$j]]) . '</td>';
 													}
 												?>
 												<?php }
@@ -108,7 +108,7 @@ $sampleCode = $params['sampleCode'];
                                         </tbody>
                                         </table>
 <br>
-                                        <h3> Current Recency for Sample <?php echo $sampleCode; ?></h3>
+                                        <h3> Current Recency for Sample <?php echo $this->escapeHtml($sampleCode); ?></h3>
                                         <table id="current" class="table table-striped table-hover table-bordered" aria-hidden="true">
 								<thead>
 									<tr>
@@ -119,7 +119,7 @@ $sampleCode = $params['sampleCode'];
 										?>
 											<th>
 												<?php
-												echo $col['COLUMN_NAME'];
+												echo $this->escapeHtml($col['COLUMN_NAME']);
 												?>
 											</th>
 										<?php } ?>
@@ -133,7 +133,7 @@ $sampleCode = $params['sampleCode'];
 												?>
 													<td>
 														<?php
-														echo $currentRecency[$colValue[$j]];
+														echo \Application\Service\ListRequest::escapeText((string) $currentRecency[$colValue[$j]]);
 														?>
 													</td>
 												<?php }
@@ -205,7 +205,7 @@ $(document).ready(function() {
                     columns: ':visible'
                 },
 	            text: 'Export To Excel',
-	            title:'AuditTrailSample-<?php echo $sampleCode; ?>',
+	            title:'AuditTrailSample-<?php echo $this->escapeJs($sampleCode); ?>',
 	            extension:'.xlsx',
 				customize: function ( xlsx ) {
         var sheet = xlsx.xl.worksheets['sheet1.xml'];

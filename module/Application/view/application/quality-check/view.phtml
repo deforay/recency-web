@@ -57,7 +57,7 @@ if($result['term_outcome']==''){
                                              <label for="company" class="col-lg-4 control-label">Sample ID</label>
                                              <label for="company" class="col-lg-1 control-label">: </label>
                                              <span style="text-align: left;" for="company" class="col-lg-6 control-label">
-                                                  <?php echo ucwords($result['qc_sample_id']); ?>
+                                                  <?php echo $this->escapeHtml(ucwords($result['qc_sample_id'])); ?>
                                              </span>
                                         </div>
                                    </div>
@@ -76,7 +76,7 @@ if($result['term_outcome']==''){
                                              <label for="orderDate" class="col-lg-4 control-label">Reference Result</label>
                                              <label for="company" class="col-lg-1 control-label">: </label>
                                              <span style="text-align: left;" for="company" class="col-lg-4 control-label">
-                                                  <?php echo ucwords(str_replace('_', ' ', $result->reference_result)); ?>
+                                                  <?php echo $this->escapeHtml(ucwords(str_replace('_', ' ', $result->reference_result))); ?>
                                              </span>
                                         </div>
                                    </div>
@@ -85,7 +85,7 @@ if($result['term_outcome']==''){
                                              <label for="orderDate" class="col-lg-4 control-label">Test Kit Lot No.</label>
                                              <label for="company" class="col-lg-1 control-label">: </label>
                                              <span style="text-align: left;" for="company" class="col-lg-4 control-label">
-                                                  <?php echo ucwords(str_replace('_', ' ', $result->kit_lot_no)); ?>
+                                                  <?php echo $this->escapeHtml(ucwords(str_replace('_', ' ', $result->kit_lot_no))); ?>
                                              </span>
                                         </div>
                                    </div>
@@ -106,7 +106,7 @@ if($result['term_outcome']==''){
                                              <label for="otherRef" class="col-lg-4 control-label">Test Kit Name</label>
                                              <label for="company" class="col-lg-1 control-label">: </label>
                                              <span style="text-align: left;" for="company" class="col-lg-4 control-label">
-                                                  <?php echo ucwords(str_replace('_', ' ', $result->kit_name)); ?>
+                                                  <?php echo $this->escapeHtml(ucwords(str_replace('_', ' ', $result->kit_name))); ?>
                                              </span>
                                         </div>
                                    </div>
@@ -116,7 +116,7 @@ if($result['term_outcome']==''){
                                              <label for="otherRef" class="col-lg-4 control-label">Tester Name</label>
                                              <label for="company" class="col-lg-1 control-label">: </label>
                                              <span style="text-align: left;" for="company" class="col-lg-4 control-label">
-                                                  <?php echo ucwords(str_replace('_', ' ', $result->tester_name)); ?>
+                                                  <?php echo $this->escapeHtml(ucwords(str_replace('_', ' ', $result->tester_name))); ?>
                                              </span>
                                         </div>
                                    </div>
@@ -207,39 +207,12 @@ if($result['term_outcome']==''){
                                          </span>
                                     </div>
                                </div>
-                              <!-- < ?php
-                              }
-                              elseif ($result->recency_test_performed == 'true')
-                              { ?> -->
-
-                              <!-- <div class="col-md-6">
-                                   <div class="form-group">
-                                        <label for="otherRef" class="col-lg-4 control-label">Reason Why Test Not Performed </label>
-                                        <label for="company" class="col-lg-1 control-label">: </label>
-                                        <span style="text-align: left;" for="company" class="col-lg-4 control-label">
-
-                                             < ?php
-                                             if($result['recency_test_not_performed_reason'] == 'other')
-                                             {
-                                                   echo ucwords(str_replace('_', ' ', $result->other_recency_test_not_performed_reason));
-                                             }else
-                                             {
-                                                  echo ucwords(str_replace('_', ' ', $result->recency_test_not_performed_reason));
-                                             }
-                                             ?>
-
-                                        </span>
-                                   </div>
-                              </div> -->
-
-                              <!-- < ?php
-                              } ?> -->
                               <div class="col-md-6 outcome">
                                    <div class="form-group">
                                         <label for="otherRef" class="col-lg-4 control-label">Result Outcome</label>
                                         <label for="company" class="col-lg-1 control-label">: </label>
                                         <span style="text-align: left;" for="company" class="col-lg-4 control-label">
-                                         <?php echo $result['term_outcome'];?>
+                                         <?php echo $this->escapeHtml($result['term_outcome']);?>
                                         </span>
                                    </div>
                               </div>
@@ -249,7 +222,7 @@ if($result['term_outcome']==''){
                                         <label for="otherRef" class="col-lg-4 control-label">Comments</label>
                                         <label for="company" class="col-lg-1 control-label">: </label>
                                         <span style="text-align: left;" for="company" class="col-lg-4 control-label">
-                                             <?php echo ucwords(str_replace('_', ' ', $result->comment));?>
+                                             <?php echo $this->escapeHtml(ucwords(str_replace('_', ' ', $result->comment)));?>
                                         </span>
                                    </div>
                               </div>

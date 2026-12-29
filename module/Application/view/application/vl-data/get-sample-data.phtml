@@ -58,8 +58,8 @@ $roleCode = $sessionLogin->roleCode;
                     $vlResultTextValue = '';
                     ?>
                     <tr>
-                        <td><?php echo $sample['sample_id']; ?></td>
-                        <td><?php echo $sample['patient_id']; ?></td>
+                        <td><?php echo $this->escapeHtml($sample['sample_id']); ?></td>
+                        <td><?php echo $this->escapeHtml($sample['patient_id']); ?></td>
                         <td><?php echo $common->humanDateFormat($sample['hiv_recency_test_date']); ?></td>
                         <td style="width:300px !important;">
                             <?php if ($sample['final_outcome'] == '') {
@@ -79,7 +79,7 @@ $roleCode = $sessionLogin->roleCode;
                         <td>
                             <?php if ($sample['final_outcome'] == '') {
                                 if ($sample['vl_result'] == '') { ?>
-                                    <input type="number" class="form-control checkNum vlResultData" data-term-outcome="<?php echo $sample['term_outcome']; ?>" name="vlResult[]" id="<?php echo $sample['recency_id']; ?>" value="<?php echo $sample['vl_result']; ?>" onchange="getVlResult();" />
+                                    <input type="number" class="form-control checkNum vlResultData" data-term-outcome="<?php echo $this->escapeHtml($sample['term_outcome']); ?>" name="vlResult[]" id="<?php echo $sample['recency_id']; ?>" value="<?php echo \Application\Service\ListRequest::escapeText($sample['vl_result']); ?>" onchange="getVlResult();" />
                                     <br>- OR -
                                     <select class="form-control vlResultFields vlResultOption" name="vlResultOption" id="vlResultOption<?php echo $sample['recency_id']; ?>" onchange="updateVlResultFields('<?php echo $sample['recency_id']; ?>')">
                                         <option value="">-- Select -- </option>
@@ -92,8 +92,8 @@ $roleCode = $sessionLogin->roleCode;
                                 <?php } else {
                                 $vlResultTextValue = (in_array($sample['vl_result'], $vlResultOptionAry)) ? '' : $sample['vl_result'];
                                 ?>
-                                    <span id="span<?php echo $sample['recency_id']; ?>"><?php echo $vlResultTextValue; ?></span>
-                                    <input style="display:none;" type="number" class="form-control vlResultData" data-term-outcome="<?php echo $sample['term_outcome']; ?>" name="vlResult[]" id="<?php echo $sample['recency_id']; ?>" value="<?php echo $vlResultTextValue; ?>" onchange="getVlResult();" />
+                                    <span id="span<?php echo $sample['recency_id']; ?>"><?php echo \Application\Service\ListRequest::escapeText($vlResultTextValue); ?></span>
+                                    <input style="display:none;" type="number" class="form-control vlResultData" data-term-outcome="<?php echo $this->escapeHtml($sample['term_outcome']); ?>" name="vlResult[]" id="<?php echo $sample['recency_id']; ?>" value="<?php echo \Application\Service\ListRequest::escapeText($vlResultTextValue); ?>" onchange="getVlResult();" />
                                     <div style="display:none;" class="vlResultFields vlResultOption">----- OR -----</div>
                                     <select class="form-control vlResultFields vlResultOption" name="vlResultOption" id="vlResultOption<?php echo $sample['recency_id']; ?>" onchange="updateVlResultFields('<?php echo $sample['recency_id']; ?>')">
                                         <option value="">-- Select -- </option>
@@ -108,8 +108,8 @@ $roleCode = $sessionLogin->roleCode;
                             if ($sample['vl_result'] != '') {
                                 $vlResultTextValue = (in_array($sample['vl_result'], $vlResultOptionAry)) ? '' : $sample['vl_result'];
                                 ?>
-                                    <span id="span<?php echo $sample['recency_id']; ?>"><?php echo $sample['vl_result']; ?></span>
-                                    <input style="display:none;" type="number" class="form-control checkNum vlResultData" data-term-outcome="<?php echo $sample['term_outcome']; ?>" name="vlResult[]" id="<?php echo $sample['recency_id']; ?>" value="<?php echo $vlResultTextValue; ?>" onchange="getVlResult();" />
+                                    <span id="span<?php echo $sample['recency_id']; ?>"><?php echo \Application\Service\ListRequest::escapeText($sample['vl_result']); ?></span>
+                                    <input style="display:none;" type="number" class="form-control checkNum vlResultData" data-term-outcome="<?php echo $this->escapeHtml($sample['term_outcome']); ?>" name="vlResult[]" id="<?php echo $sample['recency_id']; ?>" value="<?php echo \Application\Service\ListRequest::escapeText($vlResultTextValue); ?>" onchange="getVlResult();" />
                                     <div style="display:none;">----- OR -----</div>
                                     <select style="display:none;" class="form-control vlResultFields vlResultOption" name="vlResultOption" id="vlResultOption<?php echo $sample['recency_id']; ?>" onchange="updateVlResultFields('<?php echo $sample['recency_id']; ?>')">
                                         <option value="">-- Select -- </option>
@@ -129,9 +129,9 @@ $roleCode = $sessionLogin->roleCode;
                                     < ?php }
                                  } ?> -->
                         </td>
-                        <td><?php echo $sample['term_outcome']; ?></td>
-                        <td><?php echo $sample['final_outcome']; ?></td>
-                        <td><?php echo $sample['vl_sample_status']; ?></td>
+                        <td><?php echo $this->escapeHtml($sample['term_outcome']); ?></td>
+                        <td><?php echo $this->escapeHtml($sample['final_outcome']); ?></td>
+                        <td><?php echo $this->escapeHtml($sample['vl_sample_status']); ?></td>
                         <td>
                             <?php
                             if ($sample['vl_result'] != '' && $sample['term_outcome'] == 'Assay Recent' && $roleCode != "manager") {
@@ -183,11 +183,11 @@ $roleCode = $sessionLogin->roleCode;
             <?php if (count($result['withOutTermOutcome']) > 0) {
                 foreach($result['withOutTermOutcome'] as $sampleWithout){ ?>
                     <tr>
-                        <td><?php echo $sampleWithout['sample_id']; ?></td>
+                        <td><?php echo $this->escapeHtml($sampleWithout['sample_id']); ?></td>
                         <td><?php echo $common->humanDateFormat($sample['hiv_recency_test_date']); ?></td>
                         <td><?php echo date('d-M-Y h:i A',strtotime($sampleWithout['vl_request_sent_date_time'])); ?></td>
-                        <td><?php echo $sampleWithout['vl_lab']; ?></td>
-                        <td><?php echo $sampleWithout['final_outcome']; ?></td>
+                        <td><?php echo $this->escapeHtml($sampleWithout['vl_lab']); ?></td>
+                        <td><?php echo $this->escapeHtml($sampleWithout['final_outcome']); ?></td>
                     </tr>
                 <?php }
             }else { ?>
