@@ -232,7 +232,7 @@ class GlobalConfigTable extends AbstractTableGateway
                 );
             } else {
                 $response["status"] = "fail";
-                $response["message"] = "Date not found!";
+                $response["message"] = "Data not found!";
             }
         }
         return $response;
@@ -399,7 +399,7 @@ class GlobalConfigTable extends AbstractTableGateway
             $response['result'] = $rResult;
         } else {
             $response["status"] = "fail";
-            $response["message"] = "Date not found!";
+            $response["message"] = "Data not found!";
         }
         return $response;
     }

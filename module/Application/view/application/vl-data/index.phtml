@@ -59,7 +59,7 @@ $acl=$this->layout()->acl;
                         <?php if ($config['global_name'] == 'location_one' || $config['global_name'] == 'location_two' || $config['global_name'] == 'location_three') { ?>
                             <label style=" margin-bottom: 2.5%; " class="col-sm-2 col-form-label" for=""><?php echo ucfirst($config['global_value']); ?></label>
                             <div class="col-sm-4">
-                                <select class="form-control" id="<?php echo $config['global_name']; ?>" name="<?php echo $config['global_name']; ?>" title="Please enter the <?php echo lcfirst($config['global_value']); ?>" onchange="getLocationDeatils('<?php echo $config["global_name"]; ?>');">
+                                <select class="form-control" id="<?php echo $config['global_name']; ?>" name="<?php echo $config['global_name']; ?>" title="Enter the <?php echo lcfirst($config['global_value']); ?>." onchange="getLocationDeatils('<?php echo $config["global_name"]; ?>');">
                                     <option value="">-- Select --</option>
                                 </select>
                             </div>
@@ -67,7 +67,7 @@ $acl=$this->layout()->acl;
                     } ?>
                     <label style=" margin-bottom: 2.5%; " class="col-sm-2 col-form-label" for="">Facility</label>
                     <div class="col-sm-4">
-                        <select class="form-control" id="facilityId" name="facilityId" title="Please choose facility" onchange="checkProvince();">
+                        <select class="form-control" id="facilityId" name="facilityId" title="Select the facility." onchange="checkProvince();">
                             <option value="">-- Select --</option>
                             <?php foreach ($facilityResult['facility'] as $facilityRow) { ?>
                                 <option value="<?php echo base64_encode($facilityRow['facility_id']); ?>"><?php echo ucwords($facilityRow['facility_name']); ?></option>
@@ -245,7 +245,7 @@ $acl=$this->layout()->acl;
     }
 
     function updateVlResult() {
-        var confrm = confirm("Are you sure want to update vl result?");
+        var confrm = confirm("Save the viral load results?");
         var vlTestDate = $("input[name='vlTestDate[]']").map(function() {
             return this.value;
         }).get();
@@ -262,7 +262,7 @@ $acl=$this->layout()->acl;
                     recencyId: recencyId
                 },
                 function(data) {
-                    alert('VL Result updated');
+                    alert('The viral load results are saved.');
                     searchData();
                 });
         }

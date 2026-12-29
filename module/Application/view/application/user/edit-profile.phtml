@@ -32,25 +32,25 @@ $editAction = ' {"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sC
                     <div class="form-group row">
                         <label class="col-sm-2 col-form-label" for="">User Name<span class="mandatory">*</span></label>
                         <div class="col-sm-4">
-                            <input type="text" value="<?php echo $result['user_name']; ?>" class="form-control isRequired" id="userName" name="userName" placeholder="Enter the user name" title="Please enter the user name" >
+                            <input type="text" value="<?php echo $result['user_name']; ?>" class="form-control isRequired" id="userName" name="userName" placeholder="Enter the user name" title="Enter the user name." >
                         </div>
                         <label class="col-sm-2 col-form-label" for="">Login Email<span class="mandatory">*</span></label>
                         <div class="col-sm-4">
-                            <input type="email" style="background-color:#fff;" readonly value="<?php echo $result['email']; ?>" class="form-control isRequired" id="email" name="email" placeholder="Enter the email" title="Please enter the email" onblur="checkNameValidation('users', 'email', this,'<?php echo "user_id##".$result['user_id'];?>', 'The email that you entered already exists . Please try another name..');">
+                            <input type="email" style="background-color:#fff;" readonly value="<?php echo $result['email']; ?>" class="form-control isRequired" id="email" name="email" placeholder="Enter the email address" title="Enter the email address." onblur="checkNameValidation('users', 'email', this,'<?php echo "user_id##".$result['user_id'];?>', 'This email already exists. Enter another one.');">
                         </div>
                     </div>
 
                     <div class="form-group row">
                         <label class="col-sm-2 col-form-label" for="">Alternate Email</label>
                         <div class="col-sm-4">
-                            <input type="email" value="<?php echo $result['alt_email']; ?>" class="form-control" id="altEmail" name="altEmail" placeholder="Enter the alternate email" title="Please enter the alternate email">
+                            <input type="email" value="<?php echo $result['alt_email']; ?>" class="form-control" id="altEmail" name="altEmail" placeholder="Enter the alternate email address" title="Enter the alternate email address.">
                         </div>
                         <label class="col-sm-2 col-form-label" for="">Password</label>
                         <div class="col-sm-4">
                             <?php if ($result['password_source'] === 'intelis') { ?>
                             <p class="form-control-plaintext">Change your password in InteLIS. It works here too.</p>
                             <?php } else { ?>
-                            <input type="password"class="form-control " id="servPass" name="servPass" placeholder="Enter the Password" title="Please enter the password">
+                            <input type="password"class="form-control " id="servPass" name="servPass" placeholder="Enter the password" title="Enter the password.">
                             <?php } ?>
                         </div>
                     </div>
@@ -58,21 +58,21 @@ $editAction = ' {"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sC
                     <div class="form-group row">
                         <label class="col-sm-2 col-form-label" for="">Mobile<span class="mandatory">*</span></label>
                         <div class="col-sm-4">
-                            <input type="number" value="<?php echo $result['mobile']; ?>" class="form-control isRequired" id="mobile" name="mobile" placeholder="Enter the mobile" title="Please enter the mobile">
+                            <input type="number" value="<?php echo $result['mobile']; ?>" class="form-control isRequired" id="mobile" name="mobile" placeholder="Enter the mobile number" title="Enter the mobile number.">
                         </div>
                         <label class="col-sm-2 col-form-label" for="">Alternate Mobile</label>
                         <div class="col-sm-4">
-                            <input type="number" value="<?php echo $result['alt_mobile']; ?>" class="form-control" id="altMobile" name="altMobile" placeholder="Enter the alternate mobile" title="Please enter the alternate mobile">
+                            <input type="number" value="<?php echo $result['alt_mobile']; ?>" class="form-control" id="altMobile" name="altMobile" placeholder="Enter the alternate mobile number" title="Enter the alternate mobile number.">
                         </div>
                     </div>
                     <div class="form-group row">
                         <label class="col-sm-2 col-form-label" for="">Job Responsibility<span class="mandatory">*</span></label>
                         <div class="col-sm-4">
-                            <input type="text" value="<?php echo $result['job_responsibility']; ?>" class="form-control isRequired" id="JobResponse" name="JobResponse" placeholder="Enter the job responsibility" title="Please enter the job responsibility">
+                            <input type="text" value="<?php echo $result['job_responsibility']; ?>" class="form-control isRequired" id="JobResponse" name="JobResponse" placeholder="Enter the job responsibility" title="Enter the job responsibility.">
                         </div>
                         <label class="col-sm-2 col-form-label" for="">Comments</label>
                         <div class="col-sm-4">
-                            <textarea rows="4" cols="50" class="form-control" id="comments" name="comments" placeholder="Enter the comments" title="Please enter the comments"><?php echo $result['comments']; ?></textarea>
+                            <textarea rows="4" cols="50" class="form-control" id="comments" name="comments" placeholder="Enter the comments" title="Enter the comments."><?php echo $result['comments']; ?></textarea>
                         </div>
                     </div>
                     <div class="row items-push">
@@ -87,7 +87,7 @@ $editAction = ' {"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sC
             <table id="facilityDataTable" class="table table-bordered table-striped table-vcenter table-responsive">
                          <thead>
                               <tr>
-                                    <th>Login Attempt Date & Time</th>
+                                    <th>Sign-in Date and Time</th>
                                     <th>User Name</th>
                                     <th>Login ID</th>
                                     <th>IP Address</th>

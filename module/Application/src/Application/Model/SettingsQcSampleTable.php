@@ -214,7 +214,7 @@ class SettingsQcSampleTable extends AbstractTableGateway
             $response['data'] = $rResult;
         } else {
             $response["status"] = "fail";
-            $response["message"] = "No sample data's found!";
+            $response["message"] = "No sample data found!";
         }
         return $response;
     }

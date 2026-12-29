@@ -47,14 +47,14 @@ $sessionLogin = new Container('credo');
           </div>
           <div class="block-content">
                <div class="col-md-12 table-responsive">
-                    <h3 class="block-title" style=" margin-bottom: 2%; ">Use Province, District, City filters for sample ID</h3>
+                    <h3 class="block-title" style=" margin-bottom: 2%; ">Filter the samples by province, district or city</h3>
                     <div class="form-group row">
                          <?php
                          foreach ($globalConfigResult as $config) { ?>
                               <?php if ($config['global_name'] == 'location_one' || $config['global_name'] == 'location_two' || $config['global_name'] == 'location_three') { ?>
                                    <label style=" margin-bottom: 2.5%; " class="col-sm-2 col-form-label" for=""><?php echo ucfirst($config['global_value']); ?></label>
                                    <div class="col-sm-4">
-                                        <select class="form-control" id="<?php echo $config['global_name']; ?>" name="<?php echo $config['global_name']; ?>" title="Please enter the <?php echo lcfirst($config['global_value']); ?>" onchange="getLocationDeatils('<?php echo $config["global_name"]; ?>');">
+                                        <select class="form-control" id="<?php echo $config['global_name']; ?>" name="<?php echo $config['global_name']; ?>" title="Enter the <?php echo lcfirst($config['global_value']); ?>." onchange="getLocationDeatils('<?php echo $config["global_name"]; ?>');">
                                              <option value="">-- Select --</option>
                                         </select>
                                    </div>
@@ -62,7 +62,7 @@ $sessionLogin = new Container('credo');
                          } ?>
                          <label style=" margin-bottom: 2.5%; " class="col-sm-2 col-form-label" for="">Facility</label>
                          <div class="col-sm-4">
-                              <select class="form-control" id="facilityId" name="facilityId" title="Please choose facility" onchange="checkProvince();">
+                              <select class="form-control" id="facilityId" name="facilityId" title="Select the facility." onchange="checkProvince();">
                                    <option value="">-- Select --</option>
                               </select>
                          </div>
@@ -79,19 +79,19 @@ $sessionLogin = new Container('credo');
                          <div class="form-group row">
                               <label class="col-sm-2 col-form-label" for="">Subject<span class="mandatory">*</span></label>
                               <div class="col-sm-9">
-                                   <input type="text" id="subject" name="subject" class="form-control isRequired" placeholder="Subject" title="Please enter subject" value="Recency Test Results" />
+                                   <input type="text" id="subject" name="subject" class="form-control isRequired" placeholder="Subject" title="Enter the subject." value="Recency Test Results" />
                               </div>
                          </div>
                          <div class="form-group row">
                               <label class="col-sm-2 col-form-label" for="">Message<span class="mandatory">*</span></label>
                               <div class="col-sm-9">
-                                   <textarea id="message" name="message" class="form-control isRequired" row="6" placeholder="Message" title="Please enter message">Please find the Recency Test Results attached.</textarea>
+                                   <textarea id="message" name="message" class="form-control isRequired" row="6" placeholder="Message" title="Enter the message.">The recency test results are attached.</textarea>
                               </div>
                          </div>
                          <div class="form-group row">
-                              <label class="col-sm-2 col-form-label" for="">To Email ID<span class="mandatory">*</span></label>
+                              <label class="col-sm-2 col-form-label" for="">Recipient Email<span class="mandatory">*</span></label>
                               <div class="col-sm-9">
-                                   <input type="text" id="toEmail" name="toEmail" class="form-control isRequired" placeholder="person@example.com" title="Please enter the To Email ID" />
+                                   <input type="text" id="toEmail" name="toEmail" class="form-control isRequired" placeholder="person@example.com" title="Enter the email address of the recipient." />
                               </div>
                          </div>
 

@@ -82,20 +82,20 @@ $sessionLogin = new Container('credo');
                     <div class="form-group row">
                         <label class="col-sm-2 col-form-label" for="">Role Name <span class="mandatory">*</span></label>
                         <div class="col-sm-4">
-                            <input type="text" class="form-control isRequired" id="roleName" name="roleName" placeholder="Enter the role name" title="Please enter the role name" onblur="checkNameValidation('roles', 'role_name', this,'<?php echo "role_id##" .$result->role_id; ?>', 'The role name that you entered already exist. Please enter another name.');" value="<?php echo $result->role_name; ?>">
+                            <input type="text" class="form-control isRequired" id="roleName" name="roleName" placeholder="Enter the role name" title="Enter the role name." onblur="checkNameValidation('roles', 'role_name', this,'<?php echo "role_id##" .$result->role_id; ?>', 'This role name already exists. Enter another one.');" value="<?php echo $result->role_name; ?>">
                             <input type="hidden" name="roleId"  value="<?php echo base64_encode($result->role_id); ?>" />
                         </div>
 
                         <label class="col-sm-2 col-form-label" for="">Role Code <span class="mandatory">*</span></label>
                         <div class="col-sm-4">
-                            <input type="text" class="form-control isRequired" id="roleCode" name="roleCode" placeholder="Enter the role code" title="Please enter the role code" onblur="checkNameValidation('roles', 'role_code', this,'<?php echo "role_id##" .$result->role_id; ?>', 'The role code that you entered already exist . Please enter another code.');" value="<?php echo $result->role_code; ?>"/>
+                            <input type="text" class="form-control isRequired" id="roleCode" name="roleCode" placeholder="Enter the role code" title="Enter the role code." onblur="checkNameValidation('roles', 'role_code', this,'<?php echo "role_id##" .$result->role_id; ?>', 'This role code already exists. Enter another one.');" value="<?php echo $result->role_code; ?>"/>
                         </div>
                     </div>
 
                     <div class="form-group row">
                         <label class="col-sm-2 col-form-label" for="">Status<span class="mandatory">*</span></label>
                         <div class="col-sm-4">
-                            <select class="form-control isRequired" id="roleStatus" name="roleStatus" title="Please select the role status">
+                            <select class="form-control isRequired" id="roleStatus" name="roleStatus" title="Select the role status.">
                                 <option value="active" <?php echo(($result->role_status=='active') ? "selected='selected'" : "") ?>>Active</option>
                                 <option value="inactive" <?php echo(($result->role_status=='inactive') ? "selected='selected'" : "") ?>>Inactive</option>
                             </select>
@@ -105,7 +105,7 @@ $sessionLogin = new Container('credo');
                         <div class="form-group row">
                             <label class="col-sm-2 control-label">Note:</label>
                             <div class="col-sm-10">
-                                <p class="form-control-static">Unless you choose "access" the people belonging to this role will not be able to access other rights like "add", "edit" etc.</p>
+                                <p class="form-control-static">Select "Access" first. Without it, the other rights, such as "Add" and "Edit", do not work.</p>
                             </div>
                         </div>
                         <div class="form-group" style="padding-left:138px;">

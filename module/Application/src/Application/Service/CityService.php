@@ -34,7 +34,7 @@ class CityService {
             if($result > 0){
                 $adapter->commit();
                 $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'City details added successfully';
+                $alertContainer->alertMsg = 'The city is added.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'City details-add';
@@ -68,7 +68,7 @@ class CityService {
             if($result > 0){
                 $adapter->commit();
                 $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'City details updated successfully';
+                $alertContainer->alertMsg = 'The city is saved.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'City details-edit';

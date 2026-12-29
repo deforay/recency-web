@@ -43,7 +43,7 @@ class QualityCheckService
             if ($result > 0) {
                 $adapter->commit();
                 $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'Quality Check test details added successfully';
+                $alertContainer->alertMsg = 'The quality check test is added.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'Quality Check details-add';
@@ -77,7 +77,7 @@ class QualityCheckService
                 $adapter->commit();
 
                 $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'Quality Check test details updated successfully';
+                $alertContainer->alertMsg = 'The quality check test is saved.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'Quality Check details-edit';

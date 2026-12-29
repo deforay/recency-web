@@ -274,20 +274,20 @@
 		<div class="row ssticky-div" style=" background: #f0f8ffbf;margin-bottom: 20px; ">
 			<div class="form-group row" style="border: 1px solid #80808069;margin: 0px !important;padding: 15px 0px;">
 				<div class="col-sm-4" style=" margin-top:10px;">
-					<input type="text" id="sampleTestedDates" name="sampleTestedDates" class="form-control" placeholder="Select Date Range" readonly style="background:#fff;" value="" />
+					<input type="text" id="sampleTestedDates" name="sampleTestedDates" class="form-control" placeholder="Select the date range" readonly style="background:#fff;" value="" />
 				</div>
 				<?php
 				foreach ($globalConfigResult as $config) { ?>
 					<?php if ($config['global_name'] == 'location_one' || $config['global_name'] == 'location_two' || $config['global_name'] == 'location_three') { ?>
 						<div class="col-sm-2" style=" margin-top: 10px;width:100%; ">
-							<select class="form-control" id="<?php echo $config['global_name']; ?>" name="<?php echo $config['global_name']; ?>" title="Please enter the <?php echo lcfirst($config['global_value']); ?>" onchange="getLocationDeatils('<?php echo $config["global_name"]; ?>');">
+							<select class="form-control" id="<?php echo $config['global_name']; ?>" name="<?php echo $config['global_name']; ?>" title="Enter the <?php echo lcfirst($config['global_value']); ?>." onchange="getLocationDeatils('<?php echo $config["global_name"]; ?>');">
 								<option value="">-- Select --</option>
 							</select>
 						</div>
 				<?php }
 				} ?>
 				<div class="col-sm-2" style=" margin-top: 10px; ">
-					<select class="form-control" id="facilityId" name="facilityId" title="Please choose facility" style="width:100%;">
+					<select class="form-control" id="facilityId" name="facilityId" title="Select the facility." style="width:100%;">
 						<option value=""> -- Select-- </option>
 						<?php foreach ($facilityResult['facility'] as $facilityRow) { ?>
 							<option value="<?php echo base64_encode($facilityRow['facility_id']); ?>"><?php echo ucwords($facilityRow['facility_name']); ?></option>
@@ -296,7 +296,7 @@
 				</div>
 
 				<div class="col-sm-2" style=" margin-top: 10px; ">
-					<select class="form-control" id="testingFacility" name="testingFacility" title="Please select testing facility name" style="width:100%;">
+					<select class="form-control" id="testingFacility" name="testingFacility" title="Select the testing facility name." style="width:100%;">
 						<option value=""> -- Select-- </option>
 						<?php foreach ($facilityResult['facilityTest'] as $facilityRow) { ?>
 							<option value="<?php echo $facilityRow['facility_id']; ?>"><?php echo ucwords($facilityRow['facility_name']); ?></option>
@@ -304,7 +304,7 @@
 					</select>
 				</div>
 				<div class="col-sm-2" style=" margin-top: 10px; ">
-					<select class="form-control" id="termOut" name="termOut" title="Please select assay outcome" style="width:100%;">
+					<select class="form-control" id="termOut" name="termOut" title="Select the assay outcome." style="width:100%;">
 						<option value=""> -- Assay outcome-- </option>
 						<option value="Assay Negative">Assay Negative</option>
 						<option value="Assay Recent">Assay Recent</option>
@@ -313,7 +313,7 @@
 					</select>
 				</div>
 				<div class="col-sm-2" style=" margin-top: 10px; ">
-					<select class="form-control" id="finalOutcome" name="finalOutcome" title="Please select fianl outcome" style="width:100%;">
+					<select class="form-control" id="finalOutcome" name="finalOutcome" title="Select the final outcome." style="width:100%;">
 						<option value=""> -- Final outcome-- </option>
 						<option value="RITA Recent">RITA Recent</option>
 						<option value="Long Term">Long Term</option>
@@ -345,7 +345,7 @@
 					<tbody>
 						<tr>
 							<td>
-								<select class="form-control" id="ritaFilter" name="ritaFilter" title="Please select RITA filter" onchange="getFinalOutcomeChart();">
+								<select class="form-control" id="ritaFilter" name="ritaFilter" title="Select the RITA result." onchange="getFinalOutcomeChart();">
 									<option value="hivRecencyTestDate" selected>Recency Test Date (DESC)</option>
 									<option value="ritaRecent">RITA Recent (DESC)</option>
 									<option value="longTerm">Long Term (DESC)</option>
@@ -374,7 +374,7 @@
 					<tbody>
 						<tr>
 							<td>
-								<select class="form-control" id="activityFilter" name="activityFilter" title="Please select activity filter" onchange="getRecencyLabActivityChart();">
+								<select class="form-control" id="activityFilter" name="activityFilter" title="Select the activity." onchange="getRecencyLabActivityChart();">
 									<option value="">Samples Collected (DESC)</option>
 									<option value="recencyDone">Recency Tests Done (DESC)</option>
 									<option value="vlDone">VL Tests Done (DESC)</option>
@@ -879,7 +879,7 @@
 			$.post("<?php echo $this->url('export-recency-data'); ?>",
 				function(data) {
 					if (data == "" || data == null || data == undefined) {
-						alert('Unable to generate download', 'err');
+						alert('The file could not be created. Try again.', 'err');
 					} else {
 						document.location.href = '/temporary/' + data;
 					}
@@ -1008,7 +1008,7 @@
 				},
 				function(data) {
 					if (data == "" || data == null || data == undefined) {
-						alert('Unable to generate download', 'err');
+						alert('The file could not be created. Try again.', 'err');
 					} else {
 						document.location.href = '/temporary/' + data;
 					}

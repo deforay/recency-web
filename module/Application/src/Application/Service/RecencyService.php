@@ -53,7 +53,7 @@ class RecencyService
             if ($result > 0) {
                 $adapter->commit();
                 $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'Recency details added successfully';
+                $alertContainer->alertMsg = 'The recency sample is added.';
                 // Add event log
                 $subject                = $result;
                 $eventType              = 'Recency details-add';
@@ -104,7 +104,7 @@ class RecencyService
                 $eventLogDb->addEventLog($subject, $eventType, $action, $resourceName);
                 // End Event log
                 $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'Recency details updated successfully';
+                $alertContainer->alertMsg = 'The recency sample is saved.';
             }
         } catch (Exception $exc) {
             $adapter->rollBack();
@@ -311,7 +311,7 @@ class RecencyService
             $sheet->setCellValue('Y1', html_entity_decode('DOB', ENT_QUOTES, 'UTF-8'));
             $sheet->setCellValue('Z1', html_entity_decode('Age', ENT_QUOTES, 'UTF-8'));
             $sheet->setCellValue('AA1', html_entity_decode('Gender', ENT_QUOTES, 'UTF-8'));
-            $sheet->setCellValue('AB1', html_entity_decode('Martial Status', ENT_QUOTES, 'UTF-8'));
+            $sheet->setCellValue('AB1', html_entity_decode('Marital Status', ENT_QUOTES, 'UTF-8'));
             $sheet->setCellValue('AC1', html_entity_decode('Residence', ENT_QUOTES, 'UTF-8'));
             $sheet->setCellValue('AD1', html_entity_decode('Education Level', ENT_QUOTES, 'UTF-8'));
             $sheet->setCellValue('AE1', html_entity_decode('Risk Population', ENT_QUOTES, 'UTF-8'));
@@ -451,7 +451,7 @@ class RecencyService
             $sheet->setCellValue('D1', html_entity_decode('Control Line', ENT_QUOTES, 'UTF-8'));
             $sheet->setCellValue('E1', html_entity_decode('Verification Line', ENT_QUOTES, 'UTF-8'));
             $sheet->setCellValue('F1', html_entity_decode('Long Term Line', ENT_QUOTES, 'UTF-8'));
-            $sheet->setCellValue('G1', html_entity_decode('Assasy Test Result', ENT_QUOTES, 'UTF-8'));
+            $sheet->setCellValue('G1', html_entity_decode('Assay Test Result', ENT_QUOTES, 'UTF-8'));
             $sheet->setCellValue('H1', html_entity_decode('VL Result', ENT_QUOTES, 'UTF-8'));
             $sheet->setCellValue('I1', html_entity_decode('Final Result', ENT_QUOTES, 'UTF-8'));
             $sheet->setCellValue('J1', html_entity_decode('Gender', ENT_QUOTES, 'UTF-8'));
@@ -565,7 +565,7 @@ class RecencyService
             $sheet->setCellValue('D1', html_entity_decode('Control Line', ENT_QUOTES, 'UTF-8'));
             $sheet->setCellValue('E1', html_entity_decode('Verification Line', ENT_QUOTES, 'UTF-8'));
             $sheet->setCellValue('F1', html_entity_decode('Long Term Line', ENT_QUOTES, 'UTF-8'));
-            $sheet->setCellValue('G1', html_entity_decode('Assasy Test Result', ENT_QUOTES, 'UTF-8'));
+            $sheet->setCellValue('G1', html_entity_decode('Assay Test Result', ENT_QUOTES, 'UTF-8'));
             $sheet->setCellValue('H1', html_entity_decode('VL Result', ENT_QUOTES, 'UTF-8'));
             $sheet->setCellValue('I1', html_entity_decode('Final Result', ENT_QUOTES, 'UTF-8'));
             $sheet->setCellValue('J1', html_entity_decode('Gender', ENT_QUOTES, 'UTF-8'));
@@ -681,7 +681,7 @@ class RecencyService
             $sheet->setCellValue('D1', html_entity_decode('Recency Testing Date', ENT_QUOTES, 'UTF-8'));
             $sheet->setCellValue('E1', html_entity_decode('VL Tested Date', ENT_QUOTES, 'UTF-8'));
             $sheet->setCellValue('F1', html_entity_decode('VL Entered Date', ENT_QUOTES, 'UTF-8'));
-            $sheet->setCellValue('G1', html_entity_decode('Difference(TAT)', ENT_QUOTES, 'UTF-8'));
+            $sheet->setCellValue('G1', html_entity_decode('TAT (Days)', ENT_QUOTES, 'UTF-8'));
 
 
             $sheet->getStyle('A1:G1')->applyFromArray($styleArray);
@@ -740,7 +740,7 @@ class RecencyService
             if ($result > 0) {
                 $adapter->commit();
                 $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'Mail sent successfully';
+                $alertContainer->alertMsg = 'The email is sent.';
             }
         } catch (Exception $exc) {
             $adapter->rollBack();
@@ -802,7 +802,7 @@ class RecencyService
                 }
                 unlink(UPLOAD_PATH . DIRECTORY_SEPARATOR . $fileName);
                 $container = new Container('alert');
-                $container->alertMsg = 'Result details uploaded successfully';
+                $container->alertMsg = 'The viral load results are uploaded.';
             }
         }
     }
@@ -913,7 +913,7 @@ class RecencyService
             $sheet->setCellValue('A1', html_entity_decode('Samples Received', ENT_QUOTES, 'UTF-8'));
             $sheet->setCellValue('B1', html_entity_decode('Samples Pending to be Tested', ENT_QUOTES, 'UTF-8'));
             $sheet->setCellValue('C1', html_entity_decode('Samples Tested', ENT_QUOTES, 'UTF-8'));
-            $sheet->setCellValue('D1', html_entity_decode('Recency Testing Results(Asante)', ENT_QUOTES, 'UTF-8'));
+            $sheet->setCellValue('D1', html_entity_decode('Recency Testing Results (Asante)', ENT_QUOTES, 'UTF-8'));
             $sheet->setCellValue('G1', html_entity_decode('Assay Recent VL Results', ENT_QUOTES, 'UTF-8'));
             $sheet->setCellValue('I1', html_entity_decode('Final Results', ENT_QUOTES, 'UTF-8'));
             $sheet->setCellValue('D2', html_entity_decode('Assay Recent', ENT_QUOTES, 'UTF-8'));

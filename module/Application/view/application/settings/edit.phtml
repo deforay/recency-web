@@ -29,7 +29,7 @@ if($result['kit_expiry_date']!= '' && $result['kit_expiry_date']!= null && $resu
 <div class="content">
      <div class="block block-rounded block-bordered">
           <div class="block-header block-header-default">
-               <h3 class="block-title">Edit Testkit</h3>
+               <h3 class="block-title">Edit Test Kit</h3>
           </div>
           <div class="block-content">
                <div class="col-md-12 table-responsive" id="hide">
@@ -38,7 +38,7 @@ if($result['kit_expiry_date']!= '' && $result['kit_expiry_date']!= null && $resu
 
                            <label class="col-sm-2 col-form-label" for="testKitName">Test Kit Manufacturer<span class="mandatory">*</span></label>
                               <div class="col-sm-4">
-                                   <select class="form-control isRequired" id="testKitName" name="testKitName" title="Please select the Test Kit Manufacturer">
+                                   <select class="form-control isRequired" id="testKitName" name="testKitName" title="Select the test kit manufacturer.">
                                    <option value="">-- Select --</option>
                                         <option value="SED"<?php echo($result['reference_result'] == 'SED' )?'selected="selected"':''; ?>>SEDIA Bioscience (SED)</option>
                                         <option value="MAX"<?php echo($result['reference_result'] == 'MAX' )?'selected="selected"':''; ?>>Maxim Biomedical (MAX)</option>
@@ -49,16 +49,16 @@ if($result['kit_expiry_date']!= '' && $result['kit_expiry_date']!= null && $resu
 
                               <label class="col-sm-2 col-form-label" for="testKitNumber">Test Kit Lot Number<span class="mandatory">*</span></label>
                               <div class="col-sm-4">
-                                   <input type="text" class="form-control isRequired" id="testKitNumber" name="testKitNumber" value="<?php echo $result['kit_lot_no']; ?>"  placeholder="Enter the facility Test Kit Lot Number" title="Please enter the Test Kit Lot Number" onblur="checkNameValidation('test_kit_information', 'kit_lot_no', this,'<?php echo "kit_lot_no##".$result['kit_lot_no'];?>', 'The kit number that you entered already exists . Please try another number..');">
+                                   <input type="text" class="form-control isRequired" id="testKitNumber" name="testKitNumber" value="<?php echo $result['kit_lot_no']; ?>"  placeholder="Enter the test kit lot number" title="Enter the test kit lot number." onblur="checkNameValidation('test_kit_information', 'kit_lot_no', this,'<?php echo "kit_lot_no##".$result['kit_lot_no'];?>', 'This kit number already exists. Enter another one.');">
                               </div>
-                              <label class="col-sm-2 col-form-label" for="testKitDate">Test Kit Expire Date<span class="mandatory">*</span></label>
+                              <label class="col-sm-2 col-form-label" for="testKitDate">Test Kit Expiry Date<span class="mandatory">*</span></label>
                               <div class="col-sm-4">               
-                              <input type="text" class="js-datepicker form-control isRequired"  value="<?php echo $testKitExpiryDate; ?>" id="testKitDate" name="testKitDate" data-week-start="1" data-autoclose="true" data-today-highlight="true" data-date-format="dd-M-yyyy" value="" placeholder="Test Kit Expire Date" title="Please enter Test Kit Expire Date"  readonly="readonly">
+                              <input type="text" class="js-datepicker form-control isRequired"  value="<?php echo $testKitExpiryDate; ?>" id="testKitDate" name="testKitDate" data-week-start="1" data-autoclose="true" data-today-highlight="true" data-date-format="dd-M-yyyy" value="" placeholder="Test kit expiry date" title="Enter the test kit expiry date."  readonly="readonly">
                                         </div>
 
                                          <label class="col-sm-2 col-form-label" for="status">Status<span class="mandatory">*</span></label>
                               <div class="col-sm-4">
-                                   <select class="form-control isRequired" id="status" name="status" title="Please select the status">
+                                   <select class="form-control isRequired" id="status" name="status" title="Select the status.">
                                         <option value="active"<?php echo($result['status'] == 'active' )?'selected="selected"':''; ?>>Active</option>
                                         <option value="inactive"<?php echo($result['status'] == 'inactive' )?'selected="selected"':''; ?>>Inactive</option>
                                    </select>

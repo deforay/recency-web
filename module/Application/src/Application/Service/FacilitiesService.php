@@ -34,7 +34,7 @@ class FacilitiesService {
             if($result > 0){
                 $adapter->commit();
                 $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'Facility details added successfully';
+                $alertContainer->alertMsg = 'The facility is added.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'Facility details-add';
@@ -69,7 +69,7 @@ class FacilitiesService {
                 $adapter->commit();
 
                 $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'Facility details updated successfully';
+                $alertContainer->alertMsg = 'The facility is saved.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'Facility details-edit';

@@ -24,7 +24,7 @@
                          <thead>
                               <tr>
                                    <th>Sample ID</th>
-                                   <th>Sample Colelction Date</th>
+                                   <th>Sample Collection Date</th>
                                    <th>Facility Name</th>
                                    <th>Patient ID</th>
                                    <th>Patient Gender</th>
@@ -47,7 +47,7 @@
                          <thead>
                               <tr>
                                    <th>Sample ID</th>
-                                   <th>Sample Colelction Date</th>
+                                   <th>Sample Collection Date</th>
                                    <th>Facility Name</th>
                                    <th>Patient ID</th>
                                    <th>Patient Gender</th>
@@ -118,7 +118,7 @@
           function(data) {
                if (data == "" || data == null || data == undefined) {
                     $.unblockUI();
-                    alert('Unable to generate download');
+                    alert('The file could not be created. Try again.');
                } else {
                     $.unblockUI();
                     window.open('/temporary/' + data, 'blank');

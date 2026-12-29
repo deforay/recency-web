@@ -50,7 +50,7 @@ class GlobalConfigService {
             if($result > 0){
                 $adapter->commit();
                 $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'Global Config details updated successfully';
+                $alertContainer->alertMsg = 'The configuration is saved.';
                  // Add Event log
                  $subject                = $result;
                  $eventType              = 'Global Config details-edit';

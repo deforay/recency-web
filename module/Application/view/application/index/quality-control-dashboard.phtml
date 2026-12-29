@@ -39,26 +39,26 @@ $currentDate = date('d-M-Y');
 	<div class="row sticky-div" style=" position: sticky; top: 70px; z-index: 1;background: #f0f8ffbf;margin-bottom: 20px; ">
 		<div class="form-group row" style="border: 1px solid #80808069;margin: 0px !important;padding: 15px 0px;">
 			<div class="col-sm-4" style=" margin-top:10px;">
-				<input type="text" id="sampleTestedDates" name="sampleTestedDates" class="form-control" placeholder="Select Date Range" readonly style="background:#fff;" value="" />
+				<input type="text" id="sampleTestedDates" name="sampleTestedDates" class="form-control" placeholder="Select the date range" readonly style="background:#fff;" value="" />
 			</div>
 			<?php
 			foreach ($globalConfigResult as $config) { ?>
 				<?php if ($config['global_name'] == 'location_one' || $config['global_name'] == 'location_two' || $config['global_name'] == 'location_three') { ?>
 					<div class="col-sm-2" style=" margin-top: 10px;width:100%; ">
-						<select class="form-control" id="<?php echo $config['global_name']; ?>" name="<?php echo $config['global_name']; ?>" title="Please enter the <?php echo lcfirst($config['global_value']); ?>" onchange="getLocationDeatils('<?php echo $config["global_name"]; ?>');">
+						<select class="form-control" id="<?php echo $config['global_name']; ?>" name="<?php echo $config['global_name']; ?>" title="Enter the <?php echo lcfirst($config['global_value']); ?>." onchange="getLocationDeatils('<?php echo $config["global_name"]; ?>');">
 							<option value="">-- Select --</option>
 						</select>
 					</div>
 			<?php }
 			} ?>
 			<div class="col-sm-2" style=" margin-top: 10px; ">
-				<select class="form-control" id="facilityId" name="facilityId" title="Please choose facility" style="width:100%;">
+				<select class="form-control" id="facilityId" name="facilityId" title="Select the facility." style="width:100%;">
 					<option value="">-- Select --</option>
 				</select>
 			</div>
 
 			<div class="col-sm-2" style=" margin-top: 10px; ">
-				<select class="form-control" id="testingFacility" name="testingFacility" title="Please select testing facility name" style="width:100%;">
+				<select class="form-control" id="testingFacility" name="testingFacility" title="Select the testing facility name." style="width:100%;">
 					<option value=""> -- Select-- </option>
 					<?php foreach ($facilityResult['facilityTest'] as $facilityRow) {?>
 						<option value="<?php echo $facilityRow['facility_id']; ?>"><?php echo ucwords($facilityRow['facility_name']); ?></option>

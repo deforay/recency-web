@@ -52,7 +52,7 @@ class UserService
                 $adapter->commit();
 
                 $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'User details added successfully';
+                $alertContainer->alertMsg = 'The user is added.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'User details-add';
@@ -86,7 +86,7 @@ class UserService
             if ($result > 0) {
                 $adapter->commit();
                 $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'User details updated successfully';
+                $alertContainer->alertMsg = 'The user is saved.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'User details-edit';
@@ -132,7 +132,7 @@ class UserService
             if ($result > 0) {
                 $adapter->commit();
                 $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'Profile details updated successfully';
+                $alertContainer->alertMsg = 'Your profile is saved.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'Profile details-edit';

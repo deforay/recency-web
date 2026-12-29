@@ -184,15 +184,15 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Sample Id", $resultArr2) ? "showFields" : "hideFields"; ?>" for="sampleId">Sample ID<?php echo (in_array("Sample Id", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Sample Id", $resultArr2) ? "showFields" : "hideFields"; ?>">
                                                 <input type="text" class="form-control <?php echo $sample;
-                                                                                        echo in_array("Sample Id", $resultArr2) ? "showFields" : "hideFields"; ?>" id="sampleId" name="sampleId" value="<?php echo $recencySampleId; ?>" placeholder="Please enter the Sample ID" title="Please enter the sample id" disabled />
+                                                                                        echo in_array("Sample Id", $resultArr2) ? "showFields" : "hideFields"; ?>" id="sampleId" name="sampleId" value="<?php echo $recencySampleId; ?>" placeholder="Enter the sample ID" title="Enter the sample ID." disabled />
                                             </div>
 
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Patient Id", $resultArr2) ? "showFields" : "hideFields"; ?>" for="patientId">Unique Patient ID/UPID <?php echo (in_array("Patient Id", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Patient Id", $resultArr2) ? "showFields" : "hideFields"; ?>">
                                                 <input type="text" class="form-control <?php echo $patient;
-                                                                                        echo in_array("Patient Id", $resultArr2) ? "showFields" : "hideFields"; ?>" id="patientId" name="patientId" placeholder="Please enter the Patient ID" title="Please enter the patient id" onblur="checkPatientIdValidation()">
-                                                <small class="text-danger">&nbsp;Please do not enter Patient Name</small><br>
-                                                <small class="text-danger patientIdError" style="display: none;">&nbsp;Patient Id should be 19 characters except special chars</small>
+                                                                                        echo in_array("Patient Id", $resultArr2) ? "showFields" : "hideFields"; ?>" id="patientId" name="patientId" placeholder="Enter the patient ID" title="Enter the patient ID." onblur="checkPatientIdValidation()">
+                                                <small class="text-danger">&nbsp;Do not enter the patient name.</small><br>
+                                                <small class="text-danger patientIdError" style="display: none;">&nbsp;The patient ID must have 19 letters and digits. Special characters do not count.</small>
                                             </div>
 
 
@@ -200,13 +200,13 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                         <div class="form-group row form-horizontal col-sm-12 col-lg-12">
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Sample Collection Date from the Client", $resultArr2) ? "showFields" : "hideFields"; ?>" for="sampleCollectionDate">Sample Collection Date from the Client <?php echo (in_array("Sample Collection Date from the Client", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?> </label>
                                             <div class="col-sm-4 <?php echo in_array("Sample Collection Date from the Client", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <input type="text" class="form-control <?php echo $sampleCollectionDateMandatory; ?> <?php echo in_array("Sample Collection Date from the Client", $resultArr2) ? "showFields" : "hideFields"; ?>" id="sampleCollectionDate" name="sampleCollectionDate" placeholder="Enter the sample collection date" readonly="readonly" title="Please enter the sample collection date">
+                                                <input type="text" class="form-control <?php echo $sampleCollectionDateMandatory; ?> <?php echo in_array("Sample Collection Date from the Client", $resultArr2) ? "showFields" : "hideFields"; ?>" id="sampleCollectionDate" name="sampleCollectionDate" placeholder="Enter the sample collection date" readonly="readonly" title="Enter the sample collection date.">
                                             </div>
 
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Received Specimen Type", $resultArr2) ? "showFields" : "hideFields"; ?>" for="receivedSpecimenType"> Specimen Type <?php echo (in_array("Received Specimen Type", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Received Specimen Type", $resultArr2) ? "showFields" : "hideFields"; ?>">
 
-                                                <select class="form-control <?php echo $receivedSpecimenTypeMandatory; ?> <?php echo in_array("Received Specimen Type", $resultArr2) ? "showFields" : "hideFields"; ?>" id="receivedSpecimenType" name="receivedSpecimenType" title="Enter the received specimen type">
+                                                <select class="form-control <?php echo $receivedSpecimenTypeMandatory; ?> <?php echo in_array("Received Specimen Type", $resultArr2) ? "showFields" : "hideFields"; ?>" id="receivedSpecimenType" name="receivedSpecimenType" title="Enter the received specimen type.">
                                                     <option value="">--Select--</option>
                                                     <?php foreach ($sampleTypes as $sampleType) { ?>
                                                         <option value="<?php echo $sampleType['sample_id']; ?>"><?php echo $sampleType['sample_name']; ?></option>
@@ -219,7 +219,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
 
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Testing Facility", $resultArr2) ? "showFields" : "hideFields"; ?>" for="">Testing Facility <?php echo (in_array("Testing Facility", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Testing Facility", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <select class="form-control <?php echo $testingFacility; ?>" id="testingFacilityId" name="testingFacilityId" title="Please select the testing facility">
+                                                <select class="form-control <?php echo $testingFacility; ?>" id="testingFacilityId" name="testingFacilityId" title="Select the testing facility.">
                                                     <option value="">--Select--</option>
                                                     <?php foreach ($facilityResult['facilityTest'] as $testingFacility) { ?>
                                                         <option value="<?php echo base64_encode($testingFacility['facility_id']); ?>"><?php echo $testingFacility['facility_name']; ?></option>
@@ -227,7 +227,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                                     <!-- <option value="other">Other</option> -->
                                                 </select>
                                                 &nbsp;
-                                                <input style="display:none;" type="text" class="form-control col-sm-12" id="otherTestingFacility" name="otherTestingFacility" title="Please enter testing facility" value="" placeholder="Please enter testing facility name">
+                                                <input style="display:none;" type="text" class="form-control col-sm-12" id="otherTestingFacility" name="otherTestingFacility" title="Enter the testing facility." value="" placeholder="Enter the testing facility name">
                                                 &nbsp;
                                             </div>
                                         </div>
@@ -245,23 +245,23 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
 
                                             <label style="margin-bottom: 4%; " class="col-sm-2 col-form-label <?php echo in_array("Province", $resultArr2) ? "showFields" : "hideFields"; ?>" for="<?php echo $globalConfigResult[0]['global_name']; ?>"><?php echo ucfirst($globalConfigResult[0]['global_value']); ?><?php echo (in_array("Province", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Province", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <select class="form-control <?php echo $locationOne; ?>" id="<?php echo $globalConfigResult[0]['global_name']; ?>" name="<?php echo $globalConfigResult[0]['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($globalConfigResult[0]['global_value']); ?>" title="Please enter the <?php echo lcfirst($globalConfigResult[0]['global_value']); ?>" onchange="getLocationDeatils('<?php echo $globalConfigResult[0]['global_name']; ?>');">
+                                                <select class="form-control <?php echo $locationOne; ?>" id="<?php echo $globalConfigResult[0]['global_name']; ?>" name="<?php echo $globalConfigResult[0]['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($globalConfigResult[0]['global_value']); ?>" title="Enter the <?php echo lcfirst($globalConfigResult[0]['global_value']); ?>." onchange="getLocationDeatils('<?php echo $globalConfigResult[0]['global_name']; ?>');">
                                                     <option value="">-- Select --</option>
                                                 </select>
                                             </div>
 
                                             <label style="margin-bottom: 4%; " class="col-sm-2 col-form-label <?php echo in_array("District", $resultArr2) ? "showFields" : "hideFields"; ?>" for="<?php echo $globalConfigResult[1]['global_name']; ?>"><?php echo ucfirst($globalConfigResult[1]['global_value']); ?><?php echo (in_array("District", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("District", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <select class="form-control <?php echo $locationTwo; ?>" id="<?php echo $globalConfigResult[1]['global_name']; ?>" name="<?php echo $globalConfigResult[1]['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($globalConfigResult[1]['global_value']); ?>" title="Please enter the <?php echo lcfirst($globalConfigResult[1]['global_value']); ?>" onchange="getLocationDeatils('<?php echo $globalConfigResult[1]['global_name']; ?>');">
+                                                <select class="form-control <?php echo $locationTwo; ?>" id="<?php echo $globalConfigResult[1]['global_name']; ?>" name="<?php echo $globalConfigResult[1]['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($globalConfigResult[1]['global_value']); ?>" title="Enter the <?php echo lcfirst($globalConfigResult[1]['global_value']); ?>." onchange="getLocationDeatils('<?php echo $globalConfigResult[1]['global_name']; ?>');">
                                                     <option value="">-- Select --</option>
                                                 </select>
                                                 &nbsp;
-                                                <input style="display:none;" type="text" class="form-control col-sm-12" id="otherDistrictName" name="otherDistrictName" title="Please Enter district name" value="" placeholder="Enter district name">
+                                                <input style="display:none;" type="text" class="form-control col-sm-12" id="otherDistrictName" name="otherDistrictName" title="Enter the district name." value="" placeholder="Enter the district name">
                                                 &nbsp;
                                             </div>
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Facility Name", $resultArr2) ? "showFields" : "hideFields"; ?>" for="facilityId"> Facility <?php echo (in_array("Facility Name", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Facility Name", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <select class="form-control <?php echo $facility; ?> select2" id="facilityId" name="facilityId" title="Please select the facility name" onchange="getLocationDataByFacility(); ">
+                                                <select class="form-control <?php echo $facility; ?> select2" id="facilityId" name="facilityId" title="Select the facility name." onchange="getLocationDataByFacility(); ">
                                                     <option value="">--Select--</option>
                                                     <?php foreach ($facilityResult['facility'] as $facility) { ?>
                                                         <option value="<?php echo base64_encode($facility['facility_id']); ?>"><?php echo $facility['facility_name']; ?></option>
@@ -269,16 +269,16 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                                     <!-- <option value="other">Other</option> -->
                                                 </select>
                                                 &nbsp;
-                                                <input style="display:none;" type="text" class="form-control col-sm-12" id="otherFacilityName" name="otherFacilityName" title="Please Enter facility name" value="" placeholder="Enter facility name">
+                                                <input style="display:none;" type="text" class="form-control col-sm-12" id="otherFacilityName" name="otherFacilityName" title="Enter the facility name." value="" placeholder="Enter the facility name">
                                                 &nbsp;
                                             </div>
                                             <label style="margin-bottom: 4%; " class="col-sm-2 col-form-label <?php echo in_array("City", $resultArr2) ? "showFields" : "hideFields"; ?>" for="<?php echo $globalConfigResult[2]['global_name']; ?>"><?php echo ucfirst($globalConfigResult[2]['global_value']); ?><?php echo (in_array("City", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("City", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <select class="form-control <?php echo $locationThree; ?>" id="<?php echo $globalConfigResult[2]['global_name']; ?>" name="<?php echo $globalConfigResult[2]['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($globalConfigResult[2]['global_value']); ?>" title="Please enter the <?php echo lcfirst($globalConfigResult[2]['global_value']); ?>" onchange="getLocationDeatils('<?php echo $globalConfigResult[2]['global_name']; ?>');">
+                                                <select class="form-control <?php echo $locationThree; ?>" id="<?php echo $globalConfigResult[2]['global_name']; ?>" name="<?php echo $globalConfigResult[2]['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($globalConfigResult[2]['global_value']); ?>" title="Enter the <?php echo lcfirst($globalConfigResult[2]['global_value']); ?>." onchange="getLocationDeatils('<?php echo $globalConfigResult[2]['global_name']; ?>');">
                                                     <option value="">-- Select --</option>
                                                 </select>
                                                 &nbsp;
-                                                <input style="display:none;" type="text" class="form-control col-sm-12" id="otherCityName" name="otherCityName" title="Please Enter city name" value="" placeholder="Enter city name">
+                                                <input style="display:none;" type="text" class="form-control col-sm-12" id="otherCityName" name="otherCityName" title="Enter the city name." value="" placeholder="Enter the city name">
                                                 &nbsp;
                                             </div>
                                         </div>
@@ -294,12 +294,12 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                         <div class="form-group row form-horizontal col-sm-12">
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Hiv Diagnosis Date", $resultArr2) ? "showFields" : "hideFields"; ?>" for="hivDiagnosisDate" style="margin-bottom:1%;">HIV Diagnosis Date <?php echo (in_array("Hiv Diagnosis Date", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Hiv Diagnosis Date", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <input type="text" class="form-control <?php echo $hivDiagnosisDate; ?>" id="hivDiagnosisDate" name="hivDiagnosisDate" data-week-start="1" data-autoclose="true" data-today-highlight="true" data-date-format="dd-M-yyyy" value="" placeholder="Enter the HIV diagnosis date" title="Please enter the HIV diagnosis date" readonly="readonly">
+                                                <input type="text" class="form-control <?php echo $hivDiagnosisDate; ?>" id="hivDiagnosisDate" name="hivDiagnosisDate" data-week-start="1" data-autoclose="true" data-today-highlight="true" data-date-format="dd-M-yyyy" value="" placeholder="Enter the HIV diagnosis date" title="Enter the HIV diagnosis date." readonly="readonly">
                                             </div>
 
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Past Hiv Testing", $resultArr2) ? "showFields" : "hideFields"; ?>" for="pastHivTesting" style="margin-bottom:1%;">Past HIV Testing <?php echo (in_array("Past Hiv Testing", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Past Hiv Testing", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <select class="form-control  <?php echo $testing; ?>" id="pastHivTesting" name="pastHivTesting" title="Please enter the past HIV testing" onchange="checkHivTesting(this);">
+                                                <select class="form-control  <?php echo $testing; ?>" id="pastHivTesting" name="pastHivTesting" title="Enter the past HIV testing." onchange="checkHivTesting(this);">
                                                     <option value="">--Select--</option>
                                                     <option value="yes">Yes</option>
                                                     <option value="no">No</option>
@@ -307,9 +307,9 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                                 </select>
                                             </div>
 
-                                            <label class="col-sm-2 col-form-label hivResultStatusShow <?php echo in_array("Test Last 12 Month", $resultArr2) ? "showFields" : "hideFields"; ?>" for="testLast12Month" style="margin-bottom:1%;">Tested Last 12 Months ? <?php echo (in_array("Test Last 12 Month", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
+                                            <label class="col-sm-2 col-form-label hivResultStatusShow <?php echo in_array("Test Last 12 Month", $resultArr2) ? "showFields" : "hideFields"; ?>" for="testLast12Month" style="margin-bottom:1%;">Tested in the Last 12 Months? <?php echo (in_array("Test Last 12 Month", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 hivResultStatusShow <?php echo in_array("Test Last 12 Month", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <select class="form-control  <?php echo $last; ?>" id="testLast12Month" name="testLast12Month" title="Please enter the test last 12 month">
+                                                <select class="form-control  <?php echo $last; ?>" id="testLast12Month" name="testLast12Month" title="Select whether the patient was tested in the last 12 months.">
                                                     <option value="">--Select--</option>
                                                     <option value="yes">Yes</option>
                                                     <option value="no">No</option>
@@ -318,7 +318,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                             </div>
                                             <label class="col-sm-2 col-form-label hivResultStatusShow <?php echo in_array("Last HIV Status", $resultArr2) ? "showFields" : "hideFields"; ?>" for="lastHivStatus" style="margin-bottom:1%;">Last HIV Status <?php echo (in_array("Last HIV Status", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 hivResultStatusShow <?php echo in_array("Last HIV Status", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <select class="form-control <?php echo $hivStatus; ?> " id="lastHivStatus" name="lastHivStatus" title="Please choose the last HIV Status" onchange="checkHivStatus(this);">
+                                                <select class="form-control <?php echo $hivStatus; ?> " id="lastHivStatus" name="lastHivStatus" title="Select the last HIV status." onchange="checkHivStatus(this);">
                                                     <option value="">--Select--</option>
                                                     <option value="negative">Negative</option>
                                                     <option value="positive">Positive</option>
@@ -326,7 +326,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                             </div>
                                             <label class="col-sm-2 col-form-label hivResultStatusShow" for="patientOnArt" style="margin-bottom:1%;">Is the Patient on ART? <?php echo (in_array("Patient on ART", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 hivResultStatusShow">
-                                                <select class="form-control <?php echo $patientArt; ?>" id="patientOnArt" name="patientOnArt" title="Please choose patient on ART or Not" disabled>
+                                                <select class="form-control <?php echo $patientArt; ?>" id="patientOnArt" name="patientOnArt" title="Select whether the patient is on ART." disabled>
                                                     <option value="">--Select--</option>
                                                     <option value="yes">Yes</option>
                                                     <option value="no">No</option>
@@ -338,7 +338,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
 
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Testing Modality", $resultArr2) ? "showFields" : "hideFields"; ?>" for="" style="margin-bottom:1%;">Testing Modality <?php echo (in_array("Testing Modality", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Testing Modality", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <select class="form-control <?php echo $testingModality; ?>" id="testingModality" name="testingModality" title="Please select the testing modality type">
+                                                <select class="form-control <?php echo $testingModality; ?>" id="testingModality" name="testingModality" title="Select the testing modality.">
                                                     <option value="">--Select--</option>
 
                                                     <?php foreach ($testFacilityTypeResult as $testingFacilityType) { ?>
@@ -347,7 +347,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                                     <option value="other">Other</option>
                                                 </select>
                                                 &nbsp;
-                                                <input style="display:none;" type="text" class="form-control col-sm-12" id="othertestingmodality" name="othertestingmodality" title="Please Enter testing modality type" value="" placeholder="Enter testing modality type">
+                                                <input style="display:none;" type="text" class="form-control col-sm-12" id="othertestingmodality" name="othertestingmodality" title="Enter the testing modality." value="" placeholder="Enter the testing modality">
                                                 &nbsp;
                                             </div>
                                         </div>
@@ -365,19 +365,19 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
 
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Dob", $resultArr2) ? "showFields" : "hideFields"; ?>" for="dob">DOB <?php echo (in_array("Dob", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Dob", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <input type="text" class="form-control section2" id="dob" name="dob" placeholder="Patient DOB" title="Please enter the date of birth" onchange="ageCalculate();" readonly="readonly">
+                                                <input type="text" class="form-control section2" id="dob" name="dob" placeholder="Date of birth" title="Enter the date of birth." onchange="ageCalculate();" readonly="readonly">
                                             </div>
 
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Age", $resultArr2) ? "showFields" : "hideFields"; ?>" for="age"> Age in Years <?php echo (in_array("Age", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Age", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <input type="number" class="form-control section2" id="age" name="age" value="" maxlength="3" onchange="this.value = minmax(this.value, 15, 120);" placeholder="Patient age (min. 15 years)" title="Please enter the age">
+                                                <input type="number" class="form-control section2" id="age" name="age" value="" maxlength="3" onchange="this.value = minmax(this.value, 15, 120);" placeholder="Age in years (15 or older)" title="Enter the age.">
                                             </div>
                                         </div>
                                         <br>
                                         <div class="form-group row form-horizontal col-sm-12">
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Gender", $resultArr2) ? "showFields" : "hideFields"; ?>" for="">Gender <?php echo (in_array("Gender", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Gender", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <select class="form-control section2" id="gender" name="gender" title="Please select the gender" onchange="genderCheck(this);">
+                                                <select class="form-control section2" id="gender" name="gender" title="Select the gender." onchange="genderCheck(this);">
                                                     <option value="">--Select--</option>
                                                     <option value="male">Male</option>
                                                     <option value="female">Female</option>
@@ -392,7 +392,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                             <br>
                                             <label class="col-sm-2 col-form-label hidePregnancyResult <?php echo in_array("Pregnancy Status", $resultArr2) ? "showFields" : "hideFields"; ?>" for="">Pregnancy Status<?php echo (in_array("Pregnancy Status", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 hidePregnancyResult <?php echo in_array("Pregnancy Status", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <select class="form-control section2 " id="pregnancyStatus" name="pregnancyStatus" title="Please select the pregnancy status">
+                                                <select class="form-control section2 " id="pregnancyStatus" name="pregnancyStatus" title="Select the pregnancy status.">
                                                     <option value="">--Select--</option>
                                                     <option value="currently_pregnant">Currently Pregnant</option>
                                                     <option value="not_pregnant">Not Pregnant</option>
@@ -403,19 +403,19 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                         <div class="form-group row form-horizontal col-sm-12">
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Marital Status", $resultArr2) ? "showFields" : "hideFields"; ?>" for="">Marital Status <?php echo (in_array("Marital Status", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Marital Status", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <select class="form-control section2" id="maritalStatus" name="maritalStatus" title="Please select the marital status">
+                                                <select class="form-control section2" id="maritalStatus" name="maritalStatus" title="Select the marital status.">
                                                     <option value="">--Select--</option>
                                                     <option value="never_married">Never Married</option>
-                                                    <option value="married_cohabited">Married - Cohabited</option>
-                                                    <option value="married_cohabiting">Married Cohabiting</option>
-                                                    <option value="widow">Widow</option>
-                                                    <option value="divorce_separated">Divorce - Separated</option>
+                                                    <option value="married_cohabited">Married or cohabiting</option>
+                                                    <option value="married_cohabiting">Married or cohabiting</option>
+                                                    <option value="widow">Widowed</option>
+                                                    <option value="divorce_separated">Divorced or separated</option>
                                                 </select>
                                             </div>
 
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Education Level", $resultArr2) ? "showFields" : "hideFields"; ?>" for="">Education Level <?php echo (in_array("Education Level", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Education Level", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <select class="form-control section2" id="educationLevel" name="educationLevel" title="Please select the education level">
+                                                <select class="form-control section2" id="educationLevel" name="educationLevel" title="Select the education level.">
                                                     <option value="">--Select--</option>
                                                     <option value="primary">Primary</option>
                                                     <option value="secondary">Secondary</option>
@@ -427,18 +427,18 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                         <div class="form-group row form-horizontal col-sm-12">
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Risk Population", $resultArr2) ? "showFields" : "hideFields"; ?>" for="">Risk Population <?php echo (in_array("Risk Population", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div id="riskPopulationSelect" class="col-sm-4 <?php echo in_array("Risk Population", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <select class="form-control section2" id="riskPopulation" name="riskPopulation" title="Please select the risk population" onchange="riskPopulationCheck(this);">
+                                                <select class="form-control section2" id="riskPopulation" name="riskPopulation" title="Select the risk population." onchange="riskPopulationCheck(this);">
                                                     <option value="">--Select--</option>
                                                     <?php foreach ($facilityResult['riskPopulations'] as $riskPo) { ?>
                                                         <option value="<?php echo base64_encode($riskPo['rp_id']); ?>"><?php echo $riskPo['name']; ?></option>
                                                     <?php } ?>
                                                     <option value="Other">Other</option>
                                                 </select>&nbsp;
-                                                <input style="display:none;" type="text" class="form-control section2 col-sm-12" id="otherRiskPopulation" name="otherRiskPopulation" title="Please Enter the Other Risk Population" value="" placeholder="Enter other population">
+                                                <input style="display:none;" type="text" class="form-control section2 col-sm-12" id="otherRiskPopulation" name="otherRiskPopulation" title="Enter the other risk population." value="" placeholder="Enter the other population">
                                             </div>
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Residence", $resultArr2) ? "showFields" : "hideFields"; ?>" for="">Residence <?php echo (in_array("Residence", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Residence", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <select class="form-control section2" id="residence" name="residence" title="Please select the residence">
+                                                <select class="form-control section2" id="residence" name="residence" title="Select the residence.">
                                                     <option value="">--Select--</option>
                                                     <option value="urban">Urban</option>
                                                     <option value="rural">Rural</option>
@@ -449,16 +449,16 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                         <div class="form-group row form-horizontal col-sm-12">
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Current Sexual Partner", $resultArr2) ? "showFields" : "hideFields"; ?>" for="">Current Sexual Partner <?php echo (in_array("Current Sexual Partner", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Current Sexual Partner", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <select class="form-control section2" id="currentSexualPartner" name="currentSexualPartner" title="Please select the current sexual partner">
+                                                <select class="form-control section2" id="currentSexualPartner" name="currentSexualPartner" title="Select the current sexual partner.">
                                                     <option value="">--Select--</option>
                                                     <option value="1">1</option>
                                                     <option value="2_3">2 - 3</option>
                                                     <option value=">3">>3</option>
                                                 </select>
                                             </div>
-                                            <label class="col-sm-2 col-form-label <?php echo in_array("Experience Violence Last 12 Month", $resultArr2) ? "showFields" : "hideFields"; ?>" for="">Experienced violence in last 12 months <?php echo (in_array("Experience Violence Last 12 Month", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
+                                            <label class="col-sm-2 col-form-label <?php echo in_array("Experience Violence Last 12 Month", $resultArr2) ? "showFields" : "hideFields"; ?>" for="">Experienced Violence in the Last 12 Months <?php echo (in_array("Experience Violence Last 12 Month", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Experience Violence Last 12 Month", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <select class="form-control section2" id="expViolence" name="expViolence" title="Please select the experienced violence in last 12 months">
+                                                <select class="form-control section2" id="expViolence" name="expViolence" title="Select whether the patient experienced violence in the last 12 months.">
                                                     <option value="">--Select--</option>
                                                     <option value="yes">Yes</option>
                                                     <option value="no">No</option>
@@ -467,7 +467,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                             </div>
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Comments", $resultArr2) ? "showFields" : "hideFields"; ?>" for="">Comments <?php echo (in_array("Comments", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Comments", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <textarea class="form-control section2" name="comments" id="comments" title="Please enter comments"></textarea>
+                                                <textarea class="form-control section2" name="comments" id="comments" title="Enter the comments."></textarea>
                                             </div>
                                         </div>
                                     </div>
@@ -502,7 +502,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                             </label>
 
                                             <div style="visibility:hidden;" class="col-sm-4 hideDiv">
-                                                <select class="form-control" id="recencyTestNotPerformed" name="recencyTestNotPerformed" title="Please select the recency test not performed" onchange="otherRecencyTestNotPerfomedCheck(this);">
+                                                <select class="form-control" id="recencyTestNotPerformed" name="recencyTestNotPerformed" title="Select the reason that the recency test was not performed." onchange="otherRecencyTestNotPerfomedCheck(this);">
                                                     <option value="">--Select--</option>
                                                     <option value="no_consent_from_the_client">No Consent</option>
                                                     <option value="no_sample_collected">No Sample Collected</option>
@@ -511,7 +511,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                                     <option value="other">Others</option>
                                                 </select>
                                                 <br>
-                                                <input style="display:none;" type="text" class="form-control col-sm-12" id="otherRecencyTestNotPerformed" name="otherRecencyTestNotPerformed" title="Please Enter the Other other recency test not performed" value="" placeholder="Enter other recency test not performed">
+                                                <input style="display:none;" type="text" class="form-control col-sm-12" id="otherRecencyTestNotPerformed" name="otherRecencyTestNotPerformed" title="Enter the reason that the recency test was not performed." value="" placeholder="Enter the reason">
                                                 <br>
                                             </div>
 
@@ -519,35 +519,35 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
 
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Tester Name", $resultArr2) ? "showFields" : "hideFields"; ?>" for="testerName" style="margin-bottom:1%;">Tester Name <?php echo (in_array("Tester Name", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Tester Name", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <input type="text" name="testerName" id="testerName" class="typeahead form-control <?php echo $testerName; ?>" placeholder="Enter the tester name" title="Please enter the tester name" />
+                                                <input type="text" name="testerName" id="testerName" class="typeahead form-control <?php echo $testerName; ?>" placeholder="Enter the tester name" title="Enter the tester name." />
                                             </div>
 
                                             <?php if ($roleCode != 'remote_order_user') { ?>
                                                 <label class="col-sm-2 col-form-label <?php echo in_array("Sample Receipt Date at the Recency Testing Site", $resultArr2) ? "showFields" : "hideFields"; ?>" for="sampleReceiptDate">Sample Receipt Date at the Recency Testing Site <?php echo (in_array("Sample Receipt Date at the Recency Testing Site", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?> </label>
                                                 <div class="col-sm-4 <?php echo in_array("Sample Receipt Date at the Recency Testing Site", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                    <input type="text" class="form-control <?php echo $sampleReceiptDateMandatory; ?> <?php echo in_array("Sample Receipt Date at the Recency Testing Site", $resultArr2) ? "showFields" : "hideFields"; ?>" id="sampleReceiptDate" name="sampleReceiptDate" placeholder="Enter the sample receipt date" readonly="readonly" title="Please enter the sample receipt date">
+                                                    <input type="text" class="form-control <?php echo $sampleReceiptDateMandatory; ?> <?php echo in_array("Sample Receipt Date at the Recency Testing Site", $resultArr2) ? "showFields" : "hideFields"; ?>" id="sampleReceiptDate" name="sampleReceiptDate" placeholder="Enter the sample receipt date" readonly="readonly" title="Enter the sample receipt date.">
                                                 </div>
                                             <?php } ?>
 
 
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Hiv Recency Test Date", $resultArr2) ? "showFields" : "hideFields"; ?>" for="">HIV Recency Test Date<?php echo (in_array("Hiv Recency Test Date", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Hiv Recency Test Date", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <input type="text" class="form-control disbaledResult <?php echo $hivRecencyTestDate; ?>" id="hivRecencyTestDate" name="hivRecencyTestDate" data-week-start="1" data-autoclose="true" data-today-highlight="true" data-date-format="dd-M-yyyy" value="" placeholder="Enter the HIV recency Test date" title="Please enter the HIV recency Test date" readonly="readonly" onchange="getTestKitLot()">
+                                                <input type="text" class="form-control disbaledResult <?php echo $hivRecencyTestDate; ?>" id="hivRecencyTestDate" name="hivRecencyTestDate" data-week-start="1" data-autoclose="true" data-today-highlight="true" data-date-format="dd-M-yyyy" value="" placeholder="Enter the HIV recency test date" title="Enter the HIV recency test date." readonly="readonly" onchange="getTestKitLot()">
                                             </div>
 
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Test Kit Lot No", $resultArr2) ? "showFields" : "hideFields"; ?>" for="testKitLotNo" style="margin-bottom:1%;">Test Kit Lot No. <?php echo (in_array("Test Kit Lot No", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Test Kit Lot No", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <select class="form-control disbaledResult <?php echo $kitLotNo; ?>" id="testKitLotNo" name="testKitLotNo" title="Please select the kit lot no" onchange="testkitLotChange();">
+                                                <select class="form-control disbaledResult <?php echo $kitLotNo; ?>" id="testKitLotNo" name="testKitLotNo" title="Select the test kit lot number." onchange="testkitLotChange();">
                                                     <option value="">--Select--</option>
                                                 </select>
-                                                <input type="text" class="form-control hideFields" id="testKitExpDate" name="testKitExpDate" placeholder="Please select the kit lot no" title="Please select the kit lot no" readonly="readonly">
+                                                <input type="text" class="form-control hideFields" id="testKitExpDate" name="testKitExpDate" placeholder="Select the test kit lot number" title="Select the test kit lot number." readonly="readonly">
                                             </div>
 
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Control Line", $resultArr2) ? "showFields" : "hideFields"; ?>" for="">Control Line
                                                 <?php echo (in_array("Control Line", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Control Line", $resultArr2) ? "showFields" : "hideFields"; ?>">
                                                 <select class="form-control disbaledResult
-                                                <?php echo $controlLineResult; ?>" id="controlLine" name="controlLine" title="Please select the control line" onchange="changeTermLine()">
+                                                <?php echo $controlLineResult; ?>" id="controlLine" name="controlLine" title="Select the control line." onchange="changeTermLine()">
                                                     <option value="">--Select--</option>
                                                     <option value="present">Present</option>
                                                     <option value="absent">Absent</option>
@@ -560,7 +560,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                                 <?php echo (in_array("Verification Line", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Verification Line", $resultArr2) ? "showFields" : "hideFields"; ?>">
                                                 <select class="form-control disbaledResult
-                                                <?php echo $positiveVerificationLine; ?>" id="positiveVerificationLine" name="positiveVerificationLine" title="Please select the Verification Line" onchange="changeTermLine()">
+                                                <?php echo $positiveVerificationLine; ?>" id="positiveVerificationLine" name="positiveVerificationLine" title="Select the verification line." onchange="changeTermLine()">
                                                     <option value="">--Select--</option>
                                                     <option value="present">Present(Positive/P)</option>
                                                     <option value="absent">Absent(Negative/N)</option>
@@ -569,7 +569,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Long Term Line", $resultArr2) ? "showFields" : "hideFields"; ?>" for="">Long Term Line
                                                 <?php echo (in_array("Long Term Line", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Long Term Line", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <select class="form-control disbaledResult <?php echo $longTermVerificationLine; ?>" id="longTermVerificationLine" name="longTermVerificationLine" title="Please select the Long Term Line" onchange="changeTermLine()">
+                                                <select class="form-control disbaledResult <?php echo $longTermVerificationLine; ?>" id="longTermVerificationLine" name="longTermVerificationLine" title="Select the long term line." onchange="changeTermLine()">
                                                     <option value="">--Select--</option>
                                                     <option value="present">Present(Long Term/LT)</option>
                                                     <option value="absent">Absent(Recent/R)</option>
@@ -577,7 +577,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                             </div>
                                             <label class="hide-lab-req col-sm-2 col-form-label <?php echo in_array("Viral Load Test Date", $resultArr2) ? "showFields" : "hideFields"; ?>" for="">Viral Load Test Date<?php echo (in_array("Viral Load Test Date", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="hide-lab-req col-sm-4 <?php echo in_array("Viral Load Test Date", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <input type="text" name="vlTestDate" id="vlTestDate" class="vlResultFields form-control <?php echo $vlTestDate; ?>" data-week-start="1" data-autoclose="true" data-today-highlight="true" data-date-format="dd-M-yyyy" value="" placeholder="Enter the Viral Load Test Date" title="Please enter the Viral Load Test Date" readonly="readonly" disabled onblur="updateVlResultFields('vlField')" />
+                                                <input type="text" name="vlTestDate" id="vlTestDate" class="vlResultFields form-control <?php echo $vlTestDate; ?>" data-week-start="1" data-autoclose="true" data-today-highlight="true" data-date-format="dd-M-yyyy" value="" placeholder="Enter the viral load test date" title="Enter the viral load test date." readonly="readonly" disabled onblur="updateVlResultFields('vlField')" />
                                             </div>
                                             <label class="col-sm-2 col-form-label outcome " style="visibility:hidden" for="">Assay Outcome</label>
                                             <div class="col-sm-4 ">
@@ -588,7 +588,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                             <div class="actualresult row" style="display: none;background-color: aliceblue;margin-left: 10px;margin-top: 20px;margin-bottom: 20px;padding: 20px;">
                                                 <label class="col-sm-2 col-form-label" for="controlLineActual">Control Line <span class='mandatory'>*</span></label>
                                                 <div class="col-sm-4">
-                                                    <select class="form-control actualresult-input" id="controlLineActual" name="controlLineActual" title="Please select the control line" onchange="changeTermLineActual()">
+                                                    <select class="form-control actualresult-input" id="controlLineActual" name="controlLineActual" title="Select the control line." onchange="changeTermLineActual()">
                                                         <option value="">--Select--</option>
                                                         <option value="present">Present</option>
                                                         <option value="absent">Absent</option>
@@ -596,7 +596,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                                 </div>
                                                 <label class="col-sm-2 col-form-label" for="positiveVerificationLineActual">Verification Line <span class='mandatory'>*</span></label>
                                                 <div class="col-sm-4">
-                                                    <select class="form-control actualresult-input" id="positiveVerificationLineActual" name="positiveVerificationLineActual" title="Please select the Long Term Line" onchange="changeTermLineActual()">
+                                                    <select class="form-control actualresult-input" id="positiveVerificationLineActual" name="positiveVerificationLineActual" title="Select the verification line." onchange="changeTermLineActual()">
                                                         <option value="">--Select--</option>
                                                         <option value="present">Present(Positive/P)</option>
                                                         <option value="absent">Absent(Negative/N)</option>
@@ -604,7 +604,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                                 </div>
                                                 <label class="col-sm-2 col-form-label" for="longTermVerificationLineActual">Long Term Line <span class='mandatory'>*</span></label>
                                                 <div class="col-sm-4">
-                                                    <select class="form-control actualresult-input" id="longTermVerificationLineActual" name="longTermVerificationLineActual" title="Please select the long Verification Line" onchange="changeTermLineActual()">
+                                                    <select class="form-control actualresult-input" id="longTermVerificationLineActual" name="longTermVerificationLineActual" title="Select the long term line." onchange="changeTermLineActual()">
                                                         <option value="">--Select--</option>
                                                         <option value="present">Present(Long Term/LT)</option>
                                                         <option value="absent">Absent(Recent/R)</option>
@@ -621,13 +621,13 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                             <br>
                                             <label class="hide-lab-req col-sm-2 col-form-label <?php echo in_array("Viral Load Result", $resultArr2) ? "showFields" : "hideFields"; ?>" for="">Viral Load Result (cp/ml)<?php echo (in_array("Viral Load Result", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="hide-lab-req col-sm-4 <?php echo in_array("Viral Load Result", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <input type="text" name="vlLoadResult" id="vlLoadResult" class="form-control vlResultFields <?php echo $vlLoadResult; ?>" placeholder="Enter the Viral Load Result (cp/ml)" title="Please enter the Viral Load Result (cp/ml)" onblur="updateVlResultFields('vlField')" />
+                                                <input type="text" name="vlLoadResult" id="vlLoadResult" class="form-control vlResultFields <?php echo $vlLoadResult; ?>" placeholder="Enter the viral load result (cp/ml)" title="Enter the viral load result (cp/ml)." onblur="updateVlResultFields('vlField')" />
 
                                                 <div class="text-center" style="padding:2px 0px 2px 0px">OR</div>
                                                 <select class="form-control vlResultFields vlResultOption" name="vlResultOption" id="vlResultOption" onchange="updateVlResultFields('vlField')">
                                                     <option value="">-- Select -- </option>
                                                     <option value="TND">TND - Target not detected</option>
-                                                    <option value="BDL">BDL - Below Detection Line</option>
+                                                    <option value="BDL">BDL - Below detection limit</option>
                                                     <option value="failed">Failed</option>
                                                     <option value="< 20">
                                                         < 20</option>
@@ -714,7 +714,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
         } else {
             $("#sampleId").focus();
             $("#sampleId").css("border", "1px solid rgb(207, 51, 57)");
-            alert("Please enter either sample or patient id  ", 'err');
+            alert("Enter the sample ID or the patient ID.", 'err');
         }
     }
 
@@ -1072,7 +1072,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
             $("#vlLoadResult").on('keyup keypress blur change paste', function() {
                 if ($('#vlLoadResult').val() != $('#vlLoadResult').val().replace(/[^\d\.]/g, "")) {
                     $('#vlLoadResult').val('');
-                    alert('Please enter only numeric values for Viral Load Result')
+                    alert('Enter the viral load result as a number.')
                 }
             });
         }
@@ -1174,7 +1174,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
         } else {
             $("#sampleId").focus();
             $("#sampleId").css("border", "1px solid rgb(207, 51, 57)");
-            alert("Please enter either sample or patient id  ", 'err');
+            alert("Enter the sample ID or the patient ID.", 'err');
         }
 
         setReq();

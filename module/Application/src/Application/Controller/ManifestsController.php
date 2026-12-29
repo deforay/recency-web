@@ -102,7 +102,7 @@ class ManifestsController extends AbstractActionController
         $globalConfigResult = $this->globalConfigService->fetchGlobalConfig();
         if (count($result) == 0) {
             $alertContainer = new Container('alert');
-            $alertContainer->alertMsg = 'Unable to generate Specimen Manifest PDF. Please check if there are Samples added.';
+            $alertContainer->alertMsg = 'The manifest has no samples. Add samples, then print it.';
             return $this->redirect()->toRoute('manifests');
         }
         // \Zend\Debug\Debug::dump($result);die;

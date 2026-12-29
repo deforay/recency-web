@@ -49,26 +49,26 @@ $ageArray = array('15-19', '20-24', '25-29', '30-34', '35-39', '40-44', '45-49',
     <div class="row sticky-div" style="margin-bottom: 20px; ">
         <div class="form-group row" style="margin: 0px !important;padding: 15px 0px;">
             <div class="col-sm-4" style=" margin-top:10px;">
-                <input type="text" id="sampleTestedDates" name="sampleTestedDates" class="form-control" placeholder="Select Sample Collection Date Range" readonly style="background:#fff;" value="" />
+                <input type="text" id="sampleTestedDates" name="sampleTestedDates" class="form-control" placeholder="Select the sample collection date range" readonly style="background:#fff;" value="" />
             </div>
             <?php
             foreach ($globalConfigResult as $config) { ?>
                 <?php if ($config['global_name'] == 'location_one' || $config['global_name'] == 'location_two' || $config['global_name'] == 'location_three') { ?>
                     <div class="col-sm-2" style=" margin-top: 10px; ">
-                        <select class="form-control" id="<?php echo $config['global_name']; ?>" name="<?php echo $config['global_name']; ?>" title="Please enter the <?php echo lcfirst($config['global_value']); ?>" onchange="getLocationDeatils('<?php echo $config["global_name"]; ?>');">
+                        <select class="form-control" id="<?php echo $config['global_name']; ?>" name="<?php echo $config['global_name']; ?>" title="Enter the <?php echo lcfirst($config['global_value']); ?>." onchange="getLocationDeatils('<?php echo $config["global_name"]; ?>');">
                             <option value="">-- Select --</option>
                         </select>
                     </div>
             <?php }
             } ?>
             <div class="col-sm-2" style=" margin-top: 10px; ">
-                <select class="form-control" id="facilityId" name="facilityId" title="Please choose facility">
+                <select class="form-control" id="facilityId" name="facilityId" title="Select the facility.">
                     <option value="">-- Select --</option>
                 </select>
             </div>
 
             <div class="col-sm-2" style=" margin-top: 10px; ">
-                <select class="form-control" id="testingFacility" name="testingFacility" title="Please select testing facility name" style="width:100%;">
+                <select class="form-control" id="testingFacility" name="testingFacility" title="Select the testing facility name." style="width:100%;">
                     <option value=""> -- Select-- </option>
                     <?php foreach ($facilityResult['facilityTest'] as $facilityRow) { ?>
                         <option value="<?php echo $facilityRow['facility_id']; ?>"><?php echo ucwords($facilityRow['facility_name']); ?></option>
@@ -76,7 +76,7 @@ $ageArray = array('15-19', '20-24', '25-29', '30-34', '35-39', '40-44', '45-49',
                 </select>
             </div>
             <div class="col-sm-2" style=" margin-top: 10px; ">
-                <select class="form-control" id="testingModality" name="testingModality" title="Please select testing modality" style="width:100%;">
+                <select class="form-control" id="testingModality" name="testingModality" title="Select the testing modality." style="width:100%;">
                     <option value=""> -- Select-- </option>
                     <?php foreach ($testingFacility as $row) { ?>
                         <option value="<?php echo $row['testing_facility_type_id']; ?>"><?php echo ucwords($row['testing_facility_type_name']); ?></option>
@@ -84,7 +84,7 @@ $ageArray = array('15-19', '20-24', '25-29', '30-34', '35-39', '40-44', '45-49',
                 </select>
             </div>
             <div class="col-sm-2" style=" margin-top: 10px; ">
-                <input type="text" class="form-control" id="hivRecencyTest" placeholder="Hiv Recency Test Date" name="hivRecencyTest" title="Please select HIV Recency Test Dates" style="width:100%;" readonly>
+                <input type="text" class="form-control" id="hivRecencyTest" placeholder="HIV recency test date" name="hivRecencyTest" title="Select the date range." style="width:100%;" readonly>
             </div>
             <?php if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\ReportsController', 'export-modality')) { ?>
                 <div class="items-push col-lg-2" style=" margin-top: 10px; ">
@@ -386,7 +386,7 @@ $ageArray = array('15-19', '20-24', '25-29', '30-34', '35-39', '40-44', '45-49',
         }, function(data) {
             if (data == "" || data == null || data == undefined) {
                 $.unblockUI();
-                alert('Unable to generate download');
+                alert('The file could not be created. Try again.');
             } else {
                 $.unblockUI();
                 document.location.href = '/temporary/' + data;

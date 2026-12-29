@@ -29,7 +29,7 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\RecencyCon
                     <?php if ($config['global_name'] == 'location_one' || $config['global_name'] == 'location_two' || $config['global_name'] == 'location_three') { ?>
                         <label style=" margin-bottom: 2.5%; " class="col-sm-2 col-form-label" for=""><?php echo ucfirst($config['global_value']); ?></label>
                         <div class="col-sm-4">
-                            <select class="form-control" id="<?php echo $config['global_name']; ?>" name="<?php echo $config['global_name']; ?>" title="Please enter the <?php echo lcfirst($config['global_value']); ?>" onchange="getLocationDeatils('<?php echo $config["global_name"]; ?>');">
+                            <select class="form-control" id="<?php echo $config['global_name']; ?>" name="<?php echo $config['global_name']; ?>" title="Enter the <?php echo lcfirst($config['global_value']); ?>." onchange="getLocationDeatils('<?php echo $config["global_name"]; ?>');">
                                 <option value="">-- Select --</option>
                             </select>
                         </div>
@@ -37,14 +37,14 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\RecencyCon
                 } ?>
                 <label style=" margin-bottom: 2.5%; " class="col-sm-2 col-form-label" for="">Facility</label>
                 <div class="col-sm-4">
-                    <select class="form-control" id="facilityId" name="facilityId" title="Please choose facility">
+                    <select class="form-control" id="facilityId" name="facilityId" title="Select the facility.">
                         <option value="">-- Select --</option>
                     </select>
                 </div>
 
                 <label style=" margin-bottom: 2.5%; " class="col-sm-2 col-form-label" for="">Testing Site</label>
                 <div class="col-sm-4">
-                    <select class="form-control" id="testingFacility" name="testingFacility" title="Please select testing facility name" style="width:100%;">
+                    <select class="form-control" id="testingFacility" name="testingFacility" title="Select the testing facility name." style="width:100%;">
                         <option value=""> -- Select -- </option>
                         <?php foreach ($facilityResult['facilityTest'] as $facilityRow) {
                             // if(2 != (int)$facilityRow['facility_type_id']) continue; 
@@ -55,7 +55,7 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\RecencyCon
                 </div>
                 <label style=" margin-bottom: 2.5%; " class="col-sm-2 col-form-label" for="hivRecencyTest">HIV Recency Test Dates:</label>
                 <div class="col-sm-4">
-                    <input type="text" class="form-control" id="hivRecencyTest" placeholder="Hiv Recency Test Date" name="hivRecencyTest" title="Please select HIV Recency Test Dates" style="width:100%;" readonly>
+                    <input type="text" class="form-control" id="hivRecencyTest" placeholder="HIV recency test date" name="hivRecencyTest" title="Select the date range." style="width:100%;" readonly>
                 </div>
             </div>
             <div class="row items-push">
@@ -239,7 +239,7 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\RecencyCon
             function(data) {
                 if (data == "" || data == null || data == undefined) {
                     $.unblockUI();
-                    alert('Unable to generate download');
+                    alert('The file could not be created. Try again.');
                 } else {
                     $.unblockUI();
                     document.location.href = '/temporary/' + data;
@@ -324,7 +324,7 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\RecencyCon
             function(data) {
                 if (data == "" || data == null || data == undefined) {
                     $.unblockUI();
-                    alert('Unable to generate download');
+                    alert('The file could not be created. Try again.');
                 } else {
                     $.unblockUI();
                     document.location.href = '/temporary/' + data;
@@ -340,7 +340,7 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\RecencyCon
             function(data) {
                 if (data == "" || data == null || data == undefined) {
                     $.unblockUI();
-                    alert('Unable to generate download');
+                    alert('The file could not be created. Try again.');
                 } else {
                     $.unblockUI();
                     window.open('/temporary/' + data, 'blank');

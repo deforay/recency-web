@@ -179,7 +179,7 @@ class SystemAlertsTable extends AbstractTableGateway
 
         foreach ($rResult as $aRow) {
             $row = array();
-            $status = '<select class="form-control" name="status[]" id="' . $aRow['alert_id'] . '" title="' . _("Please select status") . '" onchange="updateStatus(this,\'' . $aRow['alert_status'] . '\')">
+            $status = '<select class="form-control" name="status[]" id="' . $aRow['alert_id'] . '" title="' . _("Select the status") . '" onchange="updateStatus(this,\'' . $aRow['alert_status'] . '\')">
             <option value="Pending" ' . ($aRow['alert_status'] == "Pending" ? "selected=selected" : "") . '>' . _("Pending") . '</option>
             <option value="Resolved" ' . ($aRow['alert_status'] == "Resolved" ? "selected=selected" : "") . '>' . _("Resolved") . '</option>
             <option value="Ignore" ' . ($aRow['alert_status'] == "Ignore" ? "selected=selected" : "") . '>' . _("Ignore") . '</option>

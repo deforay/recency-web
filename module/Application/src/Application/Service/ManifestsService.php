@@ -41,7 +41,7 @@ class ManifestsService
                 $adapter->commit();
 
                 $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'Manifest added successfully';
+                $alertContainer->alertMsg = 'The manifest is added.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'manifest-add';
@@ -74,7 +74,7 @@ class ManifestsService
             if ($result != false) {
                 $adapter->commit();
                 $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'Manifest updated successfully';
+                $alertContainer->alertMsg = 'The manifest is saved.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'manifest-edit';

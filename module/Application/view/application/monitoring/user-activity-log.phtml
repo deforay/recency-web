@@ -48,11 +48,11 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
                 <tr>
                     <td><b> Date Range:</b></td>
                     <td>
-                        <input type="text" class="form-control" id="addedOn" placeholder="Recorded On" name="addedOn" title="Please select HIV Recency Test Dates" style="width:100%;" readonly>
+                        <input type="text" class="form-control" id="addedOn" placeholder="Recorded On" name="addedOn" title="Select the date range." style="width:100%;" readonly>
                     </td>
                     <td><b>Type of Action:</b></td>
                     <td>
-                    <select class="form-control" id="action" name="action" title="Please select User" style="width:100%;">
+                    <select class="form-control" id="action" name="action" title="Select the user." style="width:100%;">
                         <option value="">All</option>
                             <?php
                             foreach($eventType as $event)
@@ -69,7 +69,7 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
                 <tr>
                 <td><b>Users :</b></td>
                     <td>
-                        <select class="form-control" id="users" name="users" title="Please select User" style="width:100%;">
+                        <select class="form-control" id="users" name="users" title="Select the user." style="width:100%;">
                             <option value="">All</option>
                             <?php
                             foreach($users as $usr)
@@ -231,7 +231,7 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
             function(data) {
                 if (data == "" || data == null || data == undefined) {
                     $.unblockUI();
-                    alert('Unable to generate download');
+                    alert('The file could not be created. Try again.');
                 } else {
                     $.unblockUI();
                     document.location.href = '/temporary/' + data;

@@ -31,7 +31,7 @@ $roleCode = $sessionLogin->roleCode;
         <a class="nav-link active" data-toggle="tab" href="#pendingVlResult">Pending VL Results</a>
     </li>
     <li class="nav-item">
-        <a class="nav-link" data-toggle="tab" href="#pedingFromVlsm">Pending From VLSM</a>
+        <a class="nav-link" data-toggle="tab" href="#pedingFromVlsm">Pending from InteLIS</a>
     </li>
 </ul>
 <div class="tab-content">
@@ -64,14 +64,14 @@ $roleCode = $sessionLogin->roleCode;
                         <td style="width:300px !important;">
                             <?php if ($sample['final_outcome'] == '') {
                                 if ($sample['vl_test_date'] == '') { ?>
-                                    <input type="text" class="js-datepicker form-control" id="vlTestDate<?php echo $sample['recency_id']; ?>" name="vlTestDate[]" data-week-start="1" data-autoclose="true" data-today-highlight="true" data-date-format="dd-M-yyyy" title="Please enter the vl test date" readonly="readonly">
+                                    <input type="text" class="js-datepicker form-control" id="vlTestDate<?php echo $sample['recency_id']; ?>" name="vlTestDate[]" data-week-start="1" data-autoclose="true" data-today-highlight="true" data-date-format="dd-M-yyyy" title="Enter the viral load test date." readonly="readonly">
                                 <?php } else { ?>
                                     <span id="vlDateSpan<?php echo $sample['recency_id']; ?>"><?php echo $common->humanDateFormat($sample['vl_test_date']); ?></span>
-                                    <input style="display:none;" type="text" value="<?php echo $common->humanDateFormat($sample['vl_test_date']); ?>" class="js-datepicker form-control" id="vlTestDate<?php echo $sample['recency_id']; ?>" name="vlTestDate[]" data-week-start="1" data-autoclose="true" data-today-highlight="true" data-date-format="dd-M-yyyy" title="Please enter the vl test date" readonly="readonly">
+                                    <input style="display:none;" type="text" value="<?php echo $common->humanDateFormat($sample['vl_test_date']); ?>" class="js-datepicker form-control" id="vlTestDate<?php echo $sample['recency_id']; ?>" name="vlTestDate[]" data-week-start="1" data-autoclose="true" data-today-highlight="true" data-date-format="dd-M-yyyy" title="Enter the viral load test date." readonly="readonly">
                                 <?php }
                         } else {
                             if ($sample['vl_test_date'] != '') { ?>
-                                    <input style="display:none;" type="text" class="js-datepicker form-control" id="vlTestDate<?php echo $sample['recency_id']; ?>" name="vlTestDate[]" data-week-start="1" data-autoclose="true" data-today-highlight="true" data-date-format="dd-M-yyyy" value="<?php echo $common->humanDateFormat($sample['vl_test_date']); ?>" title="Please enter the vl test date">
+                                    <input style="display:none;" type="text" class="js-datepicker form-control" id="vlTestDate<?php echo $sample['recency_id']; ?>" name="vlTestDate[]" data-week-start="1" data-autoclose="true" data-today-highlight="true" data-date-format="dd-M-yyyy" value="<?php echo $common->humanDateFormat($sample['vl_test_date']); ?>" title="Enter the viral load test date.">
                                     <span id="vlDateSpan<?php echo $sample['recency_id']; ?>"><?php echo $common->humanDateFormat($sample['vl_test_date']); ?></span>
                                 <?php }
                         } ?>
@@ -175,7 +175,7 @@ $roleCode = $sessionLogin->roleCode;
                 <tr>
                     <th>Sample ID</th>
                     <th>Recency Date</th>
-                    <th>Request Send On</th>
+                    <th>Request Sent On</th>
                     <th>Viral Load Lab</th>
                     <th>Final outcome</th>
                 </tr>
@@ -199,7 +199,7 @@ $roleCode = $sessionLogin->roleCode;
                 <tr>
                     <th>Sample ID</th>
                     <th>Recency Date</th>
-                    <th>Request Send On</th>
+                    <th>Request Sent On</th>
                     <th>Viral Load Lab</th>
                     <th>Final outcome</th>
                 </tr>

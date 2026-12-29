@@ -211,7 +211,7 @@ final class SignInTest extends TestCase
             'a wrong Recency password' => ['role_id = 6', 'other', 'incorrect'],
             'an admin' => ['role_id = 1', 'saved', 'success'],
             'a role that does not exist' => ['role_id = 99', 'saved', 'success'],
-            'an inactive user' => ["status = 'inactive'", 'saved', 'locked'],
+            'an inactive user' => ["status = 'inactive'", 'saved', 'inactive'],
         ];
     }
 

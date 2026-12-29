@@ -34,7 +34,7 @@ class ProvinceService {
             if($result > 0){
                 $adapter->commit();
                 $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'Province details added successfully';
+                $alertContainer->alertMsg = 'The province is added.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'Province details-add';
@@ -68,7 +68,7 @@ class ProvinceService {
             if($result > 0){
                 $adapter->commit();
                 $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'Province details updated successfully';
+                $alertContainer->alertMsg = 'The province is saved.';
                  // Add Event log
                  $subject                = $result;
                  $eventType              = 'Province details-edit';

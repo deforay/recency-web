@@ -29,12 +29,12 @@ $acl=$this->layout()->acl;
             <div class="form-group row">
                 <label style=" margin-bottom: 2.5%; " class="col-sm-2 col-form-label" for="">Sample Collection Date</label>
                 <div class="col-sm-4">
-                    <input type="text" id="samplesCollectionDate" name="samplesCollectionDate" class="form-control" placeholder="Select Date Range" readonly style="background:#fff;" />
+                    <input type="text" id="samplesCollectionDate" name="samplesCollectionDate" class="form-control" placeholder="Select the date range" readonly style="background:#fff;" />
                 </div>
 
                 <label style=" margin-bottom: 2.5%; " class="col-sm-2 col-form-label" for="">Testing Site</label>
                 <div class="col-sm-4">
-                    <select class="form-control" id="testingFacility" name="testingFacility" title="Please select testing facility name" style="width:100%;">
+                    <select class="form-control" id="testingFacility" name="testingFacility" title="Select the testing facility name." style="width:100%;">
                         <option value=""> -- Select -- </option>
                         <?php
                         foreach ($facilityResult['facilityTest'] as $facilityRow) {
@@ -48,19 +48,19 @@ $acl=$this->layout()->acl;
                 </div>
                 <label style=" margin-bottom: 2.5%; " class="col-sm-2 col-form-label" for="Province">Province</label>
             <div class="col-sm-4">
-            <select class="form-control <?php echo $locationOne; ?>" id="<?php echo $globalConfigResult[0]['global_name']; ?>" name="<?php echo $globalConfigResult[0]['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($globalConfigResult[0]['global_value']); ?>" title="Please enter the <?php echo lcfirst($globalConfigResult[0]['global_value']); ?>" onchange="getLocationDeatils('<?php echo $globalConfigResult[0]['global_name']; ?>');">
+            <select class="form-control <?php echo $locationOne; ?>" id="<?php echo $globalConfigResult[0]['global_name']; ?>" name="<?php echo $globalConfigResult[0]['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($globalConfigResult[0]['global_value']); ?>" title="Enter the <?php echo lcfirst($globalConfigResult[0]['global_value']); ?>." onchange="getLocationDeatils('<?php echo $globalConfigResult[0]['global_name']; ?>');">
                                          <option value="">-- Select --</option>
                         </select>
             </div>
             <label style=" margin-bottom: 2.5%; " class="col-sm-2 col-form-label" for="District">District:</label>
             <div class="col-sm-4">
-            <select class="form-control <?php echo $locationTwo; ?>" id="<?php echo $globalConfigResult[1]['global_name']; ?>" name="<?php echo $globalConfigResult[1]['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($globalConfigResult[1]['global_value']); ?>" title="Please enter the <?php echo lcfirst($globalConfigResult[1]['global_value']); ?>" onchange="getLocationDeatils('<?php echo $globalConfigResult[1]['global_name']; ?>');">
+            <select class="form-control <?php echo $locationTwo; ?>" id="<?php echo $globalConfigResult[1]['global_name']; ?>" name="<?php echo $globalConfigResult[1]['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($globalConfigResult[1]['global_value']); ?>" title="Enter the <?php echo lcfirst($globalConfigResult[1]['global_value']); ?>." onchange="getLocationDeatils('<?php echo $globalConfigResult[1]['global_name']; ?>');">
                         <option value="">-- Select --</option>
                 </select>
             </div>
                 <label style=" margin-bottom: 2.5%; " class="col-sm-2 col-form-label" for="">Facility Name</label>
                 <div class="col-sm-4">
-                    <select class="form-control" id="facilityName" name="facilityName" title="Please select facility name" style="width:100%;" onchange="checkProvince();">
+                    <select class="form-control" id="facilityName" name="facilityName" title="Select the facility name." style="width:100%;" onchange="checkProvince();">
                         <option value=""> -- Select -- </option>
                         <?php
                         foreach ($facilityResult['facility'] as $facilityRow) {
@@ -74,7 +74,7 @@ $acl=$this->layout()->acl;
                 </div>
                 <label style=" margin-bottom: 2.5%; " class="col-sm-2 col-form-label" for="hivRecencyTest">HIV Recency Test Dates:</label>
                 <div class="col-sm-4">
-                    <input type="text" class="form-control" id="hivRecencyTest" placeholder="Hiv Recency Test Date" name="hivRecencyTest" title="Please select HIV Recency Test Dates" style="width:100%;" readonly>
+                    <input type="text" class="form-control" id="hivRecencyTest" placeholder="HIV recency test date" name="hivRecencyTest" title="Select the date range." style="width:100%;" readonly>
                 </div>
             </div>
             <div class="row items-push">
@@ -91,7 +91,7 @@ $acl=$this->layout()->acl;
                         <th rowspan="2" class="thCenter">Samples Received</th>
                         <th rowspan="2" class="thCenter">Samples Pending to be Tested</th>
                         <th rowspan="2" class="thCenter">Samples Tested</th>
-                        <th colspan="3" class="thCenter" style="background-color:#9cc2e5;">Recency Testing Results(Asante)</th>
+                        <th colspan="3" class="thCenter" style="background-color:#9cc2e5;">Recency Testing Results (Asante)</th>
                         <th colspan="2" class="thCenter" style="background-color:#ebed89;">Assay Recent VL Results </th>
                         <th colspan="3" class="thCenter" style="background-color:#11aa06;">Final Results</th>
                     </tr>
@@ -227,7 +227,7 @@ $acl=$this->layout()->acl;
             function(data) {
                 if (data == "" || data == null || data == undefined) {
                     $.unblockUI();
-                    alert('Unable to generate download');
+                    alert('The file could not be created. Try again.');
                 } else {
                     $.unblockUI();
                     document.location.href = '/temporary/' + data;

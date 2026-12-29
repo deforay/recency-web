@@ -31,7 +31,7 @@ $sessionLogin = new Container('credo');
                          <div class="form-group row">
                               <label class="col-sm-2 col-form-label" for=""><?php echo $globalConfigResult[0]['global_value'] ?> Name<span class="mandatory">*</span></label>
                               <div class="col-sm-4">
-                                   <input type="text" class="form-control isRequired" id="provinceName" name="provinceName" placeholder="Enter the <?php echo $globalConfigResult[0]['global_value'] ?> name" value="<?php echo $result['province_name']; ?>" title="Please enter the <?php echo $globalConfigResult[0]['global_value'] ?> name" onblur="checkNameValidation('province_details', 'province_name', this,'<?php echo "province_id##".$result['province_id'];?>', 'The <?php echo $globalConfigResult[0]['global_value'] ?> name that you entered already exists . Please try another name..');">
+                                   <input type="text" class="form-control isRequired" id="provinceName" name="provinceName" placeholder="Enter the <?php echo $globalConfigResult[0]['global_value'] ?> name" value="<?php echo $result['province_name']; ?>" title="Enter the <?php echo $globalConfigResult[0]['global_value'] ?> name." onblur="checkNameValidation('province_details', 'province_name', this,'<?php echo "province_id##".$result['province_id'];?>', 'This <?php echo $globalConfigResult[0]['global_value'] ?> name already exists. Enter another one.');">
                               </div>
                          </div>
                          <div class="row items-push">

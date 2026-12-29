@@ -41,7 +41,7 @@ class UserTable extends AbstractTableGateway
      */
     private function passwordError($userRow, string $password, array $configResult): ?string
     {
-        $wrong = 'The email id or password that you entered is incorrect';
+        $wrong = 'The email address or password is incorrect.';
         if (!$userRow) {
             return $wrong;
         }
@@ -180,7 +180,7 @@ class UserTable extends AbstractTableGateway
         if (!$captchaSolved && !$isCrossLogin) {
             //User log details
             $userLoginHistoryDb->addUserLoginHistory($params, 'failed');
-            $alertContainer->alertMsg = 'Please check if you entered the text from image correctly';
+            $alertContainer->alertMsg = 'The text does not match the image. Try again.';
             return 'login';
         }
         /* Cross login credential check */
@@ -191,14 +191,14 @@ class UserTable extends AbstractTableGateway
             } catch (\Throwable) {
                 // Not made with the shared key, or altered on the way
                 $userLoginHistoryDb->addUserLoginHistory($params, 'failed');
-                $alertContainer->alertMsg = 'The email id or password that you entered is incorrect';
+                $alertContainer->alertMsg = 'The email address or password is incorrect.';
                 return 'login';
             }
             $params['loginPassword'] = $decryptedPassword;
         } elseif (!$configResult['vlsm']['crosslogin'] && !isset($params['userName']) && trim($params['userName']) == "") {
             //User log details
             $userLoginHistoryDb->addUserLoginHistory($params, 'failed');
-            $alertContainer->alertMsg = 'Cross login not activated in recency!';
+            $alertContainer->alertMsg = 'Sign-in through InteLIS is not set up. Sign in here with your email address.';
             return 'login';
         }
 
@@ -232,7 +232,7 @@ class UserTable extends AbstractTableGateway
                     $adminPhone = $globalDb->getGlobalValue('admin_phone');
                     //User log details
                     $userLoginHistoryDb->addUserLoginHistory($params, 'locked');
-                    $alertContainer->alertMsg = 'Your password has expired or has been locked, please contact your administrator(' . $adminEmail . ' or ' . $adminPhone . ')';
+                    $alertContainer->alertMsg = 'Your account is inactive. Contact the administrator (' . $adminEmail . ' or ' . $adminPhone . ').';
                     return 'login';
                 }
                 $ufmResult = $userFacilityMapDb->select(array('user_id' => $userRow->user_id))->toArray();
@@ -279,7 +279,7 @@ class UserTable extends AbstractTableGateway
                 $alertQueryStr = $sql->buildSqlString($alertQuery);
                 $alertResult = $dbAdapter->query($alertQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
                 if (isset($alertResult['count']) && $alertResult['count'] > 0) {
-                    $alertContainer->alertMsg = 'There are ' . $alertResult['count'] . ' recent result(s) without Viral Load result recorded';
+                    $alertContainer->alertMsg = 'There are ' . $alertResult['count'] . ' recent results without a viral load result.';
                 }
                 //User log details
                 $userLoginHistoryDb->addUserLoginHistory($params, 'successful');
@@ -295,13 +295,13 @@ class UserTable extends AbstractTableGateway
             } else {
                 //User log details
                 $userLoginHistoryDb->addUserLoginHistory($params, 'failed');
-                $alertContainer->alertMsg = 'The email id or password that you entered is incorrect';
+                $alertContainer->alertMsg = 'The email address or password is incorrect.';
                 return 'login';
             }
         } else {
             //User log details
             $userLoginHistoryDb->addUserLoginHistory($params, 'failed');
-            $alertContainer->alertMsg = 'The email id or password that you entered is incorrect';
+            $alertContainer->alertMsg = 'The email address or password is incorrect.';
             return 'login';
         }
     }
@@ -620,7 +620,7 @@ class UserTable extends AbstractTableGateway
             } elseif ($userRow['status'] == 'inactive') {
                 $adminEmail = $globalDb->getGlobalValue('admin_email');
                 $adminPhone = $globalDb->getGlobalValue('admin_phone');
-                $response['message'] = 'Your password has expired or has been locked, please contact your administrator(' . $adminEmail . ' or ' . $adminPhone . ')';
+                $response['message'] = 'Your account is inactive. Contact the administrator (' . $adminEmail . ' or ' . $adminPhone . ').';
                 $response['status'] = 'fail';
             } else {
                 $response["status"] = "fail";

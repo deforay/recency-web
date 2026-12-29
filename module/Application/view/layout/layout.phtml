@@ -29,7 +29,7 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\IndexContr
 
 $userMenu = "";
 if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\GlobalConfigController', 'index')) {
-     $userMenu .= "<li id='nav-main-item'><a id='global-config' class='nav-main-link' href=" . $this->url('global-config', array('action' => 'index')) . "><span class='nav-main-link-name'>Global Config</span></a></li>";
+     $userMenu .= "<li id='nav-main-item'><a id='global-config' class='nav-main-link' href=" . $this->url('global-config', array('action' => 'index')) . "><span class='nav-main-link-name'>Global Configuration</span></a></li>";
 }
 if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\RolesController', 'index')) {
      $userMenu .= "<li id='nav-main-item'><a id='role' class='nav-main-link' href=" . $this->url('roles', array('action' => 'index')) . "><span class='nav-main-link-name'>Roles</span></a></li>";
@@ -565,7 +565,7 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\Monitoring
                if (typeof(Storage) !== "undefined") {
                     sessionStorage.setItem("crosslogin", "true");
                } else {
-                    alert("Your browser doesn't support the session!");
+                    alert("This browser cannot keep the InteLIS sign-in. Use a current browser.");
                     sessionStorage.setItem("crosslogin", "false");
                }
           }

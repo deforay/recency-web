@@ -65,10 +65,10 @@ $configResult = $this->CustomConfig();
                                     <form class="js-validation-signin" id="adminLoginInformation" action="<?php echo $this->url('login', array('action' => 'index')); ?>" method="post" autocomplete="off" onsubmit="return doLogin();return false;">
                                         <div class="py-3">
                                             <div class="form-group">
-                                                <input type="text" class="form-control isRequired form-control-lg form-control-alt" id="login-username" name="userName" placeholder="Email" title="Please enter E-mail id">
+                                                <input type="text" class="form-control isRequired form-control-lg form-control-alt" id="login-username" name="userName" placeholder="Email" title="Enter the email address.">
                                             </div>
                                             <div class="form-group">
-                                                <input type="password" class="form-control isRequired form-control-lg form-control-alt" id="login-password" name="loginPassword" placeholder="Password" title="Please enter password">
+                                                <input type="password" class="form-control isRequired form-control-lg form-control-alt" id="login-password" name="loginPassword" placeholder="Password" title="Enter the password.">
                                             </div>
                                         </div>
                                         <div class="form-group">
@@ -78,7 +78,7 @@ $configResult = $this->CustomConfig();
                                                 </div>
                                                 <div class="col-md-7">
 
-                                                    <input type="text" class="pull-right form-control isRequired" placeholder="Enter text image" id="challengeResponse" title="Please enter the text from the image." maxlength="5" />
+                                                    <input type="text" class="pull-right form-control isRequired" placeholder="Enter the text from the image" id="challengeResponse" title="Enter the text from the image." maxlength="5" />
                                                     &nbsp;<a id="captcha-reload" href="javascript:getCaptcha('capDiv');">Get a new image</a>
 
                                                 </div>
@@ -159,7 +159,7 @@ $configResult = $this->CustomConfig();
                         function(data) {
                             if (data == 'fail' && data != 'success') {
                                 document.getElementById("challengeResponse").value = "";
-                                alert("Text you entered from the image is incorrect. Please try again", "err");
+                                alert("The text does not match the image. Try again.", "err");
                                 getCaptcha('capDiv');
                                 return false;
                             } else {
@@ -167,7 +167,7 @@ $configResult = $this->CustomConfig();
                             }
                         });
                 } else {
-                    alert("Please enter the text from the image to proceed.", "err");
+                    alert("Enter the text from the image.", "err");
                 }
 
             }

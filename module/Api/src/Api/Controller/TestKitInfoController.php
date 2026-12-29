@@ -24,7 +24,7 @@ class TestKitInfoController extends AbstractRestfulController
             $returnResponse['data'] = $response;
         } else {
             $returnResponse['status'] = 'fail';
-            $returnResponse['message'] = 'No test kit lot Number founds!';
+            $returnResponse['message'] = 'No test kit lot number found!';
         }
         return new JsonModel($returnResponse);
     }

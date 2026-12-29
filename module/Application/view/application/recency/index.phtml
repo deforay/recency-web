@@ -42,7 +42,7 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item">
                         <?php if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\RecencyController', 'add')) { ?>
-                            <a href="<?php echo $this->url('recency', array('action' => 'add')); ?>" class="btn btn-primary pull-right" style="margin-top:-5px;"><i class="fa fa-plus"></i>&nbsp;Add New Recency</a>
+                            <a href="<?php echo $this->url('recency', array('action' => 'add')); ?>" class="btn btn-primary pull-right" style="margin-top:-5px;"><i class="fa fa-plus"></i>&nbsp;Add Recency Sample</a>
                         <?php }
                             if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\RecencyController', 'export-recency')) { ?>
                             <a href="javascript:void(0)" class="btn btn-primary pull-right" style="margin-top:-5px;" onclick="exportRecencyData();"><i class="fa fa-download"></i>&nbsp;Export Excel</a>
@@ -65,13 +65,13 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
             <tr>
             <td><b>Province :</b></td>
                     <td>
-                    <select class="form-control <?php echo $locationOne; ?>" id="<?php echo $globalConfigResult[0]['global_name']; ?>" name="<?php echo $globalConfigResult[0]['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($globalConfigResult[0]['global_value']); ?>" title="Please enter the <?php echo lcfirst($globalConfigResult[0]['global_value']); ?>" onchange="getLocationDeatils('<?php echo $globalConfigResult[0]['global_name']; ?>');">
+                    <select class="form-control <?php echo $locationOne; ?>" id="<?php echo $globalConfigResult[0]['global_name']; ?>" name="<?php echo $globalConfigResult[0]['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($globalConfigResult[0]['global_value']); ?>" title="Enter the <?php echo lcfirst($globalConfigResult[0]['global_value']); ?>." onchange="getLocationDeatils('<?php echo $globalConfigResult[0]['global_name']; ?>');">
                                                     <option value="">-- Select --</option>
                                                 </select>
                     </td>
                     <td><b>District :</b></td>
                     <td>
-                    <select class="form-control <?php echo $locationTwo; ?>" id="<?php echo $globalConfigResult[1]['global_name']; ?>" name="<?php echo $globalConfigResult[1]['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($globalConfigResult[1]['global_value']); ?>" title="Please enter the <?php echo lcfirst($globalConfigResult[1]['global_value']); ?>" onchange="getLocationDeatils('<?php echo $globalConfigResult[1]['global_name']; ?>');">
+                    <select class="form-control <?php echo $locationTwo; ?>" id="<?php echo $globalConfigResult[1]['global_name']; ?>" name="<?php echo $globalConfigResult[1]['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($globalConfigResult[1]['global_value']); ?>" title="Enter the <?php echo lcfirst($globalConfigResult[1]['global_value']); ?>." onchange="getLocationDeatils('<?php echo $globalConfigResult[1]['global_name']; ?>');">
                                                     <option value="">-- Select --</option>
                                                 </select>
                     </td>
@@ -79,7 +79,7 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
             <tr>
                     <td><b>Facility Name :</b></td>
                     <td>
-                        <select class="form-control" id="facilityName" name="facilityName" title="Please select facility name" style="width:100%;" onchange="checkProvince();">
+                        <select class="form-control" id="facilityName" name="facilityName" title="Select the facility name." style="width:100%;" onchange="checkProvince();">
                             <option value=""> -- Select -- </option>
                             <?php
                             foreach ($facilityResult['facility'] as $facilityRow) {
@@ -94,7 +94,7 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
 
                     <td><b>Assay Outcome :</b></td>
                     <td>
-                        <select class="form-control" id="termOut" name="termOut" title="Please select assay outcome" style="width:100%;">
+                        <select class="form-control" id="termOut" name="termOut" title="Select the assay outcome." style="width:100%;">
                             <option value=""> -- Select -- </option>
                             <option value="Assay Negative">Assay Negative</option>
                             <option value="Assay Recent">Assay Recent</option>
@@ -107,7 +107,7 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
                 <tr>
                     <td><b>Gender :</b></td>
                     <td>
-                        <select class="form-control" id="gender" name="gender" title="Please select gender" style="width:210px;">
+                        <select class="form-control" id="gender" name="gender" title="Select the gender." style="width:210px;">
                             <option value=""> -- Select -- </option>
                             <option value="male">Male</option>
                             <option value="female">Female</option>
@@ -116,7 +116,7 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
                     </td>
                     <td><b>Final Outcome :</b></td>
                     <td>
-                        <select class="form-control" id="finalOutcome" name="finalOutcome" title="Please select fianl outcome" style="width:100%;">
+                        <select class="form-control" id="finalOutcome" name="finalOutcome" title="Select the final outcome." style="width:100%;">
                             <option value=""> -- Select -- </option>
                             <option value="RITA Recent">RITA Recent</option>
                             <option value="Long Term">Long Term</option>
@@ -127,7 +127,7 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
                 <tr>
                     <td><b>Testing Site :</b></td>
                     <td>
-                        <select class="form-control" id="testingFacility" name="testingFacility" title="Please select testing facility name" style="width:100%;">
+                        <select class="form-control" id="testingFacility" name="testingFacility" title="Select the testing facility name." style="width:100%;">
                             <option value=""> -- Select -- </option>
                             <?php
                             foreach ($facilityResult['facilityTest'] as $facilityRow) {
@@ -142,7 +142,7 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
 
                     <td><b>Viral Load :</b></td>
                     <td>
-                        <select class="form-control" id="vlResult" name="vlResult" title="Please select Viral Load Results" style="width:100%;">
+                        <select class="form-control" id="vlResult" name="vlResult" title="Select the viral load result status." style="width:100%;">
                             <option value=""> -- Select -- </option>
                             <option value="pending">Pending</option>
                             <option value="vl_load_tested">Viral Load Tested</option>
@@ -155,17 +155,17 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
                 <tr>
                     <td><b>HIV Recency Test Dates:</b></td>
                     <td>
-                        <input type="text" class="form-control" id="hivRecencyTest" placeholder="Hiv Recency Test Date" name="hivRecencyTest" title="Please select HIV Recency Test Dates" style="width:100%;" readonly>
+                        <input type="text" class="form-control" id="hivRecencyTest" placeholder="HIV recency test date" name="hivRecencyTest" title="Select the date range." style="width:100%;" readonly>
                     </td>
                     <td><b>Sample Collection Dates:</b></td>
                     <td>
-                        <input type="text" class="form-control" id="sampleCollectionDate" placeholder="Sample Collection Date" name="sampleCollectionDate" title="Please select Sample Collection Date" style="width:100%;" readonly>
+                        <input type="text" class="form-control" id="sampleCollectionDate" placeholder="Sample Collection Date" name="sampleCollectionDate" title="Select the sample collection date range." style="width:100%;" readonly>
                     </td>
                 </tr>
                 <tr>
                 <td><b>Recency Tests :</b></td>
                     <td>
-                        <select class="form-control" id="RTest" name="RTest" title="Please select Recency Tests" style="width:100%;">
+                        <select class="form-control" id="RTest" name="RTest" title="Select the recency test status." style="width:100%;">
                             <option value="">All</option>
                             <option value="completed">Completed</option>
                             <option value="pending">Pending</option>
@@ -235,17 +235,17 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
                         <th>Kit Expiry Date</th>
                         <th>Tester Name</th>
                         <th>DOB</th>
-                        <th>Martial Status</th>
+                        <th>Marital Status</th>
                         <th>Residence</th>
-                        <th>Edication Level</th>
+                        <th>Education Level</th>
                         <th>Risk Population</th>
                         <th>Pregnancy Status</th>
                         <th>Current Sexual Partner</th>
                         <th>Past HIV Testing</th>
                         <th>Last HIV Status</th>
-                        <th>Patient On Art</th>
-                        <th>Last 12 Month</th>
-                        <th>Experienced Violence Last 12 Month</th>
+                        <th>Patient on ART</th>
+                        <th>Tested in the Last 12 Months</th>
+                        <th>Experienced Violence in the Last 12 Months</th>
                         <th>Form Initiation Datetime</th>
                         <th>Form Transfer Datetime</th>
                         <?php if (isset($acl) && ($acl->isAllowed($roleCode, 'Application\Controller\RecencyController', 'edit') || $acl->isAllowed($roleCode, 'Application\Controller\RecencyController', 'generate-pdf'))) { ?>
@@ -288,17 +288,17 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
                         <th>Kit Expiry Date</th>
                         <th>Tester Name</th>
                         <th>DOB</th>
-                        <th>Martial Status</th>
+                        <th>Marital Status</th>
                         <th>Residence</th>
-                        <th>Edication Level</th>
+                        <th>Education Level</th>
                         <th>Risk Population</th>
                         <th>Pregnancy Status</th>
                         <th>Current Sexual Partner</th>
                         <th>Past HIV Testing</th>
                         <th>Last HIV Status</th>
-                        <th>Patient On Art</th>
-                        <th>Last 12 Month</th>
-                        <th>Experienced Violence Last 12 Month</th>
+                        <th>Patient on ART</th>
+                        <th>Tested in the Last 12 Months</th>
+                        <th>Experienced Violence in the Last 12 Months</th>
                         <th>Form Initiation Datetime</th>
                         <th>Form Transfer Datetime</th>
                         <?php if (isset($acl) && ($acl->isAllowed($roleCode, 'Application\Controller\RecencyController', 'edit') || $acl->isAllowed($roleCode, 'Application\Controller\RecencyController', 'generate-pdf'))) { ?>
@@ -510,7 +510,7 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
             function(data) {
                 if (data == "" || data == null || data == undefined) {
                     $.unblockUI();
-                    alert('Unable to generate download');
+                    alert('The file could not be created. Try again.');
                 } else {
                     $.unblockUI();
                     document.location.href = '/temporary/' + data;
@@ -526,7 +526,7 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
             function(data) {
                 if (data == "" || data == null || data == undefined) {
                     $.unblockUI();
-                    alert('Unable to generate download');
+                    alert('The file could not be created. Try again.');
                 } else {
                     $.unblockUI();
                     window.open('/temporary/' + data, 'blank');
@@ -545,7 +545,7 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
             },
             function(data) {
                 oTable.fnDraw();
-                alert('Manage Columns Successfully Updated');
+                alert('Your columns are saved.');
             });
     }
 

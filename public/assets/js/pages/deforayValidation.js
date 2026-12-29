@@ -243,7 +243,7 @@ function deforayValidatorInternal(formInputs, useTitleToShowMessage){
 					errorMsg = elementTitle;
 				}
 				else{
-					errorMsg = "Please select "+formInputs[i].name;
+					errorMsg = "Select "+formInputs[i].name;
 				}
 
                             }
@@ -256,7 +256,7 @@ function deforayValidatorInternal(formInputs, useTitleToShowMessage){
                                             errorMsg = elementTitle;
                                     }
                                     else{
-                                            errorMsg = "Please don't leave this field blank";
+                                            errorMsg = "Fill in this field.";
                                     }
 				}
 			}
@@ -268,7 +268,7 @@ function deforayValidatorInternal(formInputs, useTitleToShowMessage){
 					errorMsg = elementTitle;
 				}
 				else{
-					errorMsg = "Please enter a valid email id";
+					errorMsg = "Enter a valid email address.";
 				}
 			}
 			else if(parts[cCount] == "isNumeric"){
@@ -278,7 +278,7 @@ function deforayValidatorInternal(formInputs, useTitleToShowMessage){
 					errorMsg = elementTitle;
 				}
 				else{
-					errorMsg = "Please enter a valid number.";
+					errorMsg = "Enter a number.";
 				}
 			}
 			else if(parts[cCount] == "isAlpha"){
@@ -288,7 +288,7 @@ function deforayValidatorInternal(formInputs, useTitleToShowMessage){
 					errorMsg = elementTitle;
 				}
 				else{
-					errorMsg = "This field can only contain alphabets and numbers.";
+					errorMsg = "Use only letters and digits.";
 				}
 			}
 			else if(parts[cCount] == "isAlphaNum" ){
@@ -298,7 +298,7 @@ function deforayValidatorInternal(formInputs, useTitleToShowMessage){
 					errorMsg = elementTitle;
 				}
 				else{
-					errorMsg = "This field can only contain alphabets and numbers.";
+					errorMsg = "Use only letters and digits.";
 				}
 			}
 			else if(parts[cCount] == "isSymbol"){
@@ -308,7 +308,7 @@ function deforayValidatorInternal(formInputs, useTitleToShowMessage){
 					errorMsg = elementTitle;
 				}
 				else{
-					errorMsg = "This field cannot contain alphabets and numbers.";
+					errorMsg = "Do not use letters or digits.";
 				}
 			}
 			else if(parts[cCount].startsWith("minLength")){
@@ -319,7 +319,7 @@ function deforayValidatorInternal(formInputs, useTitleToShowMessage){
 					errorMsg = elementTitle;
 				}
 				else{
-					errorMsg = "Minimum "+innerParts[1]+" characters required";
+					errorMsg = "Enter at least "+innerParts[1]+" characters.";
 				}
             }
 			else if(parts[cCount].startsWith("maxLength")){
@@ -330,7 +330,7 @@ function deforayValidatorInternal(formInputs, useTitleToShowMessage){
 					errorMsg = elementTitle;
 				}
 				else{
-					errorMsg = "More than "+innerParts[1]+" characters not allowed";
+					errorMsg = "Enter no more than "+innerParts[1]+" characters.";
 				}
 			}
 			else if(parts[cCount].startsWith("exactLength")){
@@ -341,7 +341,7 @@ function deforayValidatorInternal(formInputs, useTitleToShowMessage){
 					errorMsg = elementTitle;
 				}
 				else{
-					errorMsg = "This field should have exactly "+innerParts[1]+" characters";
+					errorMsg = "Enter exactly "+innerParts[1]+" characters.";
 				}
 			}
 			else if(parts[cCount] == "confirmPassword"){
@@ -351,7 +351,7 @@ function deforayValidatorInternal(formInputs, useTitleToShowMessage){
 					errorMsg = elementTitle;
 				}
 				else{
-					errorMsg = "Please make sure password and confirm password are same";
+					errorMsg = "The two passwords do not match.";
 				}
 			}
 			else{

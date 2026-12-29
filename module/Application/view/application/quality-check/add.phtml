@@ -42,7 +42,7 @@ $lineOutComeColor2 = "#000000";
                          <div class="form-group row">
                               <label class="col-sm-2 col-form-label" for="">QC Sample ID <span class="mandatory">*</span></label>
                               <div class="col-sm-4">
-                                   <select class="form-control isRequired" id="qcSampleId" name="qcSampleId" title="Please select the QC Sample ID">
+                                   <select class="form-control isRequired" id="qcSampleId" name="qcSampleId" title="Select the QC sample ID.">
                                         <option value="">--Select--</option>
                                         <?php foreach ($sampleInfo as $sample) { ?>
                                              <option value="<?php echo $sample['qc_sample_no']; ?>"><?php echo $sample['qc_sample_no']; ?></option>
@@ -52,14 +52,14 @@ $lineOutComeColor2 = "#000000";
 
                               <label class="col-sm-2 col-form-label" for="">QC Test Date <span class="mandatory">*</span></label>
                               <div class="col-sm-4">
-                                   <input type="text" class="js-datepicker form-control isRequired" id="qcTestDate" name="qcTestDate" data-week-start="1" data-autoclose="true" data-today-highlight="true" data-date-format="dd-M-yyyy" value="" placeholder="Enter the QC Test Date" title="Please enter the QC Test Date" readonly="readonly">
+                                   <input type="text" class="js-datepicker form-control isRequired" id="qcTestDate" name="qcTestDate" data-week-start="1" data-autoclose="true" data-today-highlight="true" data-date-format="dd-M-yyyy" value="" placeholder="Enter the QC test date" title="Enter the QC test date." readonly="readonly">
                               </div>
                          </div>
                          <br>
                          <div class="form-group row">
                               <label class="col-sm-2 col-form-label" for="">Reference Result <span class="mandatory">*</span></label>
                               <div class="col-sm-4">
-                                   <select class="form-control isRequired" id="referenceResult" name="referenceResult" title="Please select the Reference Result">
+                                   <select class="form-control isRequired" id="referenceResult" name="referenceResult" title="Select the reference result.">
                                         <option value="">--Select--</option>
                                         <option value="preliminary_recent_sample">Preliminary Recent QC</option>
                                         <option value="long_term_sample">Long term QC</option>
@@ -69,7 +69,7 @@ $lineOutComeColor2 = "#000000";
 
                               <label class="col-sm-2 col-form-label" for="">Test Kit Lot No <span class="mandatory">*</span></label>
                               <div class="col-sm-4">
-                                   <select class="form-control isRequired" id="testKitLotNo" name="testKitLotNo" onchange="testKitLotNoChange(this);" title="Please select the test Kit Lot No">
+                                   <select class="form-control isRequired" id="testKitLotNo" name="testKitLotNo" onchange="testKitLotNoChange(this);" title="Select the test kit lot number.">
                                         <option value="">--Select--</option>
                                         <?php foreach ($kitInfo as $info) {
                                              echo '<option value="' . $info['kit_lot_no'] . '">' . $info['kit_lot_no'] . '</option>';
@@ -81,18 +81,18 @@ $lineOutComeColor2 = "#000000";
                          <div class="form-group row">
                               <label class="col-sm-2 col-form-label" for="">Test Kit Expiry Date <span class="mandatory">*</span></label>
                               <div class="col-sm-4">
-                                   <input type="text" class="js-datepicker form-control isRequired " id="testKitExpDate" name="testKitExpDate" data-week-start="1" data-autoclose="true" data-today-highlight="true" data-date-format="dd-M-yyyy" value="" placeholder="Enter the kit expiry date" title="Please enter the Kit Expiry date" readonly="readonly">
+                                   <input type="text" class="js-datepicker form-control isRequired " id="testKitExpDate" name="testKitExpDate" data-week-start="1" data-autoclose="true" data-today-highlight="true" data-date-format="dd-M-yyyy" value="" placeholder="Enter the test kit expiry date" title="Enter the test kit expiry date." readonly="readonly">
                               </div>
                               <label class="col-sm-2 col-form-label" for="">HIV Recency Test Date<span class="mandatory">*</span></label>
                               <div class="col-sm-4">
-                                   <input type="text" class="js-datepicker form-control disbaledResult isRequired" id="hivRecencyTestDate" name="hivRecencyTestDate" data-week-start="1" data-autoclose="true" data-today-highlight="true" data-date-format="dd-M-yyyy" value="" placeholder="Enter the HIV Recency Test Date" title="Please enter the HIV Recency Test Date" readonly="readonly">
+                                   <input type="text" class="js-datepicker form-control disbaledResult isRequired" id="hivRecencyTestDate" name="hivRecencyTestDate" data-week-start="1" data-autoclose="true" data-today-highlight="true" data-date-format="dd-M-yyyy" value="" placeholder="Enter the HIV recency test date" title="Enter the HIV recency test date." readonly="readonly">
                               </div>
                          </div>
 
                          <!-- <div class="form-group row" id="reasonNotPerform" style="display:none;">
                               <label class="col-sm-2 col-form-label" for="">Reason Why Test Not Performed ? <span class="mandatory">*</span></label>
                               <div class="col-sm-4">
-                                   <select class="form-control removeClassReq" id="recencyTestNotPerformedReason" name="recencyTestNotPerformedReason" title="Please select the recency test not performed" onchange="otherRecencyTestNotPerfomedCheck(this);">
+                                   <select class="form-control removeClassReq" id="recencyTestNotPerformedReason" name="recencyTestNotPerformedReason" title="Select the reason that the recency test was not performed." onchange="otherRecencyTestNotPerfomedCheck(this);">
                                         <option value="">Select</option>
                                         <option value="no_consent_from_the_client">No Consent</option>
                                         <option value="no_sample_collected">No Sample Collected</option>
@@ -103,14 +103,14 @@ $lineOutComeColor2 = "#000000";
 
                               <label style="display:none;" class="col-sm-2 col-form-label" id="otherRecencyTestNotPerformedReasonLabel" for="">Other Recency Test Not Performed<span class="mandatory">*</span></label>
                               <div class="col-sm-4">
-                                   <input style="display:none;" type="text" class="form-control removeClassReq" id="otherRecencyTestNotPerformedReason" name="otherRecencyTestNotPerformedReason" placeholder="Enter other recency test not performed" title="Please Enter the Other recency test not performed">
+                                   <input style="display:none;" type="text" class="form-control removeClassReq" id="otherRecencyTestNotPerformedReason" name="otherRecencyTestNotPerformedReason" placeholder="Enter the reason" title="Enter the other recency test not performed.">
                               </div>
                          </div> -->
 
                          <div class="form-group row">
                               <label class="col-sm-2 col-form-label" for="">Control Line <span class="mandatory">*</span></label>
                               <div class="col-sm-4">
-                                   <select class="form-control disbaledResult isRequired" id="controlLine" name="controlLine" title="Please select the control line" onchange="changeTermLine()">
+                                   <select class="form-control disbaledResult isRequired" id="controlLine" name="controlLine" title="Select the control line." onchange="changeTermLine()">
                                         <option value="">--Select--</option>
                                         <option value="present">Present</option>
                                         <option value="absent">Absent</option>
@@ -118,7 +118,7 @@ $lineOutComeColor2 = "#000000";
                               </div>
                               <label class="col-sm-2 col-form-label" for="">Verification Line<span class="mandatory">*</span></label>
                               <div class="col-sm-4">
-                                   <select class="form-control disbaledResult isRequired" id="positiveVerificationLine" name="positiveVerificationLine" title="Please select the Verification Line" onchange="changeTermLine()">
+                                   <select class="form-control disbaledResult isRequired" id="positiveVerificationLine" name="positiveVerificationLine" title="Select the verification line." onchange="changeTermLine()">
                                         <option value="">--Select--</option>
                                         <option value="present">Present(Positive/P)</option>
                                         <option value="absent">Absent(Negative/N)</option>
@@ -130,7 +130,7 @@ $lineOutComeColor2 = "#000000";
 
                               <label class="col-sm-2 col-form-label" for="">Long Term Line<span class="mandatory">*</span></label>
                               <div class="col-sm-4">
-                                   <select class="form-control disbaledResult isRequired" id="longTermVerificationLine" name="longTermVerificationLine" title="Please select the Long Term Line" onchange="changeTermLine()">
+                                   <select class="form-control disbaledResult isRequired" id="longTermVerificationLine" name="longTermVerificationLine" title="Select the long term line." onchange="changeTermLine()">
                                         <option value="">--Select--</option>
                                         <option value="present">Present(Long Term/LT)</option>
                                         <option value="absent">Absent(Recent/R)</option>
@@ -146,12 +146,12 @@ $lineOutComeColor2 = "#000000";
                               </div>
                               <label class="col-sm-2 col-form-label" for="">Tester Name<span class="mandatory">*</span></label>
                               <div class="col-sm-4">
-                                   <input type="text" name="testerName" id="testerName" class="form-control isRequired" placeholder="Enter the tester name" title="Please enter the tester name" />
+                                   <input type="text" name="testerName" id="testerName" class="form-control isRequired" placeholder="Enter the tester name" title="Enter the tester name." />
                               </div>
 
                               <label class="col-sm-2 col-form-label for="">Testing Facility<span class=" mandatory">*</span></label>
                               <div class="col-sm-4">
-                                   <select class="form-control isRequired" id="testingFacilityId" name="testingFacilityId" title="Please select the testing facility name">
+                                   <select class="form-control isRequired" id="testingFacilityId" name="testingFacilityId" title="Select the testing facility name.">
                                         <option value="">--Select--</option>
                                         <?php foreach ($facilityResult['facilityTest'] as $testingFacility) { ?>
                                              <option value="<?php echo $testingFacility['facility_id']; ?>"><?php echo $testingFacility['facility_name']; ?></option>
@@ -159,13 +159,13 @@ $lineOutComeColor2 = "#000000";
                                         <!-- <option value="other">Other</option> -->
                                    </select>
                                    &nbsp;
-                                   <input style="display:none;" type="text" class="form-control col-sm-12" id="otherTestingFacility" name="otherTestingFacility" title="Please Enter testing facility name" value="" placeholder="Enter testing facility name">
+                                   <input style="display:none;" type="text" class="form-control col-sm-12" id="otherTestingFacility" name="otherTestingFacility" title="Enter the testing facility name." value="" placeholder="Enter the testing facility name">
                                    &nbsp;
                               </div>
 
                               <label class="col-sm-2 col-form-label" for="">Comments<span class="mandatory">*</span></label>
                               <div class="col-sm-4">
-                                   <textarea type="text" name="comment" id="comment" class="form-control isRequired" placeholder="Enter the comment" title="Please enter the comment" /></textarea>
+                                   <textarea type="text" name="comment" id="comment" class="form-control isRequired" placeholder="Enter the comment" title="Enter the comment." /></textarea>
                               </div>
                          </div>
 

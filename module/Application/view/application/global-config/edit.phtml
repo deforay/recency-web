@@ -86,11 +86,11 @@ $allFileds2 = json_encode($formFields2);
 <div class="bg-body-light">
     <div class="content content-full">
         <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
-            <h1 class="flex-sm-fill font-size-h2 font-w400 mt-2 mb-0 mb-sm-2">Global Config</h1>
+            <h1 class="flex-sm-fill font-size-h2 font-w400 mt-2 mb-0 mb-sm-2">Global Configuration</h1>
             <nav class="flex-sm-00-auto ml-sm-3" aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <a href="<?php echo $this->url('global-config', array('action' => 'index')); ?>">
-                        <li class="breadcrumb-item">Global Config Details</li>
+                        <li class="breadcrumb-item">Global Configuration</li>
                     </a>
                     <li class="breadcrumb-item active" aria-current="page">&nbsp;/ Edit</li>
                 </ol>
@@ -103,7 +103,7 @@ $allFileds2 = json_encode($formFields2);
 <div class="content">
     <div class="block block-rounded block-bordered">
         <div class="block-header block-header-default">
-            <h3 class="block-title">Edit Global Config Details</h3>
+            <h3 class="block-title">Edit Global Configuration</h3>
         </div>
         <div class="block-content">
             <div class="col-md-12 table-responsive" id="hide">
@@ -119,7 +119,7 @@ $allFileds2 = json_encode($formFields2);
                             </label>
                             <div class="">
                                 <?php if ($config['global_name'] == 'admin_message') {  ?>
-                                <textarea class="form-control " id="configValue" name="<?php echo $config['global_name']; ?>" placeholder="Enter the config value" title="Please enter the config value"><?php echo $config['global_value']; ?></textarea>
+                                <textarea class="form-control " id="configValue" name="<?php echo $config['global_name']; ?>" placeholder="Enter the value" title="Enter the value."><?php echo $config['global_value']; ?></textarea>
                                 <?php } else if ($config['global_name'] == 'logo_image') {
 
                                             $isUploadFiles = true;
@@ -133,11 +133,11 @@ $allFileds2 = json_encode($formFields2);
                                     <a href="/uploads/logo_image/<?php echo $config['global_value']; ?>" target="_blank"><?php echo $config['global_value']; ?></a>&nbsp;&nbsp;<a href="javascript:void(0);" onclick="removeLogoImage();" title="Remove"><i class="si si-close"></i></a></span>
                                 <input type="hidden" name="existLogoImage" id="existLogoImage" value="<?php echo $config['global_value']; ?>" />
                                 <?php  } ?>
-                                <input type="file" class="form-control logoImg" title="please choose Profile Picture" name="<?php echo $config['global_name']; ?>" id="configValue" style="display:<?php echo ($isUploadFiles == true) ? '' : 'none'; ?>">
+                                <input type="file" class="form-control logoImg" title="Select the image." name="<?php echo $config['global_name']; ?>" id="configValue" style="display:<?php echo ($isUploadFiles == true) ? '' : 'none'; ?>">
                                 <input type="hidden" id="removeLogoImage" name="removeLogoImage" />
 
                                 <?php } else { ?>
-                                <input type="text" value="<?php echo $config['global_value']; ?>" class="form-control isRequired" id="configValue" name="<?php echo $config['global_name']; ?>" placeholder="Enter the config value" title="Please enter the config value">
+                                <input type="text" value="<?php echo $config['global_value']; ?>" class="form-control isRequired" id="configValue" name="<?php echo $config['global_name']; ?>" placeholder="Enter the value" title="Enter the value.">
                                 <input type="hidden" name="gobalConfigId[]" value="<?php echo base64_encode($config['config_id']); ?>" />
                                 <?php } ?>
                             </div>
@@ -159,7 +159,7 @@ $allFileds2 = json_encode($formFields2);
                                     <option value="City" data-index='5' <?php echo (in_array("City", $resultArr2) ? "selected='selected'" : ""); ?>>City</option>
                                     <option value="Hiv Diagnosis Date" data-index='6' <?php echo (in_array("Hiv Diagnosis Date", $resultArr2) ? "selected='selected'" : ""); ?>>HIV Diagnosis Date</option>
                                     <option value="Past Hiv Testing" data-index='7' <?php echo (in_array("Past Hiv Testing", $resultArr2) ? "selected='selected'" : ""); ?>>Past HIV Testing</option>
-                                    <option value="Test Last 12 Month" data-index='8' <?php echo (in_array("Test Last 12 Month", $resultArr2) ? "selected='selected'" : ""); ?>>Test Last 12 Month</option>
+                                    <option value="Test Last 12 Month" data-index='8' <?php echo (in_array("Test Last 12 Month", $resultArr2) ? "selected='selected'" : ""); ?>>Tested in the Last 12 Months</option>
                                     <option value="Last HIV Status" data-index='9' <?php echo (in_array("Last HIV Status", $resultArr2) ? "selected='selected'" : ""); ?>>Last HIV Status</option>
                                     <option value="Patient on ART" data-index='10' <?php echo (in_array("Patient on ART", $resultArr2) ? "selected='selected'" : ""); ?>>Patient on ART</option>
                                     <option value="Hiv Recency Test Date" data-index='11' <?php echo (in_array("Hiv Recency Test Date", $resultArr2) ? "selected='selected'" : ""); ?>>HIV Recency Test Date</option>
@@ -178,7 +178,7 @@ $allFileds2 = json_encode($formFields2);
                                     <option value="Risk Population" data-index='24' <?php echo (in_array("Risk Population", $resultArr2) ? "selected='selected'" : ""); ?>>Risk Population</option>
                                     <option value="Residence" data-index='25' <?php echo (in_array("Residence", $resultArr2) ? "selected='selected'" : ""); ?>>Residence</option>
                                     <option value="Current Sexual Partner" data-index='26' <?php echo (in_array("Current Sexual Partner", $resultArr2) ? "selected='selected'" : ""); ?>>Current Sexual Partner</option>
-                                    <option value="Experience Violence Last 12 Month" data-index='27' <?php echo (in_array("Experience Violence Last 12 Month", $resultArr2) ? "selected='selected'" : ""); ?>>Experience Violence Last 12 Month</option>
+                                    <option value="Experience Violence Last 12 Month" data-index='27' <?php echo (in_array("Experience Violence Last 12 Month", $resultArr2) ? "selected='selected'" : ""); ?>>Experienced Violence in the Last 12 Months</option>
                                     <option value="Comments" data-index='28' <?php echo (in_array("Comments", $resultArr2) ? "selected='selected'" : ""); ?>>Comments</option>
                                     <option value="Recency Test not performed" data-index='29' <?php echo (in_array("Recency Test not performed", $resultArr2) ? "selected='selected'" : ""); ?>>Recency Test not performed</option>
 
@@ -220,7 +220,7 @@ $allFileds2 = json_encode($formFields2);
                                 <option value="City" data-index='5' <?php echo (in_array("City", $resultArr) ? "selected='selected'" : ""); ?>>City</option>
                                 <option value="Hiv Diagnosis Date" data-index='6' <?php echo (in_array("Hiv Diagnosis Date", $resultArr) ? "selected='selected'" : ""); ?>>HIV Diagnosis Date</option>
                                 <option value="Past Hiv Testing" data-index='7' <?php echo (in_array("Past Hiv Testing", $resultArr) ? "selected='selected'" : ""); ?>>Past HIV Testing</option>
-                                <option value="Test Last 12 Month" data-index='8' <?php echo (in_array("Test Last 12 Month", $resultArr) ? "selected='selected'" : ""); ?>>Test Last 12 Month</option>
+                                <option value="Test Last 12 Month" data-index='8' <?php echo (in_array("Test Last 12 Month", $resultArr) ? "selected='selected'" : ""); ?>>Tested in the Last 12 Months</option>
                                 <option value="Last HIV Status" data-index='9' <?php echo (in_array("Last HIV Status", $resultArr) ? "selected='selected'" : ""); ?>>Last HIV Status</option>
                                 <option value="Patient on ART" data-index='10' <?php echo (in_array("Patient on ART", $resultArr) ? "selected='selected'" : ""); ?>>Patient on ART</option>
                                 <option value="Hiv Recency Test Date" data-index='11' <?php echo (in_array("Hiv Recency Test Date", $resultArr) ? "selected='selected'" : ""); ?>>HIV Recency Test Date</option>
@@ -239,7 +239,7 @@ $allFileds2 = json_encode($formFields2);
                                 <option value="Risk Population" data-index='24' <?php echo (in_array("Risk Population", $resultArr) ? "selected='selected'" : ""); ?>>Risk Population</option>
                                 <option value="Residence" data-index='25' <?php echo (in_array("Residence", $resultArr) ? "selected='selected'" : ""); ?>>Residence</option>
                                 <option value="Current Sexual Partner" data-index='26' <?php echo (in_array("Current Sexual Partner", $resultArr) ? "selected='selected'" : ""); ?>>Current Sexual Partner</option>
-                                <option value="Experience Violence Last 12 Month" data-index='27' <?php echo (in_array("Experience Violence Last 12 Month", $resultArr) ? "selected='selected'" : ""); ?>>Experience Violence Last 12 Month</option>
+                                <option value="Experience Violence Last 12 Month" data-index='27' <?php echo (in_array("Experience Violence Last 12 Month", $resultArr) ? "selected='selected'" : ""); ?>>Experienced Violence in the Last 12 Months</option>
                                 <option value="Comments" data-index='28' <?php echo (in_array("Comments", $resultArr) ? "selected='selected'" : ""); ?>>Comments</option>
                                 <option value="Recency Test not performed" data-index='29' <?php echo (in_array("Recency Test not performed", $resultArr) ? "selected='selected'" : ""); ?>>Recency Test not performed</option>
 

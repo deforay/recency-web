@@ -22,7 +22,7 @@
                          <ol class="breadcrumb">
                               <li class="breadcrumb-item">
                               <?php if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\SettingsController', 'add')) { ?>
-                                <a href="<?php echo $this->url('settings',array('action' => 'add'));?>" class="btn btn-primary pull-right" style="margin-top:-5px;"><i class="fa fa-plus"></i>&nbsp;Add Recency TestKit</a>
+                                <a href="<?php echo $this->url('settings',array('action' => 'add'));?>" class="btn btn-primary pull-right" style="margin-top:-5px;"><i class="fa fa-plus"></i>&nbsp;Add Recency Test Kit</a>
                               <?php } ?>
                               <?php if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\SettingsController', 'add-sample')) { ?>
                                 <a href="<?php echo $this->url('settings',array('action' => 'add-sample'));?>" class="btn btn-primary pull-right" style="margin-top:-5px;"><i class="fa fa-plus"></i>&nbsp;Add QC Sample ID</a>
@@ -38,7 +38,7 @@
         <div class="block block-rounded block-bordered">
         <ul class="nav nav-tabs nav-tabs-block nav-justified">
             <li class="nav-item">
-                <a class="nav-link active" data-toggle="tab" href="#pendingVlResult">Recency TestKits</a>
+                <a class="nav-link active" data-toggle="tab" href="#pendingVlResult">Recency Test Kits</a>
             </li>
             <li class="nav-item">
                 <a class="nav-link" data-toggle="tab" href="#pedingFromVlsm">QC Sample IDs</a>

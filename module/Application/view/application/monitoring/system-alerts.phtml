@@ -24,11 +24,11 @@ $acl=$this->layout()->acl;
                 <tr>
                     <td><b> Date Range:</b></td>
                     <td>
-                        <input type="text" class="form-control" id="alertedOn" placeholder="Alerted On" name="alertedOn" title="Please select alerted On Date" style="width:100%;" readonly>
+                        <input type="text" class="form-control" id="alertedOn" placeholder="Alerted On" name="alertedOn" title="Select the date range." style="width:100%;" readonly>
                     </td>
                     <td><b>Alert Type:</b></td>
                     <td>
-                    <select class="form-control" id="alertType" name="alertType" title="Please select alert type" style="width:100%;">
+                    <select class="form-control" id="alertType" name="alertType" title="Select the alert type." style="width:100%;">
                         <option value="">All</option>
                             <?php
                             foreach($alertType as $alert)
@@ -56,7 +56,7 @@ $acl=$this->layout()->acl;
                 <tr>
                 <td><b>Facility Name:</b></td>
                     <td>
-                        <select class="form-control" id="facilityName" name="facilityName" title="Please select facility name" style="width:100%;">
+                        <select class="form-control" id="facilityName" name="facilityName" title="Select the facility name." style="width:100%;">
                             <option value="">All</option>
                             <?php
                             foreach ($facilityResult['facility'] as $facilityRow)
@@ -183,7 +183,7 @@ $acl=$this->layout()->acl;
 
     function updateStatus(obj, optVal) {
 		if (obj.value != '') {
-			conf = confirm("<?php echo _("Are you sure you want to change the status?"); ?>");
+			conf = confirm("<?php echo _("Change the status of this alert?"); ?>");
 			if (conf) {
 				$.post("<?php echo $this->url('monitoring', array('action' => 'update-alert-status')); ?>", {
 						status: obj.value,
@@ -192,7 +192,7 @@ $acl=$this->layout()->acl;
 					function(data) {
 						if (data != "") {
 							oTable.fnDraw();
-							alert("<?php echo _("Updated successfully"); ?>.");
+							alert("<?php echo _("The alert status is saved."); ?>");
 						}
 					});
 			} else {

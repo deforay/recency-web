@@ -34,7 +34,7 @@ class RoleService {
                 $adapter->commit();
                 $roleDb->mapRolePrivilege($params);
                 $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'Role details added successfully';
+                $alertContainer->alertMsg = 'The role is added.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'Role details-add';
@@ -71,7 +71,7 @@ class RoleService {
              $adapter->commit();
              $roleDb->mapRolePrivilege($params);
              $alertContainer = new Container('alert');
-             $alertContainer->alertMsg = 'Role details updated successfully';
+             $alertContainer->alertMsg = 'The role is saved.';
             }
         }
         catch (Exception $exc) {

@@ -25,13 +25,13 @@ $editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sCl
             
             <label style=" margin-bottom: 2.5%; " class="col-sm-2 col-form-label" for="Province">Province</label>
             <div class="col-sm-4">
-            <select class="form-control <?php echo $locationOne; ?>" id="<?php echo $globalConfigResult[0]['global_name']; ?>" name="<?php echo $globalConfigResult[0]['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($globalConfigResult[0]['global_value']); ?>" title="Please enter the <?php echo lcfirst($globalConfigResult[0]['global_value']); ?>" onchange="getLocationDeatils('<?php echo $globalConfigResult[0]['global_name']; ?>');">
+            <select class="form-control <?php echo $locationOne; ?>" id="<?php echo $globalConfigResult[0]['global_name']; ?>" name="<?php echo $globalConfigResult[0]['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($globalConfigResult[0]['global_value']); ?>" title="Enter the <?php echo lcfirst($globalConfigResult[0]['global_value']); ?>." onchange="getLocationDeatils('<?php echo $globalConfigResult[0]['global_name']; ?>');">
                                                                 <option value="">-- Select --</option>
                                                             </select>
             </div>
             <label style=" margin-bottom: 2.5%; " class="col-sm-2 col-form-label" for="District">District:</label>
             <div class="col-sm-4">
-            <select class="form-control <?php echo $locationTwo; ?>" id="<?php echo $globalConfigResult[1]['global_name']; ?>" name="<?php echo $globalConfigResult[1]['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($globalConfigResult[1]['global_value']); ?>" title="Please enter the <?php echo lcfirst($globalConfigResult[1]['global_value']); ?>" onchange="getLocationDeatils('<?php echo $globalConfigResult[1]['global_name']; ?>');">
+            <select class="form-control <?php echo $locationTwo; ?>" id="<?php echo $globalConfigResult[1]['global_name']; ?>" name="<?php echo $globalConfigResult[1]['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($globalConfigResult[1]['global_value']); ?>" title="Enter the <?php echo lcfirst($globalConfigResult[1]['global_value']); ?>." onchange="getLocationDeatils('<?php echo $globalConfigResult[1]['global_name']; ?>');">
                         <option value="">-- Select --</option>
                 </select>
             </div>
@@ -41,7 +41,7 @@ $editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sCl
             
                 <label style=" margin-bottom: 2.5%; " class="col-sm-2 col-form-label" for="">Testing Site</label>
                 <div class="col-sm-4">
-                    <select class="form-control" id="testingFacility" name="testingFacility" title="Please select testing facility name" style="width:100%;">
+                    <select class="form-control" id="testingFacility" name="testingFacility" title="Select the testing facility name." style="width:100%;">
                         <option value=""> -- Select -- </option>
                         <?php
                         foreach ($facilityResult['facilityTest'] as $facilityRow) {
@@ -55,7 +55,7 @@ $editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sCl
                 </div>
                 <label style=" margin-bottom: 2.5%; " class="col-sm-2 col-form-label" for="hivRecencyTest">HIV Recency Test Dates:</label>
                 <div class="col-sm-4">
-                    <input type="text" class="form-control" id="hivRecencyTest" placeholder="Hiv Recency Test Date" name="hivRecencyTest" title="Please select HIV Recency Test Dates" style="width:100%;" readonly>
+                    <input type="text" class="form-control" id="hivRecencyTest" placeholder="HIV recency test date" name="hivRecencyTest" title="Select the date range." style="width:100%;" readonly>
                 </div>
             </div>
         
@@ -67,7 +67,7 @@ $editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sCl
                     <?php } ?>
                 </div>
             </div>
-            <code>Note:TAT (in days) = Viral Load Result entered date - Recency Test Date</code>
+            <code>TAT (in days) = the date the viral load result was entered minus the recency test date</code>
             <table id="tatTable" class="table table-bordered table-striped table-vcenter">
                 <thead>
                     <tr>
@@ -77,7 +77,7 @@ $editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sCl
                         <th>Recency Testing Date</th>
                         <th>VL Tested Date</th>
                         <th>VL Entered Date</th>
-                        <th>Difference(TAT)</th>
+                        <th>TAT (Days)</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -93,7 +93,7 @@ $editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sCl
                         <th>Recency Testing Date</th>
                         <th>VL Tested Date</th>
                         <th>VL Entered Date</th>
-                        <th>Difference(TAT)</th>
+                        <th>TAT (Days)</th>
                     </tr>
                 </tfoot>
             </table>
@@ -207,7 +207,7 @@ $editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sCl
             function(data) {
                 if (data == "" || data == null || data == undefined) {
                     $.unblockUI();
-                    alert('Unable to generate download');
+                    alert('The file could not be created. Try again.');
                 } else {
                     $.unblockUI();
                     document.location.href = '/temporary/' + data;

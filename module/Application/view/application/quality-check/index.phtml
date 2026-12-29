@@ -41,7 +41,7 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\QualityChe
                 <tr>
                     <td><b>Assay Outcome :</b></td>
                     <td>
-                        <select class="form-control" id="termOut" name="termOut" title="Please select assay outcome" style="width:100%;">
+                        <select class="form-control" id="termOut" name="termOut" title="Select the assay outcome." style="width:100%;">
                             <option value=""> -- Select -- </option>
                             <option value="Assay Negative">Assay Negative</option>
                             <option value="Assay Recent">Assay Recent</option>
@@ -51,7 +51,7 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\QualityChe
                     </td>
                     <td><b>Testing Site :</b></td>
                     <td>
-                        <select class="form-control" id="testingFacility" name="testingFacility" title="Please select testing facility name" style="width:100%;">
+                        <select class="form-control" id="testingFacility" name="testingFacility" title="Select the testing facility name." style="width:100%;">
                             <option value=""> -- Select -- </option>
                             <?php
                             foreach ($facilityResult['facilityTest'] as $facilityRow) {
@@ -67,7 +67,7 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\QualityChe
                 <tr>
                     <td><b>QC Test Dates:</b></td>
                     <td>
-                        <input type="text" class="form-control" id="qcTestDate" placeholder="Hiv Recency Test Date" name="qcTestDate" title="Please select HIV Recency Test Dates" style="width:100%;" readonly>
+                        <input type="text" class="form-control" id="qcTestDate" placeholder="HIV recency test date" name="qcTestDate" title="Select the date range." style="width:100%;" readonly>
                     </td>
                     <td colspan="4" style="text-align: end;"><input type="button" onclick="searchVlRequestData();" value="Search" class="btn btn-info btn-sm">
                         &nbsp;<button class="btn btn-danger btn-sm" onclick="document.location.href = document.location"><span>Reset</span></button>
@@ -302,7 +302,7 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\QualityChe
             function(data) {
                 if (data == "" || data == null || data == undefined) {
                     $.unblockUI();
-                    alert('Unable to generate download');
+                    alert('The file could not be created. Try again.');
                 } else {
                     $.unblockUI();
                     document.location.href = '/temporary/' + data;

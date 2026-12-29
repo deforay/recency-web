@@ -33,7 +33,7 @@ $sessionLogin = new Container('credo');
             <nav class="flex-sm-00-auto ml-sm-3" aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <a href="<?php echo $this->url('user', array('action' => 'index')); ?>">
-                        <li class="breadcrumb-item">Users Details</li>
+                        <li class="breadcrumb-item">User Details</li>
                     </a>
                     <li class="breadcrumb-item active" aria-current="page">&nbsp;/ Add</li>
                 </ol>
@@ -46,7 +46,7 @@ $sessionLogin = new Container('credo');
 <div class="content">
     <div class="block block-rounded block-bordered">
         <div class="block-header block-header-default">
-            <h3 class="block-title">Add Users Details</h3>
+            <h3 class="block-title">Add User Details</h3>
         </div>
         <div class="block-content">
             <div class="col-md-12 table-responsive" id="hide">
@@ -54,12 +54,12 @@ $sessionLogin = new Container('credo');
                     <div class="form-group row">
                         <label class="col-sm-2 col-form-label" for="">User Name<span class="mandatory">*</span></label>
                         <div class="col-sm-4">
-                            <input type="text" class="form-control isRequired" id="userName" name="userName" placeholder="Enter the user name" title="Please enter the user name">
+                            <input type="text" class="form-control isRequired" id="userName" name="userName" placeholder="Enter the user name" title="Enter the user name.">
                         </div>
 
                         <label class="col-sm-2 col-form-label" for="">Role<span class="mandatory">*</span></label>
                         <div class="col-sm-4">
-                            <select class="form-control isRequired" id="roleName" name="roleName" title="Please select the role name">
+                            <select class="form-control isRequired" id="roleName" name="roleName" title="Select the role name.">
                                 <option value="">--Select--</option>
                                 <?php foreach ($roleResult as $role) { ?>
                                     <option value="<?php echo base64_encode($role['role_id']); ?>"><?php echo $role['role_name']; ?></option>
@@ -71,41 +71,41 @@ $sessionLogin = new Container('credo');
                     <div class="form-group row">
                         <label class="col-sm-2 col-form-label" for="">Login Email<span class="mandatory">*</span></label>
                         <div class="col-sm-4">
-                            <input type="email" class="form-control isRequired" id="email" name="email" placeholder="Enter the email" title="Please enter the email" onblur="checkNameValidation('users', 'email', this,null, 'The email that you entered already exists . Please try another name..');">
+                            <input type="email" class="form-control isRequired" id="email" name="email" placeholder="Enter the email address" title="Enter the email address." onblur="checkNameValidation('users', 'email', this,null, 'This email already exists. Enter another one.');">
                         </div>
 
                         <label class="col-sm-2 col-form-label" for="">Alternate Email</label>
                         <div class="col-sm-4">
-                            <input type="email" class="form-control" id="altEmail" name="altEmail" placeholder="Enter the alternate email" title="Please enter the alternate email">
+                            <input type="email" class="form-control" id="altEmail" name="altEmail" placeholder="Enter the alternate email address" title="Enter the alternate email address.">
                         </div>
                     </div>
 
                     <div class="form-group row">
                         <label class="col-sm-2 col-form-label" for="">Password<span class="mandatory">*</span></label>
                         <div class="col-sm-4">
-                            <input type="password" class="form-control isRequired" id="servPass" name="servPass" placeholder="Enter the Password" title="Please enter the password">
+                            <input type="password" class="form-control isRequired" id="servPass" name="servPass" placeholder="Enter the password" title="Enter the password.">
                         </div>
 
                         <label class="col-sm-2 col-form-label" for="">Mobile<span class="mandatory">*</span></label>
                         <div class="col-sm-4">
-                            <input type="number" class="form-control isRequired" id="mobile" name="mobile" placeholder="Enter the mobile" title="Please enter the mobile">
+                            <input type="number" class="form-control isRequired" id="mobile" name="mobile" placeholder="Enter the mobile number" title="Enter the mobile number.">
                         </div>
                     </div>
                     <div class="form-group row">
                         <label class="col-sm-2 col-form-label" for="">Alternate Mobile</label>
                         <div class="col-sm-4">
-                            <input type="number" class="form-control" id="altMobile" name="altMobile" placeholder="Enter the alternate mobile" title="Please enter the alternate mobile">
+                            <input type="number" class="form-control" id="altMobile" name="altMobile" placeholder="Enter the alternate mobile number" title="Enter the alternate mobile number.">
                         </div>
 
                         <label class="col-sm-2 col-form-label" for="">Job Responsibility<span class="mandatory">*</span></label>
                         <div class="col-sm-4">
-                            <input type="text" class="form-control isRequired" id="JobResponse" name="JobResponse" placeholder="Enter the job responsibility" title="Please enter the job responsibility">
+                            <input type="text" class="form-control isRequired" id="JobResponse" name="JobResponse" placeholder="Enter the job responsibility" title="Enter the job responsibility.">
                         </div>
                     </div>
                     <div class="form-group row">
                         <label class="col-sm-2 col-form-label" for="">Online Web Access<span class="mandatory">*</span></label>
                         <div class="col-sm-4">
-                            <select class="form-control isRequired" id="webAccess" name="webAccess" title="Please select the web access status">
+                            <select class="form-control isRequired" id="webAccess" name="webAccess" title="Select whether the user has web access.">
                                 <option value="">Select</option>
                                 <option value="yes">Yes</option>
                                 <option value="no">No</option>
@@ -114,7 +114,7 @@ $sessionLogin = new Container('credo');
 
                         <label class="col-sm-2 col-form-label" for="">Status<span class="mandatory">*</span></label>
                         <div class="col-sm-4">
-                            <select class="form-control isRequired" id="userStatus" name="userStatus" title="Please select the user status">
+                            <select class="form-control isRequired" id="userStatus" name="userStatus" title="Select the user status.">
                                 <option value="active">Active</option>
                                 <option value="inactive">Inactive</option>
                             </select>
@@ -123,22 +123,22 @@ $sessionLogin = new Container('credo');
                     <div class="form-group row">
                         <label class="col-sm-2 col-form-label" for="">QC Reminder Alert (in Days) </label>
                         <div class="col-sm-4">
-                            <input type="text" class="form-control" id="noOfDays" name="noOfDays" placeholder="Days in number" title="Please enter the days in number">
+                            <input type="text" class="form-control" id="noOfDays" name="noOfDays" placeholder="Number of days" title="Enter the number of days.">
                         </div>
                         <label class="col-sm-2 col-form-label" for="">Comments</label>
                         <div class="col-sm-4">
-                            <textarea rows="4" cols="50" class="form-control" id="comments" name="comments" placeholder="Enter the comments" title="Please enter the comments"></textarea>
+                            <textarea rows="4" cols="50" class="form-control" id="comments" name="comments" placeholder="Enter the comments" title="Enter the comments."></textarea>
                         </div>
                     </div>
                     <hr>
-                    <h3 class="block-title" style=" margin-bottom: 4%; ">Use Province, District, City filters for Facility list</h3>
+                    <h3 class="block-title" style=" margin-bottom: 4%; ">Filter the facilities by province, district or city</h3>
                     <div class="form-group row">
                         <?php
                         foreach ($globalConfigResult as $config) { ?>
                             <?php if ($config['global_name'] == 'location_one' || $config['global_name'] == 'location_two' || $config['global_name'] == 'location_three') { ?>
                                 <label style=" margin-bottom: 4%; " class="col-sm-2 col-form-label" for=""><?php echo ucfirst($config['global_value']); ?></label>
                                 <div class="col-sm-4">
-                                    <select class="form-control" id="<?php echo $config['global_name']; ?>" name="<?php echo $config['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($config['global_value']); ?>" title="Please enter the <?php echo lcfirst($config['global_value']); ?>" onchange="getLocationDeatils('<?php echo $config["global_name"]; ?>');">
+                                    <select class="form-control" id="<?php echo $config['global_name']; ?>" name="<?php echo $config['global_name']; ?>" placeholder="Enter the <?php echo lcfirst($config['global_value']); ?>" title="Enter the <?php echo lcfirst($config['global_value']); ?>." onchange="getLocationDeatils('<?php echo $config["global_name"]; ?>');">
                                         <option value="">-- Select --</option>
                                     </select>
                                 </div>

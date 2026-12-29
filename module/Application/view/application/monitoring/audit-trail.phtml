@@ -36,7 +36,7 @@ $sampleCode = $params['sampleCode'];
                          <div class="form-group row">
                               <label class="col-sm-4 col-form-label" for="">Sample Code OR Patient ID<span class="mandatory">*</span></label>
                               <div class="col-sm-4">
-                                   <input type="text" value="<?php echo $sampleCode; ?>" class="form-control isRequired" id="sampleCode" name="sampleCode" placeholder="Enter the Sample Code Or Patient ID" title="Please enter the Sample Code Or Patient ID">
+                                   <input type="text" value="<?php echo $sampleCode; ?>" class="form-control isRequired" id="sampleCode" name="sampleCode" placeholder="Enter the sample ID or the patient ID" title="Enter the sample ID or the patient ID.">
                               </div>
                          </div>
                          <div class="row items-push">
@@ -147,7 +147,7 @@ $sampleCode = $params['sampleCode'];
 							
 							else
 							{
-								echo '<h3 align="center">Records are not available for this sample code. Please enter  valid sample code</h3>';
+								echo '<h3 align="center">No records found. Check the sample ID or the patient ID.</h3>';
 							}
 						}
 							

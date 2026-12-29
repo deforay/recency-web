@@ -34,7 +34,7 @@ class DistrictService {
             if($result > 0){
                 $adapter->commit();
                 $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'District details added successfully';
+                $alertContainer->alertMsg = 'The district is added.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'District details-add';
@@ -68,7 +68,7 @@ class DistrictService {
             if($result > 0){
                 $adapter->commit();
                 $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'District details updated successfully';
+                $alertContainer->alertMsg = 'The district is saved.';
                  // Add Event log
                  $subject                = $result;
                  $eventType              = 'District details-edit';

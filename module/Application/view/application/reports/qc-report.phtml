@@ -29,12 +29,12 @@ $currentDate = date('d-M-Y');
             <div class="form-group row">
                 <label style=" margin-bottom: 2.5%; " class="col-sm-2 col-form-label" for="">Sample Collection Date</label>
                 <div class="col-sm-4">
-                    <input type="text" id="testDate" name="testDate" class="form-control" placeholder="Select Date Range" readonly style="background:#fff;" value="" />
+                    <input type="text" id="testDate" name="testDate" class="form-control" placeholder="Select the date range" readonly style="background:#fff;" value="" />
                 </div>
 
                 <label style=" margin-bottom: 2.5%; " class="col-sm-2 col-form-label" for="">Testing Site</label>
                 <div class="col-sm-4">
-                    <select class="form-control" id="testingFacility" name="testingFacility" title="Please select testing facility name" style="width:100%;">
+                    <select class="form-control" id="testingFacility" name="testingFacility" title="Select the testing facility name." style="width:100%;">
                         <option value=""> -- Select -- </option>
                         <?php
                         foreach ($facilityResult['facilityTest'] as $facilityRow) {
@@ -48,16 +48,16 @@ $currentDate = date('d-M-Y');
                 </div>
                 <label style=" margin-bottom: 2.5%; " class="col-sm-2 col-form-label" for="">Quality Check</label>
                 <div class="col-sm-4">
-                    <select class="form-control" id="qualityCheck" name="qualityCheck" title="Please select quality check field" style="width:100%;">
+                    <select class="form-control" id="qualityCheck" name="qualityCheck" title="Select the quality check field." style="width:100%;">
                         <option value=""> -- Select -- </option>
-                        <option value="qc_not_performed">Qc Not Performed</option>
-                        <option value="qc_performed">Qc Performed</option>
+                        <option value="qc_not_performed">QC Not Performed</option>
+                        <option value="qc_performed">QC Performed</option>
                         <option value="all">All</option>
                     </select>
                 </div>
                 <label style=" margin-bottom: 2.5%; " class="col-sm-2 col-form-label" for="hivRecencyTest">HIV Recency Test Dates:</label>
                 <div class="col-sm-4">
-                    <input type="text" class="form-control" id="hivRecencyTest" placeholder="Hiv Recency Test Date" name="hivRecencyTest" title="Please select HIV Recency Test Dates" style="width:100%;" readonly>
+                    <input type="text" class="form-control" id="hivRecencyTest" placeholder="HIV recency test date" name="hivRecencyTest" title="Select the date range." style="width:100%;" readonly>
                 </div>
             </div>
             <div class="row items-push">

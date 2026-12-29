@@ -34,7 +34,7 @@ class ProvinceTable extends AbstractTableGateway
             $response['province'] = $rResult;
         } else {
             $response["status"] = "fail";
-            $response["message"] = "Please select valid Provience details!";
+            $response["message"] = "Please select valid Province details!";
         }
         return $response;
     }

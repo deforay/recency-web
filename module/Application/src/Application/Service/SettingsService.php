@@ -38,7 +38,7 @@ class SettingsService
             if ($result > 0) {
                 $adapter->commit();
                 $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'Settings details added successfully';
+                $alertContainer->alertMsg = 'The test kit is added.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'Settings details-add';
@@ -78,7 +78,7 @@ class SettingsService
                 $adapter->commit();
 
                 $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'Settings details updated successfully';
+                $alertContainer->alertMsg = 'The test kit is saved.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'Settings details-edit';
@@ -126,7 +126,7 @@ class SettingsService
             if ($result > 0) {
                 $adapter->commit();
                 $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'Sample details added successfully';
+                $alertContainer->alertMsg = 'The QC sample is added.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'Sample details-add';
@@ -154,7 +154,7 @@ class SettingsService
                 $adapter->commit();
 
                 $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'Sample details updated successfully';
+                $alertContainer->alertMsg = 'The QC sample is saved.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'Sample details-edit';

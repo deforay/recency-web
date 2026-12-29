@@ -134,7 +134,7 @@ $sessionLogin = new Container('credo');
                     $("#sampleDiv").show();
                     $("#submitBtn").show();
                 }else{
-                    alert("No samples found for this testing site")
+                    alert("This testing site has no samples for a manifest.")
                 }
                 
                 $.unblockUI();
@@ -148,7 +148,7 @@ $sessionLogin = new Container('credo');
             selVal[i] = $(selected).val();
         });
         if(selVal.length == 0){
-            alert("Please select at least one sample to proceed", "err");
+            alert("Select at least one sample.", "err");
             return;
         }
         $("#selectedRecencyId").val(selVal);
