@@ -12,32 +12,26 @@
     ],
     "require": {
         "php": "^8.2 || ^8.3 || ^8.4",
-        "laminas/laminas-component-installer": "^3.9",
         "laminas/laminas-mvc": "^3.8",
-        "laminas/laminas-cache-storage-adapter-filesystem": "^2.5",
-        "laminas/laminas-serializer": "^2.18",
-        "laminas/laminas-i18n": "^2.32",
         "laminas/laminas-session": "^2.28.2",
         "laminas/laminas-db": "^2.22.2",
-        "laminas/laminas-mvc-plugins": "^1.2",
-        "laminas/laminas-mvc-middleware": "^2.5",
-        "laminas/laminas-mvc-i18n": "^1.9",
-        "laminas/laminas-di": "^3.17",
         "laminas/laminas-router": "^3.12",
         "laminas/laminas-permissions-acl": "^2.19",
         "phpoffice/phpspreadsheet": "^5.14",
-        "halaxa/json-machine": "^1.2.9",
         "guzzlehttp/guzzle": "^8.9",
         "symfony/mailer": "^7.4.27",
         "symfony/mime": "^7.4.27",
-        "ramsey/uuid": "^4.10",
-        "psr/simple-cache": "^1.0",
         "composer/semver": "^3.6.2",
         "phpmyadmin/sql-parser": "^6.0.2",
         "symfony/console": "^7.4.27",
         "monolog/monolog": "^3.14",
         "crunzphp/crunz": "^3.9",
-        "mpdf/mpdf": "^8.3"
+        "mpdf/mpdf": "^8.3",
+        "laminas/laminas-config": "^3.11",
+        "laminas/laminas-json": "^3.8",
+        "laminas/laminas-loader": "^2.12",
+        "laminas/laminas-view": "^2.45",
+        "laminas/laminas-http": "^2.23"
     },
     "autoload": {
         "psr-4": {
@@ -50,20 +44,8 @@
         }
     },
     "scripts": {
-        "cs-check": "vendor/bin/phpcs",
-        "cs-fix": "vendor/bin/phpcbf",
-        "development-disable": "laminas-development-mode disable",
-        "development-enable": "laminas-development-mode enable",
-        "development-status": "laminas-development-mode status",
-        "post-create-project-cmd": [
-            "@development-enable",
-            "php bin/update-gitignore.php",
-            "php -r 'if (file_exists(\"bin/remove-package-artifacts.php\")) include \"bin/remove-package-artifacts.php\";'",
-            "php -r 'if (file_exists(\"CHANGELOG.md\")) unlink(\"CHANGELOG.md\");'"
-        ],
         "serve": "php -S 0.0.0.0:8080 -t public",
         "test": "vendor/bin/phpunit",
-        "static-analysis": "vendor/bin/psalm --shepherd --stats",
         "migrate": "@php bin/migrate",
         "migrate-status": "@php bin/migrate --status",
         "migrate-dry-run": "@php bin/migrate --dry-run",
@@ -77,20 +59,10 @@
         ]
     },
     "scripts-descriptions": {
-        "cs-check": "Run coding standards checks.",
-        "cs-fix": "Automatically fix coding standard issues.",
-        "development-disable": "Disable development mode.",
-        "development-enable": "Enable development mode.",
-        "development-status": "Detail whether or not the application is in development mode.",
         "serve": "Start the built-in PHP web server and serve the application.",
         "test": "Run unit tests."
     },
     "config": {
-        "allow-plugins": {
-            "composer/package-versions-deprecated": true,
-            "laminas/laminas-component-installer": true,
-            "laminas/laminas-skeleton-installer": true
-        },
         "platform": {
             "php": "8.3"
         }

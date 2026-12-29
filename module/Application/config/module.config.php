@@ -310,27 +310,10 @@ return array(
           ),
      ),
      'service_manager' => array(
-          'abstract_factories' => array(
-               'Laminas\Cache\Service\StorageCacheAbstractServiceFactory',
-               //'Laminas\Log\LoggerAbstractServiceFactory',
-          ),
           'factories' => [
                Application\Command\SendMail::class => Application\Command\SendMailFactory::class,
                Application\Command\SystemAlerts::class => Application\Command\SystemAlertsFactory::class,
           ],
-          'aliases' => array(
-               'translator' => 'MvcTranslator',
-          ),
-     ),
-     'translator' => array(
-          'locale' => 'en_US',
-          'translation_file_patterns' => array(
-               array(
-                    'type'   => 'gettext',
-                    'base_dir' => __DIR__ . '/../language',
-                    'pattern'  => '%s.mo',
-               ),
-          ),
      ),
      'view_manager' => array(
           // Off in production, so error pages never show traces, paths or SQL.

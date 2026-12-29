@@ -7,26 +7,9 @@
  */
 return array(
     'modules' => array(
-        'Laminas\InputFilter',
-        'Laminas\Filter',
-        'Laminas\Validator',
-        'Laminas\Form',
-        'Laminas\Cache',
-        'Laminas\Serializer',
-        'Laminas\Mvc\Plugin\FilePrg',
-        'Laminas\Mvc\Plugin\FlashMessenger',
-        'Laminas\Mvc\Plugin\Identity',
-        'Laminas\Mvc\Plugin\Prg',
         'Laminas\Session',
-        'Laminas\Mvc\Middleware',
-        'Laminas\Mvc\I18n',
         'Laminas\Router',
-        'Laminas\I18n',
-        'Laminas\Hydrator',
-        'Laminas\Di',
         'Laminas\Db',
-        'Laminas\Diactoros',
-        'Laminas\Cache\Storage\Adapter\Filesystem',
         'Application',
         'Api',
         'EdpModuleLayouts'
