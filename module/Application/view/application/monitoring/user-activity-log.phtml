@@ -59,7 +59,7 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
                             {
                                 $evnt = $event['Expression1'];
                                 ?>
-                            <option value="<?php echo $evnt; ?>"><?php echo $evnt; ?></option>
+                            <option value="<?php echo $this->escapeHtml($evnt); ?>"><?php echo $this->escapeHtml($evnt); ?></option>
                                 <?php
                             }
                             ?>
@@ -76,7 +76,7 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
                             {
                                // $evnt = $event['Expression1'];
                                 ?>
-                            <option value="<?php echo $usr['user_id']; ?>"><?php echo $usr['user_name']; ?></option>
+                            <option value="<?php echo $usr['user_id']; ?>"><?php echo $this->escapeHtml($usr['user_name']); ?></option>
                           <?php
                             }
                             ?>

@@ -62,7 +62,7 @@ $sessionLogin = new Container('credo');
                             <select class="form-control isRequired" id="roleName" name="roleName" title="Select the role name.">
                                 <option value="">--Select--</option>
                                 <?php foreach ($roleResult as $role) { ?>
-                                    <option value="<?php echo base64_encode($role['role_id']); ?>"><?php echo $role['role_name']; ?></option>
+                                    <option value="<?php echo base64_encode($role['role_id']); ?>"><?php echo $this->escapeHtml($role['role_name']); ?></option>
                                 <?php } ?>
                             </select>
                         </div>

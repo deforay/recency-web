@@ -37,7 +37,7 @@ $sessionLogin = new Container('credo');
                                    <select  id="provinceName" class="form-control" name="provinceName" >
                                    <option value="">--select--</option>
                                         <?php foreach($provinceResult as $province){ ?>
-                                             <option value="<?php echo $province['province_id']; ?>"<?php echo($province['province_id'] == $result['province_id'] )?'selected="selected"':''; ?>><?php echo ucwords($province['province_name']); ?></option>
+                                             <option value="<?php echo $province['province_id']; ?>"<?php echo($province['province_id'] == $result['province_id'] )?'selected="selected"':''; ?>><?php echo $this->escapeHtml(ucwords($province['province_name'])); ?></option>
                                         <?php } ?>
                                    </select>
                          </div>

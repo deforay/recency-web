@@ -2,6 +2,7 @@
 
 namespace Application\Model;
 
+use Application\Service\ListRequest;
 use Laminas\Session\Container;
 use Laminas\Db\Adapter\Adapter;
 use Laminas\Db\Sql\Sql;
@@ -166,6 +167,7 @@ class ProvinceTable extends AbstractTableGateway
         $roleCode = $sessionLogin->roleCode;
         $update = (bool) $acl->isAllowed($roleCode, 'Application\Controller\ProvinceController', 'edit');
         foreach ($rResult as $aRow) {
+            $aRow = ListRequest::escape($aRow);
 
             $row = array();
             $row[] = ucwords($aRow['province_name']);

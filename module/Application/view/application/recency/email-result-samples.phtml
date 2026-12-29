@@ -3,7 +3,7 @@
                                            foreach($sampleResult as $result)
                                            {
                                                ?>
-                                                <option value="<?php echo $result['recency_id'];?>"><?php echo $result['sample_id'];?></option>
+                                                <option value="<?php echo $result['recency_id'];?>"><?php echo $this->escapeHtml($result['sample_id']);?></option>
                                                <?php
                                            }
                                        }

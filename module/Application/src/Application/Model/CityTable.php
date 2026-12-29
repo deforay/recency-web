@@ -2,6 +2,7 @@
 
 namespace Application\Model;
 
+use Application\Service\ListRequest;
 use Laminas\Config\Reader\Ini;
 use Laminas\Db\Sql\Sql;
 use Laminas\Session\Container;
@@ -211,6 +212,7 @@ class CityTable extends AbstractTableGateway
         $roleCode = $sessionLogin->roleCode;
         $update = (bool) $acl->isAllowed($roleCode, 'Application\Controller\CityController', 'edit');
         foreach ($rResult as $aRow) {
+            $aRow = ListRequest::escape($aRow);
             $row = array();
             $row[] = $aRow['district_name'];
             $row[] = $aRow['city_name'];

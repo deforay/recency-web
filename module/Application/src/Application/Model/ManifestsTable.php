@@ -2,6 +2,7 @@
 
 namespace Application\Model;
 
+use Application\Service\ListRequest;
 use Laminas\Session\Container;
 use Laminas\Db\Adapter\Adapter;
 use Laminas\Db\Sql\Sql;
@@ -152,6 +153,7 @@ class ManifestsTable extends AbstractTableGateway
         );
 
         foreach ($rResult as $aRow) {
+            $aRow = ListRequest::escape($aRow);
 
             $update = false;
             $actionBtn = '';

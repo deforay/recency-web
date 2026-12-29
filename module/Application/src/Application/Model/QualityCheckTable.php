@@ -2,6 +2,7 @@
 
 namespace Application\Model;
 
+use Application\Service\ListRequest;
 use Laminas\Db\Sql\Sql;
 use Laminas\Db\Sql\Expression;
 use Laminas\Session\Container;
@@ -182,6 +183,7 @@ class QualityCheckTable extends AbstractTableGateway
           $update = false;
 
           foreach ($rResult as $aRow) {
+               $aRow = ListRequest::escape($aRow);
                $actionBtn = "";
                $actionBtn = '<div class="btn-group btn-group-sm" role="group" aria-label="Small Horizontal Primary">';
                if ($acl->isAllowed($roleCode, 'Application\Controller\QualityCheckController', 'edit')) {
@@ -937,11 +939,12 @@ class QualityCheckTable extends AbstractTableGateway
           );
 
           foreach ($rResult as $aRow) {
+               $aRow = ListRequest::escape($aRow);
 
                $row = array();
-               $row[] = htmlspecialchars(ucwords($aRow['facility_name'] ?? ''));
-               $row[] = htmlspecialchars(ucwords($aRow['kit_lot_no'] ?? ''));
-               $row[] = htmlspecialchars((string) $aRow['district_name']);
+               $row[] = ucwords($aRow['facility_name'] ?? '');
+               $row[] = ucwords($aRow['kit_lot_no'] ?? '');
+               $row[] = $aRow['district_name'];
                $row[] = round($aRow['pass'], 2);
 
                $output['aaData'][] = $row;
@@ -1252,6 +1255,7 @@ class QualityCheckTable extends AbstractTableGateway
           );
 
           foreach ($rResult as $aRow) {
+               $aRow = ListRequest::escape($aRow);
 
                $row = array();
                $row[] = ucwords($aRow['tester_name']);

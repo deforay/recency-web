@@ -2,6 +2,7 @@
 
 namespace Application\Model;
 
+use Application\Service\ListRequest;
 use Laminas\Db\Adapter\Adapter;
 use Laminas\Db\Sql\Sql;
 use Laminas\Db\TableGateway\AbstractTableGateway;
@@ -200,6 +201,7 @@ class UserLoginHistoryTable extends AbstractTableGateway
         );
 
         foreach ($rResult as $aRow) {
+            $aRow = ListRequest::escape($aRow);
             $attemptDateTimeArr = explode(" ", $aRow['login_attempted_datetime']);
             $attemptDateTime = $common->humanDateFormat($attemptDateTimeArr[0]) . " " . $attemptDateTimeArr[1];
             $row = array();

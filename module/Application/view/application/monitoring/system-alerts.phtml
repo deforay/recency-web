@@ -34,19 +34,20 @@ $acl=$this->layout()->acl;
                             foreach($alertType as $alert)
                             {
                                 $alrt = $alert['Expression1'];
+                                $alertName = $alrt;
                                 if($alrt == 1){
-                                    $alertType = "Critical";
+                                    $alertName = "Critical";
                                 }elseif($alrt == 2){
-                                    $alertType = "Warning";
+                                    $alertName = "Warning";
                                 }elseif($alrt == 3){
-                                    $alertType = "Error";
+                                    $alertName = "Error";
                                 }elseif($alrt == 4){
-                                    $alertType = "Failure";
+                                    $alertName = "Failure";
                                 }elseif($alrt == 5){
-                                    $alertType = "Informational";
+                                    $alertName = "Informational";
                                 }
                                 ?>
-                            <option value="<?php echo $alrt; ?>"><?php echo $alertType; ?></option>
+                            <option value="<?php echo $this->escapeHtml($alrt); ?>"><?php echo $this->escapeHtml($alertName); ?></option>
                                 <?php
                             }
                             ?>
@@ -62,7 +63,7 @@ $acl=$this->layout()->acl;
                             foreach ($facilityResult['facility'] as $facilityRow)
                             {
                                 ?>
-                            <option value="<?php echo base64_encode($facilityRow['facility_id']); ?>"><?php echo ($facilityRow['facility_name']); ?></option>
+                            <option value="<?php echo base64_encode($facilityRow['facility_id']); ?>"><?php echo $this->escapeHtml(($facilityRow['facility_name'])); ?></option>
                           <?php
                             }
                             ?>
@@ -181,7 +182,7 @@ $acl=$this->layout()->acl;
         $.unblockUI();
     }
 
-    function updateStatus(obj, optVal) {
+    function updateStatus(obj) {
 		if (obj.value != '') {
 			conf = confirm("<?php echo _("Change the status of this alert?"); ?>");
 			if (conf) {

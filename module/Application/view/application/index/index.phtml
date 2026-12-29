@@ -287,7 +287,7 @@
 					<select class="form-control" id="facilityId" name="facilityId" title="Select the facility." style="width:100%;">
 						<option value=""> -- Select-- </option>
 						<?php foreach ($facilityResult['facility'] as $facilityRow) { ?>
-							<option value="<?php echo base64_encode($facilityRow['facility_id']); ?>"><?php echo ucwords($facilityRow['facility_name']); ?></option>
+							<option value="<?php echo base64_encode($facilityRow['facility_id']); ?>"><?php echo $this->escapeHtml(ucwords($facilityRow['facility_name'])); ?></option>
 						<?php } ?>
 					</select>
 				</div>
@@ -296,7 +296,7 @@
 					<select class="form-control" id="testingFacility" name="testingFacility" title="Select the testing facility name." style="width:100%;">
 						<option value=""> -- Select-- </option>
 						<?php foreach ($facilityResult['facilityTest'] as $facilityRow) { ?>
-							<option value="<?php echo $facilityRow['facility_id']; ?>"><?php echo ucwords($facilityRow['facility_name']); ?></option>
+							<option value="<?php echo $facilityRow['facility_id']; ?>"><?php echo $this->escapeHtml(ucwords($facilityRow['facility_name'])); ?></option>
 						<?php } ?>
 					</select>
 				</div>

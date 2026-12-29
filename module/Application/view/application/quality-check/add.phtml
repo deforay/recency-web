@@ -45,7 +45,7 @@ $lineOutComeColor2 = "#000000";
                                    <select class="form-control isRequired" id="qcSampleId" name="qcSampleId" title="Select the QC sample ID.">
                                         <option value="">--Select--</option>
                                         <?php foreach ($sampleInfo as $sample) { ?>
-                                             <option value="<?php echo $sample['qc_sample_no']; ?>"><?php echo $sample['qc_sample_no']; ?></option>
+                                             <option value="<?php echo $this->escapeHtml($sample['qc_sample_no']); ?>"><?php echo $this->escapeHtml($sample['qc_sample_no']); ?></option>
                                         <?php } ?>
                                    </select>
                               </div>
@@ -72,7 +72,7 @@ $lineOutComeColor2 = "#000000";
                                    <select class="form-control isRequired" id="testKitLotNo" name="testKitLotNo" onchange="testKitLotNoChange(this);" title="Select the test kit lot number.">
                                         <option value="">--Select--</option>
                                         <?php foreach ($kitInfo as $info) {
-                                             echo '<option value="' . $info['kit_lot_no'] . '">' . $info['kit_lot_no'] . '</option>';
+                                             echo '<option value="' . $this->escapeHtml($info['kit_lot_no']) . '">' . $this->escapeHtml($info['kit_lot_no']) . '</option>';
                                         } ?>
                                    </select>
                               </div>
@@ -154,7 +154,7 @@ $lineOutComeColor2 = "#000000";
                                    <select class="form-control isRequired" id="testingFacilityId" name="testingFacilityId" title="Select the testing facility name.">
                                         <option value="">--Select--</option>
                                         <?php foreach ($facilityResult['facilityTest'] as $testingFacility) { ?>
-                                             <option value="<?php echo $testingFacility['facility_id']; ?>"><?php echo $testingFacility['facility_name']; ?></option>
+                                             <option value="<?php echo $testingFacility['facility_id']; ?>"><?php echo $this->escapeHtml($testingFacility['facility_name']); ?></option>
                                         <?php } ?>
                                         <!-- <option value="other">Other</option> -->
                                    </select>

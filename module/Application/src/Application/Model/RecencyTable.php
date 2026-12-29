@@ -2,6 +2,7 @@
 
 namespace Application\Model;
 
+use Application\Service\ListRequest;
 use Application\Service\CommonService;
 use Application\Service\TempFile;
 use DateInterval;
@@ -264,6 +265,7 @@ class RecencyTable extends AbstractTableGateway
         );
 
         foreach ($rResult as $aRow) {
+            $aRow = ListRequest::escape($aRow);
             $pdfBtn = "";
             $actionBtn = "";
             $row = array();
@@ -1594,6 +1596,7 @@ class RecencyTable extends AbstractTableGateway
         $roleCode = $sessionLogin->roleCode;
         $update = (bool) $acl->isAllowed($roleCode, 'Application\Controller\RecencyController', 'generate-pdf');
         foreach ($rResult as $aRow) {
+            $aRow = ListRequest::escape($aRow);
             $row = array();
             $row[] = $aRow['sample_id'];
             $row[] = $aRow['facility_name'];
@@ -1769,6 +1772,7 @@ class RecencyTable extends AbstractTableGateway
         $update = (bool) $acl->isAllowed($roleCode, 'Application\Controller\RecencyController', 'generate-pdf');
 
         foreach ($rResult as $aRow) {
+            $aRow = ListRequest::escape($aRow);
 
             $row = array();
             $row[] = $aRow['sample_id'];
@@ -2014,6 +2018,7 @@ class RecencyTable extends AbstractTableGateway
         );
 
         foreach ($rResult as $aRow) {
+            $aRow = ListRequest::escape($aRow);
             $row = array();
 
             $row[] = $aRow['sample_id'];
@@ -2568,6 +2573,7 @@ class RecencyTable extends AbstractTableGateway
         $totalsRow = array();
 
         foreach ($rResult as $aRow) {
+            $aRow = ListRequest::escape($aRow);
 
             $ltPercentage = $invalidPercentage = $inconlusivePercentage = $recentPercentage = "0 %";
             if (trim($aRow['samplesFinalLongTerm']) != "" && trim($aRow['samplesFinalOutcome']) != 0) {
@@ -3967,6 +3973,7 @@ class RecencyTable extends AbstractTableGateway
         );
 
         foreach ($rResult as $aRow) {
+            $aRow = ListRequest::escape($aRow);
             $ltPercentage = $invalidPercentage = $inconlusivePercentage = $recentPercentage = "0 %";
             if (trim($aRow['samplesFinalLongTerm']) != "" && trim($aRow['samplesFinalOutcome']) != 0) {
                 $ltPercentage = round((($aRow['samplesFinalLongTerm'] / $aRow['samplesFinalOutcome']) * 100), 2) . '%';
@@ -4985,6 +4992,7 @@ class RecencyTable extends AbstractTableGateway
         );
 
         foreach ($rResult as $aRow) {
+            $aRow = ListRequest::escape($aRow);
             $row = array();
             $row[] = $aRow['sample_id'];
             $row[] = $general->humanDateFormat($aRow['sample_collection_date']);

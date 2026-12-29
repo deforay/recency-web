@@ -2,6 +2,7 @@
 
 namespace Application\Model;
 
+use Application\Service\ListRequest;
 use Application\Service\CommonService;
 use Laminas\Db\Adapter\Adapter;
 use Laminas\Db\Sql\Sql;
@@ -139,6 +140,7 @@ class SettingsTable extends AbstractTableGateway
         $roleCode = $sessionLogin->roleCode;
         $update = (bool) $acl->isAllowed($roleCode, 'Application\Controller\SettingsController', 'edit');
         foreach ($rResult as $aRow) {
+            $aRow = ListRequest::escape($aRow);
 
             $row = array();
             $row[] = str_replace("_", " ", ucwords($aRow['reference_result']));

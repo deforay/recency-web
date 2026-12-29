@@ -2,6 +2,7 @@
 
 namespace Application\Model;
 
+use Application\Service\ListRequest;
 use Laminas\Db\Sql\Sql;
 use Laminas\Db\Sql\Expression;
 use Laminas\Session\Container;
@@ -431,6 +432,7 @@ class UserTable extends AbstractTableGateway
         $update = (bool) $acl->isAllowed($roleCode, 'Application\Controller\UserController', 'edit');
 
         foreach ($rResult as $aRow) {
+            $aRow = ListRequest::escape($aRow);
 
             $row = array();
             $row[] = ucwords($aRow['user_name']);

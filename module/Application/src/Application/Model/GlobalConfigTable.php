@@ -2,6 +2,7 @@
 
 namespace Application\Model;
 
+use Application\Service\ListRequest;
 use Laminas\Config\Reader\Ini;
 use Laminas\Db\Sql\Sql;
 use Laminas\Db\Sql\Expression;
@@ -139,6 +140,7 @@ class GlobalConfigTable extends AbstractTableGateway
         $role = $sessionLogin->roleCode;
         $update = true;
         foreach ($rResult as $aRow) {
+            $aRow = ListRequest::escape($aRow);
             $row = array();
             $row[] = ($aRow['display_name']);
             if ($aRow['global_name'] == 'logo_image') {

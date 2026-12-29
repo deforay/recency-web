@@ -73,7 +73,7 @@ $sessionLogin = new Container('credo');
                             <select class="form-control isRequired" id="testingSite" name="testingSite" onchange="getSamplesByTestingSite();" disabled>
                                 <option value="">-- Select --</option>
                                 <?php foreach ($testingHubs as $site) { ?>
-                                    <option value="<?php echo $site['facility_id'] ?>" <?php echo (isset($manifestData['testing_site']) && $manifestData['testing_site'] == $site['facility_id']) ? "selected='selected'" : '' ?>><?php echo $site['facility_name'] ?></option>
+                                    <option value="<?php echo $site['facility_id'] ?>" <?php echo (isset($manifestData['testing_site']) && $manifestData['testing_site'] == $site['facility_id']) ? "selected='selected'" : '' ?>><?php echo $this->escapeHtml($site['facility_name']) ?></option>
                                 <?php } ?>
                             </select>
                         </div>
@@ -101,7 +101,7 @@ $sessionLogin = new Container('credo');
                                     <select name="to[]" id="search_to" class="form-control" size="8" multiple="multiple">
                                         <?php foreach ($selectedSamples as $recencySample) {
                                         ?>
-                                            <option value="<?php echo $recencySample['recency_id']; ?>"><?php echo $recencySample['sample_id']; ?></option>
+                                            <option value="<?php echo $recencySample['recency_id']; ?>"><?php echo $this->escapeHtml($recencySample['sample_id']); ?></option>
                                         <?php }
                                         ?>
                                     </select>

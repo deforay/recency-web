@@ -51,7 +51,7 @@ button#search_rightAll:hover, button#search_rightSelected:hover, button#search_l
                             <select class="form-control isRequired" id="roleName" name="roleName" title="Select the role name.">
                                 <option value="">--Select--</option>
                                 <?php foreach($roleResult as $role){?>
-                                    <option value="<?php echo base64_encode($role['role_id']); ?>" <?php echo($result['role_id'] == $role['role_id'] )?'selected="selected"':''; ?>><?php echo $role['role_name']; ?></option>
+                                    <option value="<?php echo base64_encode($role['role_id']); ?>" <?php echo($result['role_id'] == $role['role_id'] )?'selected="selected"':''; ?>><?php echo $this->escapeHtml($role['role_name']); ?></option>
                                 <?php } ?>
                             </select>
                         </div>
@@ -162,7 +162,7 @@ button#search_rightAll:hover, button#search_rightSelected:hover, button#search_l
                                        $facilityId[] = $facility['facility_id'];
                                        $facilityType = ($facility['facility_type_id'] == 2) ? ' (Recency Testing Site)' : ' (Health Facility)';
                                         ?>
-                                        <option value="<?php echo base64_encode($facility['facility_id']); ?>" selected='selected'><?php echo ($facility['facility_name']).$facilityType; ?></option>
+                                        <option value="<?php echo base64_encode($facility['facility_id']); ?>" selected='selected'><?php echo $this->escapeHtml(($facility['facility_name']).$facilityType); ?></option>
                                    <?php } ?>
                                    </select>
                               </div>

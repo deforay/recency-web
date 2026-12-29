@@ -10,6 +10,8 @@ use Laminas\Db\Adapter\Adapter;
 use Laminas\Permissions\Acl\Acl;
 use Laminas\Session\Container;
 use Laminas\Stdlib\Parameters;
+use Laminas\View\Renderer\PhpRenderer;
+use Laminas\View\Resolver\TemplatePathStack;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -97,5 +99,90 @@ final class ListRequestTest extends TestCase
             ['comments' => "It's fine", 'sSearch' => '', 'iDisplayStart' => '20', 'iDisplayLength' => '-1'],
             $params->toArray()
         );
+    }
+
+    public function testANameInAListIsShownAsText(): void
+    {
+        $row = new \ArrayObject(['name' => "O'Test <img src=x onerror=x()>", 'vl_result' => '&lt; 20', 'count' => 3, 'empty' => null]);
+        self::assertSame(
+            ['name' => 'O&#039;Test &lt;img src=x onerror=x()&gt;', 'vl_result' => '&lt; 20', 'count' => 3, 'empty' => null],
+            ListRequest::escape($row)
+        );
+    }
+
+    /** A new list that forgets the escaping fails here. */
+    public function testEachListEscapesItsRows(): void
+    {
+        $lists = 0;
+        foreach (glob(__DIR__ . '/../src/Application/Model/*.php') as $file) {
+            $parts = preg_split('/foreach \(\$\w+ as \$aRow\) \{/', file_get_contents($file));
+            foreach (array_slice($parts, 1) as $part) {
+                if (str_contains($part, "\$output['aaData'][] = \$row;")) {
+                    self::assertStringStartsWith('$aRow = ListRequest::escape($aRow);', ltrim($part), basename($file));
+                    $lists++;
+                }
+            }
+        }
+        $cells = array_sum(array_map(static fn (string $file): int => substr_count(file_get_contents($file), "\$output['aaData'][] = \$row;"), glob(__DIR__ . '/../src/Application/Model/*.php')));
+        self::assertGreaterThan(0, $lists);
+        self::assertSame($cells, $lists);
+    }
+
+    /** The filters above the lists and the fields of the forms. */
+    public function testEachDropdownEscapesItsNames(): void
+    {
+        $names = 0;
+        foreach (glob(__DIR__ . '/../view/application/*/*.phtml') as $file) {
+            preg_match_all('/<option\b(?:<\?php.*?\?>|[^>])*?>(.*?)<\/option>/s', file_get_contents($file), $options);
+            preg_match_all('/<\?(?:php echo|=)\s*(.*?)\?>/s', implode("\n", $options[1]), $echoes);
+            foreach ($echoes[1] as $echo) {
+                if (str_contains($echo, 'selected=')) {
+                    continue;
+                }
+                self::assertStringStartsWith('$this->escapeHtml(', $echo, $file);
+                $names++;
+            }
+        }
+        self::assertGreaterThan(50, $names);
+    }
+
+    /** The dropdowns that load after the user selects a location. */
+    #[DataProvider('locations')]
+    public function testALoadedDropdownShowsANameAsText(string $view, array $result, int $names): void
+    {
+        $renderer = new PhpRenderer();
+        $renderer->setResolver(new TemplatePathStack(['script_paths' => [__DIR__ . '/../view/application']]));
+        $html = $renderer->render($view, ['result' => $result]);
+        self::assertStringNotContainsString('<img', $html);
+        self::assertSame($names, substr_count($html, '&lt;img src=x&gt;'));
+    }
+
+    public static function locations(): array
+    {
+        $name = '<img src=x>';
+        $facility = [['facility_id' => 1, 'facility_name' => $name, 'facility_type_id' => 1]];
+        return [
+            ['common/get-province', [['province_id' => 1, 'province_name' => $name]], 1],
+            ['common/get-district', ['district' => [['district_id' => 1, 'district_name' => $name]], 'facility' => $facility], 2],
+            ['common/get-city', ['city' => [['city_id' => 1, 'city_name' => $name]], 'facility' => $facility], 2],
+            ['common/get-facility', ['facility' => $facility], 1],
+            ['facilities/get-facility-by-location', $facility, 1],
+            ['manifests/get-samples-by-testing-site', [['recency_id' => 1, 'sample_id' => $name]], 1],
+        ];
+    }
+
+    /** The dropdowns that PHP builds as one text. */
+    public function testEachDropdownBuiltAsTextEscapesItsNames(): void
+    {
+        $names = 0;
+        foreach (glob(__DIR__ . '/../view/application/*/*.phtml') as $file) {
+            preg_match_all('/<option value="\'\s*\.\s*(.*?)\s*\.\s*\'">\'\s*\.\s*(.*?)<\/option>/', file_get_contents($file), $options, PREG_SET_ORDER);
+            foreach ($options as [, $value, $label]) {
+                self::assertMatchesRegularExpression('/^(\$this->escapeHtml\(|base64_encode\(|\$\w+\[\'\w+_id\'\]$)/', $value, $file);
+                self::assertStringStartsWith('$this->escapeHtml(', $label, $file);
+                $names++;
+            }
+        }
+        self::assertGreaterThan(6, $names);
     }
 }

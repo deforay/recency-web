@@ -61,7 +61,7 @@ $sampleCode = $params['sampleCode'];
 	foreach($result['auditColumns'] as $col)
 	{
 	?>
-	<option value="<?php echo $i; ?>"><?php echo $col['COLUMN_NAME']; ?></option>
+	<option value="<?php echo $i; ?>"><?php echo $this->escapeHtml($col['COLUMN_NAME']); ?></option>
 	<?php
 	$i++;
 	}

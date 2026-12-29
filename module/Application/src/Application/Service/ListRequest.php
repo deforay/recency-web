@@ -6,8 +6,9 @@ use Laminas\Db\Adapter\Platform\PlatformInterface;
 use Laminas\Stdlib\ParametersInterface;
 
 /**
- * Makes the search, sorting and paging values of a list safe. The browser sends
- * them, and the list queries in Application\Model put them into SQL as they are.
+ * Makes the lists safe: what the browser sends for a list, and what a list sends
+ * back. The list queries in Application\Model put the search, sorting and paging
+ * values into SQL as they are. The browser shows each cell as HTML.
  */
 final class ListRequest
 {
@@ -24,5 +25,18 @@ final class ListRequest
                 $params->set($name, (string) (int) $text);
             }
         }
+    }
+
+    /**
+     * Escapes the texts of one database row for the cells of a list. Some viral
+     * load results are stored as "&lt; 20" already, so an entity stays as it is.
+     */
+    public static function escape(iterable $row): array
+    {
+        $safe = [];
+        foreach ($row as $name => $value) {
+            $safe[$name] = is_string($value) ? htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false) : $value;
+        }
+        return $safe;
     }
 }

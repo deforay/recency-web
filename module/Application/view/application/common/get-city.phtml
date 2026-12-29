@@ -2,7 +2,7 @@
 $city = '<option value="">-- Select --</option>';
 if(count($result['city'])>0){
     foreach($result['city'] as $name){
-        $city .='<option value="'.$name['city_id'].'">'.$name['city_name'].'</option>';
+        $city .='<option value="'.$name['city_id'].'">'.$this->escapeHtml($name['city_name']).'</option>';
     }
 }
 $city .='<option value="other">Other</option>';
@@ -11,7 +11,7 @@ $city .='<option value="other">Other</option>';
 $facility = '<option value="">-- Select --</option>';
 if(count($result['facility'])>0){
     foreach($result['facility'] as $name){
-        $facility .='<option value="'.base64_encode($name['facility_id']).'">'.$name['facility_name'].'</option>';
+        $facility .='<option value="'.base64_encode($name['facility_id']).'">'.$this->escapeHtml($name['facility_name']).'</option>';
     }
 }
 //$facility .='<option value="other">Other</option>';

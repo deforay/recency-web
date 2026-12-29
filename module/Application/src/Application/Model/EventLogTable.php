@@ -2,6 +2,7 @@
 
 namespace Application\Model;
 
+use Application\Service\ListRequest;
 use Laminas\Db\Adapter\Adapter;
 use Laminas\Db\Sql\Sql;
 use Laminas\Db\TableGateway\AbstractTableGateway;
@@ -189,6 +190,7 @@ class EventLogTable extends AbstractTableGateway
         );
 
         foreach ($rResult as $aRow) {
+            $aRow = ListRequest::escape($aRow);
             $row = array();
             $common = new CommonService();
             $date = explode(" ", $aRow['added_on']);

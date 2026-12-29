@@ -124,7 +124,7 @@ foreach($result['facilityMap'] as $data){
                                    <?php foreach($userResult as $user){
                                        if(!in_array($user["user_id"],$uId)){
                                         ?>
-                                        <option value="<?php echo $user['user_id']; ?>" ><?php echo ucwords($user['user_name']); ?></option>
+                                        <option value="<?php echo $user['user_id']; ?>" ><?php echo $this->escapeHtml(ucwords($user['user_name'])); ?></option>
                                    <?php }
                                    } ?>
                               </select>
@@ -140,7 +140,7 @@ foreach($result['facilityMap'] as $data){
                          <div class="col-sm-4">
                               <select name="to[]" id="search_to" class="form-control" size="8" multiple="multiple">
                                 <?php foreach($result['facilityMap'] as $user){ ?>
-                                        <option value="<?php echo $user['user_id']; ?>" selected='selected'><?php echo ucwords($user['user_name']); ?></option>
+                                        <option value="<?php echo $user['user_id']; ?>" selected='selected'><?php echo $this->escapeHtml(ucwords($user['user_name'])); ?></option>
                                    <?php } ?>
                               </select>
 

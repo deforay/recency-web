@@ -2,7 +2,7 @@
 $facility = '<option value="">-- Select --</option>';
 if(count($result['facility'])>0){
     foreach($result['facility'] as $name){
-        $facility .='<option value="'.base64_encode($name['facility_id']).'">'.$name['facility_name'].'</option>';
+        $facility .='<option value="'.base64_encode($name['facility_id']).'">'.$this->escapeHtml($name['facility_name']).'</option>';
     }
 }
 $facility .='<option value="other">Other</option>';

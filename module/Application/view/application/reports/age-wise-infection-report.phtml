@@ -71,7 +71,7 @@ $ageArray = array('15-19', '20-24', '25-29', '30-34', '35-39', '40-44', '45-49',
                 <select class="form-control" id="testingFacility" name="testingFacility" title="Select the testing facility name." style="width:100%;">
                     <option value=""> -- Select-- </option>
                     <?php foreach ($facilityResult['facilityTest'] as $facilityRow) { ?>
-                        <option value="<?php echo $facilityRow['facility_id']; ?>"><?php echo ucwords($facilityRow['facility_name']); ?></option>
+                        <option value="<?php echo $facilityRow['facility_id']; ?>"><?php echo $this->escapeHtml(ucwords($facilityRow['facility_name'])); ?></option>
                     <?php } ?>
                 </select>
             </div>
@@ -79,7 +79,7 @@ $ageArray = array('15-19', '20-24', '25-29', '30-34', '35-39', '40-44', '45-49',
                 <select class="form-control" id="testingModality" name="testingModality" title="Select the testing modality." style="width:100%;">
                     <option value=""> -- Select-- </option>
                     <?php foreach ($testingFacility as $row) { ?>
-                        <option value="<?php echo $row['testing_facility_type_id']; ?>"><?php echo ucwords($row['testing_facility_type_name']); ?></option>
+                        <option value="<?php echo $row['testing_facility_type_id']; ?>"><?php echo $this->escapeHtml(ucwords($row['testing_facility_type_name'])); ?></option>
                     <?php } ?>
                 </select>
             </div>

@@ -2,6 +2,7 @@
 
 namespace Application\Model;
 
+use Application\Service\ListRequest;
 use Laminas\Config\Config;
 use Laminas\Session\Container;
 use Laminas\Db\Adapter\Adapter;
@@ -176,6 +177,7 @@ class RoleTable extends AbstractTableGateway
         $update = (bool) $acl->isAllowed($roleCode, 'Application\Controller\RolesController', 'edit');
 
         foreach ($rResult as $aRow) {
+            $aRow = ListRequest::escape($aRow);
             $row = array();
             $row[] = ucwords($aRow['role_name']);
             $row[] = $aRow['role_code'];

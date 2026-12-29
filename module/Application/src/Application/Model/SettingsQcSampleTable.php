@@ -2,6 +2,7 @@
 
 namespace Application\Model;
 
+use Application\Service\ListRequest;
 use Application\Service\CommonService;
 use Laminas\Db\Adapter\Adapter;
 use Laminas\Db\Sql\Sql;
@@ -137,6 +138,7 @@ class SettingsQcSampleTable extends AbstractTableGateway
         $role = $sessionLogin->roleCode;
         $update = true;
         foreach ($rResult as $aRow) {
+            $aRow = ListRequest::escape($aRow);
 
             $row = array();
             $row[] = ucwords($aRow['qc_sample_no']);

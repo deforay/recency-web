@@ -201,7 +201,7 @@ $allFileds2 = json_encode($formFields2);
                                         << </button> </div> <div class="col-sm-4">
                                             <select name="to2[]" id="search2_to" class="form-control" size="8" multiple="multiple">
                                                 <?php foreach ($resultArr2 as $result) { ?>
-                                                <option data-index='<?php echo array_search($result, $formFields2); ?>' value="<?php echo trim($result); ?>"><?php echo ucwords($result); ?></option>
+                                                <option data-index='<?php echo array_search($result, $formFields2); ?>' value="<?php echo $this->escapeHtml(trim($result)); ?>"><?php echo $this->escapeHtml(ucwords($result)); ?></option>
                                                 <?php } ?>
                                             </select>
                             </div>
@@ -261,7 +261,7 @@ $allFileds2 = json_encode($formFields2);
                                     << </button> </div> <div class="col-sm-4">
                                         <select name="to[]" id="search_to" class="form-control" size="8" multiple="multiple" onchange="setReqValue();">
                                             <?php foreach ($resultArr as $result) { ?>
-                                            <option data-index='<?php echo array_search($result, $formFields); ?>' value="<?php echo trim($result); ?>"><?php echo $result; ?></option>
+                                            <option data-index='<?php echo array_search($result, $formFields); ?>' value="<?php echo $this->escapeHtml(trim($result)); ?>"><?php echo $this->escapeHtml($result); ?></option>
                                             <?php } ?>
                                         </select>
                         </div>
