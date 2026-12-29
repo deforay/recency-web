@@ -15,6 +15,8 @@ class UserTable extends AbstractTableGateway
 
     /** How long the last InteLIS password still works while InteLIS cannot be reached. */
     private const OFFLINE_DAYS = 7;
+    /** An admin moved the user back to Recency, so the user stays there. */
+    private const NEVER_ASK = 'never';
     private const NO_OFFLINE_PASSWORD = ['intelis_password' => null, 'intelis_verified_at' => null];
 
     protected $table = 'users';
@@ -72,17 +74,69 @@ class UserTable extends AbstractTableGateway
             }
         }
 
-        if ($userRow['hash_algorithm'] === 'phb') {
-            return password_verify($password, (string) $userRow['server_password']) ? null : $wrong;
+        $saved = (string) $userRow['server_password'];
+        if ($userRow['hash_algorithm'] === 'phb' && password_verify($password, $saved)) {
+            $this->moveToInteLis($userRow, $password, $saved, $configResult);
+            return null;
         }
         if (
             $userRow['hash_algorithm'] === 'sha1'
-            && hash_equals((string) $userRow['server_password'], sha1($password . $configResult['password']['salt']))
+            && hash_equals($saved, sha1($password . $configResult['password']['salt']))
         ) {
-            $this->update(['hash_algorithm' => 'phb', 'server_password' => $newHash()], $user);
+            $saved = $newHash();
+            $this->update(['hash_algorithm' => 'phb', 'server_password' => $saved], $user);
+            $this->moveToInteLis($userRow, $password, $saved, $configResult);
             return null;
         }
         return $wrong;
+    }
+
+    /**
+     * Moves a user to the InteLIS password when the right Recency password is also
+     * right in InteLIS. The sign-in goes on whatever InteLIS answers.
+     *
+     * InteLIS counts each wrong password and then locks the user. So it is asked
+     * once for each login ID and saved password, not at every sign-in.
+     */
+    private function moveToInteLis($userRow, string $password, string $saved, array $configResult): void
+    {
+        $asked = hash('sha256', $userRow['email'] . "\n" . $saved);
+        if (
+            empty($configResult['vlsm']['auth-key'])
+            || $userRow['status'] !== 'active'
+            || in_array($userRow['intelis_asked'], [$asked, self::NEVER_ASK], true)
+        ) {
+            return;
+        }
+        // Admins stay on Recency, so somebody can sign in when InteLIS is down
+        $sql = new Sql($this->adapter);
+        $role = $sql->prepareStatementForSqlObject(
+            $sql->select('roles')->columns(['role_code'])->where(['role_id' => $userRow['role_id']])
+        )->execute()->current();
+        if (!$role || $role['role_code'] === 'admin') {
+            return;
+        }
+
+        $inteLis = $this->inteLis ?? new InteLisLogin($configResult['vlsm']);
+        $data = match ($inteLis->check(trim($userRow['email']), $password)) {
+            InteLisLogin::VERIFIED => [
+                'password_source' => 'intelis',
+                'intelis_password' => (new CommonService())->passwordHash($password),
+                'intelis_verified_at' => date('Y-m-d H:i:s'),
+            ],
+            InteLisLogin::WRONG, InteLisLogin::RESET => ['intelis_asked' => $asked],
+            // No answer about the password: ask again at the next sign-in
+            default => null,
+        };
+        if ($data !== null) {
+            // Only if nobody changed the user while InteLIS answered
+            $this->update($data, [
+                'user_id' => $userRow['user_id'],
+                'email' => $userRow['email'],
+                'server_password' => $saved,
+                'password_source' => 'recency',
+            ]);
+        }
     }
 
     public function loginProcessDetails($params, $configResult)
@@ -468,6 +522,9 @@ class UserTable extends AbstractTableGateway
             // The offline password belongs to one InteLIS login
             if ($data['email'] !== $before['email'] || $data['password_source'] !== $before['password_source']) {
                 $data += self::NO_OFFLINE_PASSWORD;
+            }
+            if ($data['password_source'] !== $before['password_source']) {
+                $data['intelis_asked'] = $data['password_source'] === 'recency' ? self::NEVER_ASK : null;
             }
             $data += $this->newPassword($params, $data['password_source']);
             $this->update($data, array('user_id' => base64_decode($params['userId'])));

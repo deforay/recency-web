@@ -33,16 +33,19 @@ final class SignInTest extends TestCase
         ini_set('error_log', '/dev/null');
         $this->db = new Adapter(['driver' => 'Pdo_Sqlite', 'database' => ':memory:']);
         $this->db->query('CREATE TABLE users (user_id INTEGER, user_name, email, status, server_password, hash_algorithm,
-            password_source, intelis_password, intelis_verified_at, auth_token, secret_key, qc_sync_in_days, web_access,
+            password_source, intelis_password, intelis_verified_at, intelis_asked, auth_token, secret_key, qc_sync_in_days, web_access,
             role_id, alt_email, mobile, alt_mobile, job_responsibility, comments)', Adapter::QUERY_MODE_EXECUTE);
+        $this->db->query('CREATE TABLE roles (role_id INTEGER, role_code)', Adapter::QUERY_MODE_EXECUTE);
+        $this->db->query("INSERT INTO roles VALUES (1, 'admin'), (6, 'remote_order_user')", Adapter::QUERY_MODE_EXECUTE);
         $this->db->query('CREATE TABLE global_config (global_name, global_value)', Adapter::QUERY_MODE_EXECUTE);
+        $this->db->query("INSERT INTO global_config VALUES ('admin_email', ''), ('admin_phone', '')", Adapter::QUERY_MODE_EXECUTE);
     }
 
     private function user(string $source, string $algorithm, string $password, ?string $verifiedAt = null): void
     {
         $this->db->query('INSERT INTO users (user_id, user_name, email, status, server_password, hash_algorithm,
-            password_source, intelis_password, intelis_verified_at, auth_token, secret_key, qc_sync_in_days, web_access)
-            VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')->execute(
+            password_source, intelis_password, intelis_verified_at, auth_token, secret_key, qc_sync_in_days, web_access, role_id)
+            VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 6)')->execute(
             ['Test User', 'test.login', 'active', $source === 'recency' ? $password : 'local', $algorithm, $source,
                 $source === 'intelis' ? $password : null, $verifiedAt, '', '', '', 'yes']
         );
@@ -122,13 +125,105 @@ final class SignInTest extends TestCase
         ];
     }
 
-    public function testARecencyPasswordNeverGoesToInteLis(): void
+    private function change(string $set): void
+    {
+        $this->db->query("UPDATE users SET $set", Adapter::QUERY_MODE_EXECUTE);
+    }
+
+    #[DataProvider('algorithms')]
+    public function testAUserWithTheSamePasswordInBothMovesToInteLis(string $algorithm, string $saved): void
+    {
+        $this->user('recency', $algorithm, $saved);
+
+        self::assertSame('success', $this->signIn('saved', self::answer(['verified' => true])));
+        self::assertSame('intelis', $this->saved('password_source'));
+        self::assertTrue(password_verify('saved', $this->saved('intelis_password')));
+
+        // From now on InteLIS decides, and the password still works while it is down
+        self::assertSame('success', $this->signIn('saved', new Response(500)));
+        self::assertStringContainsString('incorrect', $this->signIn('saved', self::answer(['verified' => false, 'reason' => 'invalid_credentials'])));
+    }
+
+    public static function algorithms(): array
+    {
+        return [
+            'phb' => ['phb', password_hash('saved', PASSWORD_BCRYPT)],
+            'old sha1' => ['sha1', sha1('saved' . 's')],
+        ];
+    }
+
+    /** InteLIS locks a user after a few wrong passwords, so a second question would do harm. */
+    #[DataProvider('finalAnswers')]
+    public function testInteLisIsAskedOnceForEachSavedPassword(string $algorithm, string $saved, string $reason): void
+    {
+        $this->user('recency', $algorithm, $saved);
+
+        self::assertSame('success', $this->signIn('saved', self::answer(['verified' => false, 'reason' => $reason])));
+        self::assertSame('success', $this->signIn('saved'));
+        self::assertSame('success', $this->signIn('saved'));
+        self::assertCount(1, $this->sent);
+        self::assertSame('recency', $this->saved('password_source'));
+
+        // The password sync or an admin saves another password
+        $this->change("server_password = '" . password_hash('new', PASSWORD_BCRYPT) . "'");
+        self::assertSame('success', $this->signIn('new', self::answer(['verified' => true])));
+        self::assertSame('intelis', $this->saved('password_source'));
+    }
+
+    public static function finalAnswers(): array
+    {
+        return [
+            'wrong' => ['phb', password_hash('saved', PASSWORD_BCRYPT), 'invalid_credentials'],
+            'wrong, old sha1' => ['sha1', sha1('saved' . 's'), 'invalid_credentials'],
+            'reset' => ['phb', password_hash('saved', PASSWORD_BCRYPT), 'password_reset_required'],
+        ];
+    }
+
+    public function testWithoutAnAnswerTheUserSignsInAndInteLisIsAskedAgain(): void
     {
         $this->user('recency', 'phb', password_hash('saved', PASSWORD_BCRYPT));
 
-        self::assertSame('success', $this->signIn('saved'));
-        self::assertStringContainsString('incorrect', $this->signIn('other'));
+        $noAnswers = [new ConnectException('down', new Request('POST', '/')), new Response(500), new Response(401), new Response(429),
+            self::answer(['verified' => false, 'reason' => 'locked'])];
+        foreach ($noAnswers as $answer) {
+            self::assertSame('success', $this->signIn('saved', $answer));
+            self::assertSame('recency', $this->saved('password_source'));
+        }
+        self::assertSame('success', $this->signIn('saved', self::answer(['verified' => true])));
+        self::assertSame('intelis', $this->saved('password_source'));
+    }
+
+    #[DataProvider('neverAsked')]
+    public function testInteLisIsNotAsked(string $set, string $password, string $result): void
+    {
+        $this->user('recency', 'phb', password_hash('saved', PASSWORD_BCRYPT));
+        $this->change($set);
+
+        self::assertStringContainsString($result, $this->signIn($password, self::answer(['verified' => true])));
         self::assertSame([], $this->sent);
+        self::assertSame('recency', $this->saved('password_source'));
+    }
+
+    public static function neverAsked(): array
+    {
+        return [
+            'a wrong Recency password' => ['role_id = 6', 'other', 'incorrect'],
+            'an admin' => ['role_id = 1', 'saved', 'success'],
+            'a role that does not exist' => ['role_id = 99', 'saved', 'success'],
+            'an inactive user' => ["status = 'inactive'", 'saved', 'locked'],
+        ];
+    }
+
+    public function testAUserThatAnAdminMovedBackStaysOnRecency(): void
+    {
+        $this->db->query('CREATE TABLE user_facility_map (user_id, facility_id)', Adapter::QUERY_MODE_EXECUTE);
+        $this->user('intelis', 'phb', password_hash('saved', PASSWORD_BCRYPT), date('Y-m-d H:i:s'));
+        $back = $this->form(['passwordSource' => 'recency', 'servPass' => 'given', 'roleName' => base64_encode('6')]);
+
+        (new UserTable($this->db))->updateUserDetails($back, self::CONFIG);
+        self::assertSame('success', $this->signIn('given', self::answer(['verified' => true])));
+        self::assertSame([], $this->sent);
+        self::assertSame('recency', $this->saved('password_source'));
     }
 
     public function testAnOldSha1PasswordStillWorksOnceAndIsReplaced(): void
@@ -136,7 +231,7 @@ final class SignInTest extends TestCase
         $this->user('recency', 'sha1', sha1('saved' . 's'));
 
         self::assertStringContainsString('incorrect', $this->signIn('other'));
-        self::assertSame('success', $this->signIn('saved'));
+        self::assertSame('success', $this->signIn('saved', new Response(500)));
         self::assertTrue(password_verify('saved', $this->saved('server_password')));
     }
 

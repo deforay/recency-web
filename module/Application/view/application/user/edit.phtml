@@ -77,7 +77,7 @@ button#search_rightAll:hover, button#search_rightSelected:hover, button#search_l
                                 <option value="recency" <?php echo $result['password_source'] !== 'intelis' ? 'selected' : ''; ?>>Check the password in Recency</option>
                                 <option value="intelis" <?php echo $result['password_source'] === 'intelis' ? 'selected' : ''; ?>>Check the password in InteLIS</option>
                             </select>
-                            <small class="form-text text-muted">For InteLIS, the email above must be the InteLIS login ID. When you change a user back to Recency, enter a new password.</small>
+                            <small class="form-text text-muted">For InteLIS, the email above must be the InteLIS login ID. A user on Recency moves to InteLIS at sign-in when the password is the same in both. Admins do not move. When you change a user back to Recency, enter a new password. That user then stays on Recency.</small>
                         </div>
 
                         <label class="col-sm-2 col-form-label" for="">Mobile<span class="mandatory">*</span></label>
