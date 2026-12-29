@@ -44,6 +44,8 @@ final class PageAccessTest extends TestCase
             'helper of a denied page' => ['user', $c('Recency'), 'get-final-outcome-chart', false],
             'helper, other spelling' => ['admin', $c('User'), 'userLoginHistory', true],
             'shared lookup' => ['user', $c('Common'), 'get-province', true],
+            'name check of an allowed form' => ['admin', $c('Common'), 'index', true],
+            'name check without a form' => ['user', $c('Common'), 'index', false],
             'action that nothing lists' => ['admin', $c('Cron'), 'send-mail', false],
             'API' => ['admin', 'Api\Controller\RecencyController', 'index', false],
             'no role' => [null, $c('Common'), 'get-province', false],

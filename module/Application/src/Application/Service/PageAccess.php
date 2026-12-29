@@ -14,12 +14,18 @@ final class PageAccess
 {
     /** Lookups that most pages share: any signed-in user may call them. */
     private const ANY_USER = [
-        'Common/index', 'Common/get-province', 'Common/get-district', 'Common/get-city', 'Common/get-facility',
+        'Common/get-province', 'Common/get-district', 'Common/get-city', 'Common/get-facility',
         'Common/get-province-district-id', 'Common/set-session', 'Facilities/get-facility-by-location',
     ];
 
     /** Action => the pages that call it. One allowed page is enough. */
     private const USED_BY = [
+        // The forms that check whether a name already exists
+        'Common/index' => [
+            'City/add', 'City/edit', 'District/add', 'District/edit', 'Province/add', 'Province/edit', 'Facilities/add', 'Facilities/edit',
+            'Roles/add', 'Roles/edit', 'Settings/add', 'Settings/edit', 'Settings/add-sample', 'Settings/edit-sample',
+            'User/add', 'User/edit', 'User/edit-profile',
+        ],
         'Index/set-sample-first-chart' => ['Index/index'],
         'Manifests/get-samples-by-testing-site' => ['Manifests/add', 'Manifests/edit'],
         'Monitoring/get-api-params' => ['Monitoring/api-history'],

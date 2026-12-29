@@ -5053,35 +5053,25 @@ class RecencyTable extends AbstractTableGateway
         }
     }
 
+    /** The latest test of this patient, among the facilities of the signed-in user. */
     public function checkPatientIdValidation($params)
     {
-        $dbAdapter = $this->adapter;
-        $sql = new Sql($dbAdapter);
-        $results = '';
-        $value = trim($params['value']);
-        $editPatientId = $params['editPatientId'];
-        try {
-            $sql = new Sql($dbAdapter);
-            if ($editPatientId == '' || $editPatientId == 'null') {
-                $sQuery = $sql->select()->from('recency')
-                    ->where(array('patient_id' => $value))
-                    ->order('sample_collection_date DESC')
-                    ->limit(1);
-                $sQueryStr = $sql->buildSqlString($sQuery); // Get the string of the Sql, instead of the Select-instance
-                $results = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
-            } else {
-                $sQuery = $sql->select()->from('recency')
-                    ->where(array("patient_id ='" . $value . "'", "patient_id !='" . $editPatientId . "'"))
-                    ->order("sample_collection_date DESC")
-                    ->limit(1);
-                $sQueryStr = $sql->buildSqlString($sQuery); // Get the string of the Sql, instead of the Select-instance
-                $results = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
-            }
-            return $results;
-        } catch (Exception $exc) {
-            error_log($exc->getMessage());
-            error_log($exc->getTraceAsString());
+        $sql = new Sql($this->adapter);
+        $select = $sql->select('recency')
+            ->columns(['patient_id', 'sample_collection_date'])
+            ->where(['patient_id' => trim($params['value'] ?? '')])
+            ->order('sample_collection_date DESC')
+            ->limit(1);
+        $editPatientId = $params['editPatientId'] ?? '';
+        if ($editPatientId !== '' && $editPatientId !== 'null') {
+            $select->where->notEqualTo('patient_id', $editPatientId);
         }
+        $facilities = (new Container('credo'))->facilityMap;
+        if ($facilities != null) {
+            $facilities = explode(',', $facilities);
+            $select->where->nest()->in('facility_id', $facilities)->or->in('testing_facility_id', $facilities)->unnest();
+        }
+        return $sql->prepareStatementForSqlObject($select)->execute()->current() ?: null;
     }
 
 

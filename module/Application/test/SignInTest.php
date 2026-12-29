@@ -51,7 +51,7 @@ final class SignInTest extends TestCase
         );
     }
 
-    private function signIn(string $password, Response|ConnectException ...$answers): string
+    private function signIn(string $password, Response|ConnectException|\Closure ...$answers): string
     {
         $stack = HandlerStack::create(new MockHandler($answers));
         $stack->push(Middleware::history($this->sent));
@@ -77,6 +77,7 @@ final class SignInTest extends TestCase
         self::assertSame('success', $this->signIn('new', self::answer(['verified' => true])));
         self::assertTrue(password_verify('new', $this->saved('intelis_password')));
         self::assertSame('local', $this->saved('server_password'));
+        self::assertSame('success', $this->signIn('new', new Response(500)), 'starts the 7 days');
 
         $request = $this->sent[0]['request'];
         self::assertSame('https://intelis.example.org/api/v2/user/verify-login', (string) $request->getUri());
@@ -214,6 +215,84 @@ final class SignInTest extends TestCase
         ];
     }
 
+    public function testAnotherLoginIdIsAskedAgain(): void
+    {
+        $this->user('recency', 'phb', password_hash('saved', PASSWORD_BCRYPT));
+        $this->signIn('saved', self::answer(['verified' => false, 'reason' => 'invalid_credentials']));
+
+        $this->change("email = 'TEST.login'");
+        $stack = HandlerStack::create(new MockHandler([self::answer(['verified' => true])]));
+        $table = new UserTable($this->db, new InteLisLogin(self::CONFIG['vlsm'], new Client(['handler' => $stack])));
+        $table->userLoginApi(['email' => 'TEST.login', 'password' => 'saved'], self::CONFIG);
+        self::assertSame('intelis', $this->saved('password_source'));
+    }
+
+    public function testTwoSignInsAtTheSameMomentAskInteLisOnce(): void
+    {
+        $this->user('recency', 'phb', password_hash('saved', PASSWORD_BCRYPT));
+
+        $this->signIn('saved', function () {
+            self::assertSame('success', $this->signIn('saved'));
+            return self::answer(['verified' => false, 'reason' => 'invalid_credentials']);
+        });
+        self::assertCount(1, $this->sent);
+    }
+
+    #[DataProvider('changesMeanwhile')]
+    public function testAnAnswerForAUserWhoChangedMeanwhileIsDropped(string $source, string $change, string $result): void
+    {
+        $this->user($source, 'phb', password_hash('saved', PASSWORD_BCRYPT));
+
+        $answer = $this->signIn('saved', function () use ($change) {
+            $this->change($change);
+            return self::answer(['verified' => true]);
+        });
+        self::assertStringContainsString($result, $answer);
+        self::assertSame($source, $this->saved('password_source'));
+        self::assertNull($this->saved('intelis_verified_at'));
+    }
+
+    public static function changesMeanwhile(): array
+    {
+        return [
+            'became an admin' => ['recency', 'role_id = 1', 'success'],
+            'other role' => ['intelis', 'role_id = 1', 'incorrect'],
+            'no web access' => ['intelis', "web_access = 'no'", 'incorrect'],
+            'other login ID' => ['intelis', "email = 'other.login'", 'incorrect'],
+        ];
+    }
+
+    public function testInteLisIsNotAskedAboutAnInactiveUser(): void
+    {
+        $this->user('intelis', 'phb', password_hash('saved', PASSWORD_BCRYPT), date('Y-m-d H:i:s'));
+        $this->change("status = 'inactive'");
+
+        self::assertStringContainsString('incorrect', $this->signIn('saved'));
+        self::assertSame([], $this->sent);
+    }
+
+    #[DataProvider('refusedMoves')]
+    public function testAnAdminCannotLeaveAUserWithoutAUsablePassword(string $from, array $config, string $password = ''): void
+    {
+        $this->user($from, 'phb', password_hash('saved', PASSWORD_BCRYPT));
+
+        $form = $this->form(['passwordSource' => $from === 'intelis' ? 'recency' : 'intelis', 'userName' => 'Changed', 'servPass' => $password]);
+        self::assertSame(0, (new UserTable($this->db))->updateUserDetails($form, $config));
+        self::assertSame($from, $this->saved('password_source'));
+        self::assertSame('Test User', $this->saved('user_name'));
+        self::assertStringContainsString('not changed', (new \Laminas\Session\Container('alert'))->alertMsg);
+    }
+
+    public static function refusedMoves(): array
+    {
+        return [
+            'to Recency without a new password' => ['intelis', self::CONFIG],
+            'to Recency with a blank password' => ['intelis', self::CONFIG, '  '],
+            'to InteLIS without a server name' => ['recency', ['vlsm' => ['domain' => 'https://', 'auth-key' => 'k']]],
+            'to InteLIS without a key' => ['recency', ['vlsm' => ['domain' => 'https://intelis.example.org', 'auth-key' => '']]],
+        ];
+    }
+
     public function testAUserThatAnAdminMovedBackStaysOnRecency(): void
     {
         $this->db->query('CREATE TABLE user_facility_map (user_id, facility_id)', Adapter::QUERY_MODE_EXECUTE);
@@ -302,7 +381,7 @@ final class SignInTest extends TestCase
         return [
             'another name' => [['userName' => 'New Name'], true],
             'another login' => [['email' => 'other.login'], false],
-            'back to Recency' => [['passwordSource' => 'recency'], false],
+            'back to Recency' => [['passwordSource' => 'recency', 'servPass' => 'given'], false],
         ];
     }
 

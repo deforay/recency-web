@@ -33,21 +33,6 @@ class CommonController extends AbstractActionController
                 ->setTerminal(true);
         return $viewModel;
     }
-    public function checkMultipleColumnValueAction()
-    {
-        $result = "";
-        /** @var Request $request */
-        $request = $this->getRequest();
-        if ($request->isPost()) {
-            $params = $request->getPost();
-            
-            $result = $this->commonService->checkMultipleFieldValidations($params);
-        }
-        $viewModel = new ViewModel();
-        $viewModel->setVariables(array('result' => $result))
-                ->setTerminal(true);
-        return $viewModel;
-    }
     public function getProvinceAction()
     {
         $result = "";

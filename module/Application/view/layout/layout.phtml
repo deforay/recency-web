@@ -431,6 +431,17 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\Monitoring
      <script src="<?php echo $this->basePath() . '/assets/js/plugins/jquery-validation/additional-methods.js'; ?>"></script>
      <script src="<?php echo $this->basePath() . '/assets/js/pages/deforayValidation.js'; ?>"></script>
      <script src="<?php echo $this->basePath() . '/assets/js/jquery.blockUI.js'; ?>"></script>
+     <script>
+          // The pages handle only success, so a refused request would leave "Please wait" on the screen
+          $(document).ajaxError(function (event, response) {
+               if (response.status === 401 || response.status === 403) {
+                    $.unblockUI();
+                    alert(response.status === 401
+                         ? 'You are signed out. Sign in again. Your last change is not saved.'
+                         : 'Your role does not allow this. Nothing is saved.');
+               }
+          });
+     </script>
 
      <script src="<?php echo $this->basePath() . '/assets/js/plugins/datatables/jquery.dataTables.min.js'; ?>"></script>
      <script src="<?php echo $this->basePath() . '/assets/js/plugins/datatables/dataTables.bootstrap4.min.js'; ?>"></script>

@@ -50,7 +50,7 @@ foreach($result['facilityMap'] as $data){
                     <div class="form-group row">
                         <label class="col-sm-2 col-form-label" for="">Facility Name<span class="mandatory">*</span></label>
                         <div class="col-sm-4">
-                            <input type="text" value="<?php echo $result['facility_name']; ?>" class="form-control isRequired" id="facilityName" name="facilityName" placeholder="Enter the facility name" title="Please enter the facility name" onblur="checkNameValidation('facility', 'facility_name', this,'NULL', 'The facility name that you entered already exists . Please try another name..');">
+                            <input type="text" value="<?php echo $result['facility_name']; ?>" class="form-control isRequired" id="facilityName" name="facilityName" placeholder="Enter the facility name" title="Please enter the facility name" onblur="checkNameValidation('facility', 'facility_name', this,'<?php echo 'facility_id##' . (int) $result['facility_id']; ?>', 'The facility name that you entered already exists . Please try another name..');">
                         </div>
                         <label class="col-sm-2 col-form-label" for="">Email</label>
                         <div class="col-sm-4">
@@ -218,7 +218,7 @@ foreach($result['facilityMap'] as $data){
      function checkNameValidation(tableName, fieldName, obj, fnct, msg){
          checkValue = document.getElementById(obj.id).value;
          if($.trim(checkValue)!= ''){
-             $.post("<?php echo $this->url('common', array('action' => 'index')); ?>", { tableName: tableName, fieldName: fieldName, value: checkValue, companyId: companyId, existingCompanyId: existingCompanyId, fnct: fnct, srcfrom: 'SuperAdmin'},
+             $.post("<?php echo $this->url('common', array('action' => 'index')); ?>", { tableName: tableName, fieldName: fieldName, value: checkValue, fnct: fnct, srcfrom: 'SuperAdmin'},
              function(data) {
                  if (data > 0)
                  {

@@ -27,6 +27,12 @@ final class InteLisLogin
         $this->client = $client ?? new Client();
     }
 
+    public static function isSetUp(array $config): bool
+    {
+        return trim((string) ($config['auth-key'] ?? '')) !== ''
+            && preg_match('~^https://[^/\s]+~', (string) ($config['domain'] ?? '')) === 1;
+    }
+
     public function check(string $loginId, string $password): string
     {
         // JSON cannot carry these. An error here would look like an outage, and
@@ -35,15 +41,13 @@ final class InteLisLogin
             return self::WRONG;
         }
 
-        $domain = rtrim((string) ($this->config['domain'] ?? ''), '/');
-        $key = (string) ($this->config['auth-key'] ?? '');
-        if ($key === '' || !str_starts_with($domain, 'https://')) {
+        if (!self::isSetUp($this->config)) {
             return $this->unavailable('set vlsm.auth-key and an https vlsm.domain');
         }
 
         try {
-            $response = $this->client->request('POST', $domain . '/api/v2/user/verify-login', [
-                'headers' => ['Authorization' => 'Bearer ' . $key, 'Accept' => 'application/json'],
+            $response = $this->client->request('POST', rtrim($this->config['domain'], '/') . '/api/v2/user/verify-login', [
+                'headers' => ['Authorization' => 'Bearer ' . $this->config['auth-key'], 'Accept' => 'application/json'],
                 'json' => ['loginId' => $loginId, 'password' => $password],
                 'connect_timeout' => 3,
                 'timeout' => 5,

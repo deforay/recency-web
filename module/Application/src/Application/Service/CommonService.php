@@ -84,71 +84,39 @@ class CommonService
           return $randomString;
      }
 
-     public function checkMultipleFieldValidations($params)
-     {
-          $adapter = $this->sm->get('Laminas\Db\Adapter\Adapter');
-          $jsonData = $params['json_data'];
-          $tableName = $jsonData['tableName'];
-          $sql = new Sql($adapter);
-          $select = $sql->select()->from($tableName);
-          foreach ($jsonData['columns'] as $val) {
-               if ($val['column_value'] != "") {
-                    $select->where($val['column_name'] . "=" . "'" . $val['column_value'] . "'");
-               }
-          }
+     /** What the forms check for duplicates: table and column => real table, column that identifies the edited row. */
+     private const UNIQUE_FIELDS = [
+          'city_details.city_name' => ['city_details', 'city_id'],
+          'district_details.district_name' => ['district_details', 'district_id'],
+          'province_details.province_name' => ['province_details', 'province_id'],
+          'facility.facility_name' => ['facilities', 'facility_id'],
+          'facilities.facility_name' => ['facilities', 'facility_id'],
+          'qc_samples.qc_sample_no' => ['qc_samples', 'qc_sample_no'],
+          'test_kit_information.kit_lot_no' => ['test_kit_information', 'kit_lot_no'],
+          'roles.role_name' => ['roles', 'role_id'],
+          'roles.role_code' => ['roles', 'role_id'],
+          'users.email' => ['users', 'user_id'],
+     ];
 
-          //edit
-          if (isset($jsonData['tablePrimaryKeyValue']) && $jsonData['tablePrimaryKeyValue'] != null && $jsonData['tablePrimaryKeyValue'] != "null") {
-               $select->where($jsonData['tablePrimaryKeyId'] . "!=" . $jsonData['tablePrimaryKeyValue']);
-          }
-          //error_log($sql);
-          $statement = $sql->prepareStatementForSqlObject($select);
-          $result = $statement->execute();
-          return count($result);
-     }
-
-
+     /** Counts the other rows that already have this value. */
      public function checkFieldValidations($params)
      {
-          $adapter = $this->sm->get('Laminas\Db\Adapter\Adapter');
-          $tableName = $params['tableName'];
-          $fieldName = $params['fieldName'];
-          $value = trim($params['value']);
-          $fnct = $params['fnct'];
-          try {
-               $sql = new Sql($adapter);
-               if ($fnct == '' || $fnct == 'null') {
-                    $select = $sql->select()->from($tableName)->where(array($fieldName => $value));
-                    //$statement=$adapter->query('SELECT * FROM '.$tableName.' WHERE '.$fieldName." = '".$value."'");
-                    $statement = $sql->prepareStatementForSqlObject($select);
-                    $result = $statement->execute();
-                    $data = count($result);
-               } else {
-                    $table = explode("##", $fnct);
-                    if ($fieldName == 'password') {
-                         //Password encrypted
-                         $configResult = $this->sm->get('Config');
-                         $password = sha1($value . $configResult["password"]["salt"]);
-                         //$password = $value;
-                         $select = $sql->select()->from($tableName)->where(array($fieldName => $password, $table[0] => $table[1]));
-                         $statement = $sql->prepareStatementForSqlObject($select);
-                         $result = $statement->execute();
-                         $data = count($result);
-                    } else {
-                         // first trying $table[1] without quotes. If this does not work, then in catch we try with single quotes
-                         //$statement=$adapter->query('SELECT * FROM '.$tableName.' WHERE '.$fieldName." = '".$value."' and ".$table[0]."!=".$table[1] );
-                         $select = $sql->select()->from($tableName)->where(array("$fieldName='$value'", $table[0] . "!=" . "'$table[1]'"));
-                         $statement = $sql->prepareStatementForSqlObject($select);
-                         $result = $statement->execute();
-                         $data = count($result);
-                    }
-               }
-               return $data;
-          } catch (Exception $exc) {
-               error_log($exc->getMessage());
-               error_log($exc->getTraceAsString());
+          $field = $params['fieldName'] ?? '';
+          $unique = self::UNIQUE_FIELDS[($params['tableName'] ?? '') . '.' . $field] ?? null;
+          if ($unique === null) {
+               return 0;
           }
+          [$table, $key] = $unique;
+          $sql = new Sql($this->sm->get('Laminas\Db\Adapter\Adapter'));
+          $select = $sql->select($table)->columns([$field])->where([$field => trim($params['value'] ?? '')]);
+          // The edit forms send "user_id##5", so the row does not match itself
+          $edited = explode('##', $params['fnct'] ?? '', 2);
+          if ($edited[0] === $key && isset($edited[1])) {
+               $select->where->notEqualTo($key, $edited[1]);
+          }
+          return count(iterator_to_array($sql->prepareStatementForSqlObject($select)->execute(), false));
      }
+
      public function dbDateFormat($date)
      {
           if (!isset($date) || $date == null || $date == "" || $date == "0000-00-00") {

@@ -49,6 +49,10 @@ class UserTable extends AbstractTableGateway
         $newHash = fn () => (new CommonService())->passwordHash($password);
 
         if ($userRow['password_source'] === 'intelis') {
+            // InteLIS counts failed attempts, so do not ask for a user who cannot sign in here
+            if ($userRow['status'] !== 'active') {
+                return $wrong;
+            }
             $inteLis = $this->inteLis ?? new InteLisLogin($configResult['vlsm'] ?? []);
             $answer = $inteLis->check(trim($userRow['email']), $password);
             $isLastPassword = password_verify($password, (string) $userRow['intelis_password']);
@@ -58,8 +62,17 @@ class UserTable extends AbstractTableGateway
             }
             switch ($answer) {
                 case InteLisLogin::VERIFIED:
-                    $this->update(['intelis_password' => $newHash(), 'intelis_verified_at' => date('Y-m-d H:i:s')], $user);
-                    return null;
+                    // Not if an admin changed the login or the rights while InteLIS answered
+                    return $this->update(
+                        ['intelis_password' => $newHash(), 'intelis_verified_at' => date('Y-m-d H:i:s')],
+                        $user + [
+                            'email' => $userRow['email'],
+                            'role_id' => $userRow['role_id'],
+                            'web_access' => $userRow['web_access'],
+                            'password_source' => 'intelis',
+                            'status' => 'active',
+                        ]
+                    ) > 0 ? null : $wrong;
                 case InteLisLogin::LOCKED:
                     return 'Too many failed sign-ins. Try again in 15 minutes.';
                 case InteLisLogin::RESET:
@@ -102,7 +115,7 @@ class UserTable extends AbstractTableGateway
     {
         $asked = hash('sha256', $userRow['email'] . "\n" . $saved);
         if (
-            empty($configResult['vlsm']['auth-key'])
+            !InteLisLogin::isSetUp($configResult['vlsm'] ?? [])
             || $userRow['status'] !== 'active'
             || in_array($userRow['intelis_asked'], [$asked, self::NEVER_ASK], true)
         ) {
@@ -117,6 +130,20 @@ class UserTable extends AbstractTableGateway
             return;
         }
 
+        // Take the question first, so two sign-ins at the same moment ask only once.
+        // Each step works only if nobody changed the user in the meantime.
+        $unchanged = [
+            'user_id' => $userRow['user_id'],
+            'email' => $userRow['email'],
+            'role_id' => $userRow['role_id'],
+            'status' => 'active',
+            'server_password' => $saved,
+            'password_source' => 'recency',
+        ];
+        if ($this->update(['intelis_asked' => $asked], $unchanged + ['intelis_asked' => $userRow['intelis_asked']]) === 0) {
+            return;
+        }
+
         $inteLis = $this->inteLis ?? new InteLisLogin($configResult['vlsm']);
         $data = match ($inteLis->check(trim($userRow['email']), $password)) {
             InteLisLogin::VERIFIED => [
@@ -124,18 +151,12 @@ class UserTable extends AbstractTableGateway
                 'intelis_password' => (new CommonService())->passwordHash($password),
                 'intelis_verified_at' => date('Y-m-d H:i:s'),
             ],
-            InteLisLogin::WRONG, InteLisLogin::RESET => ['intelis_asked' => $asked],
+            InteLisLogin::WRONG, InteLisLogin::RESET => null,
             // No answer about the password: ask again at the next sign-in
-            default => null,
+            default => ['intelis_asked' => $userRow['intelis_asked']],
         };
         if ($data !== null) {
-            // Only if nobody changed the user while InteLIS answered
-            $this->update($data, [
-                'user_id' => $userRow['user_id'],
-                'email' => $userRow['email'],
-                'server_password' => $saved,
-                'password_source' => 'recency',
-            ]);
+            $this->update($data, $unchanged + ['intelis_asked' => $asked]);
         }
     }
 
@@ -519,6 +540,20 @@ class UserTable extends AbstractTableGateway
             $data['password_source'] = in_array($params['passwordSource'] ?? '', ['recency', 'intelis'], true)
                 ? $params['passwordSource']
                 : $before['password_source'];
+            if ($data['password_source'] !== $before['password_source']) {
+                $problem = null;
+                if ($data['password_source'] === 'intelis' && !InteLisLogin::isSetUp($configResult['vlsm'] ?? [])) {
+                    $problem = 'The user is not changed. Sign-in through InteLIS is not set up on this server.';
+                } elseif ($data['password_source'] === 'recency' && empty(trim($params['servPass'] ?? ''))) {
+                    // The old Recency password can be years old
+                    $problem = 'The user is not changed. Enter a new password to change the user back to Recency.';
+                }
+                if ($problem !== null) {
+                    $alert = new Container('alert');
+                    $alert->alertMsg = $problem;
+                    return 0;
+                }
+            }
             // The offline password belongs to one InteLIS login
             if ($data['email'] !== $before['email'] || $data['password_source'] !== $before['password_source']) {
                 $data += self::NO_OFFLINE_PASSWORD;
