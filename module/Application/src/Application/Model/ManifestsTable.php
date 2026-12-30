@@ -9,6 +9,7 @@ use Laminas\Db\Sql\Sql;
 use Laminas\Db\TableGateway\AbstractTableGateway;
 use Laminas\Db\Sql\Expression;
 use Application\Service\CommonService;
+use Application\Service\FacilityLimit;
 
 class ManifestsTable extends AbstractTableGateway
 {
@@ -24,7 +25,31 @@ class ManifestsTable extends AbstractTableGateway
 
     public function fetchManifestById($manifestId)
     {
-        return $this->select(array('manifest_id' => $manifestId))->current();
+        $manifest = $this->select(['manifest_id' => $manifestId, ...$this->ownManifests()])->current();
+        // The list leaves out a manifest without a sample of the user's facilities
+        if ($manifest && FacilityLimit::of('facility_id') && !(new RecencyTable($this->adapter))->fetchSamplesByManifestId($manifest['manifest_id'])) {
+            return null;
+        }
+        return $manifest;
+    }
+
+    /** Adds the selected samples that are in no manifest yet. */
+    private function addSamples($manifestId, $manifestCode, $selected): void
+    {
+        $recencyDb = new RecencyTable($this->adapter);
+        foreach (array_filter(explode(',', (string) $selected)) as $recencyId) {
+            $recencyDb->update(
+                ['manifest_id' => $manifestId, 'manifest_code' => $manifestCode],
+                ['recency_id' => $recencyId, 'manifest_id' => null, ...FacilityLimit::of('facility_id')]
+            );
+        }
+    }
+
+    /** A user who is not an admin works only with the manifests they added. */
+    private function ownManifests(string $prefix = ''): array
+    {
+        $session = new Container('credo');
+        return $session->roleCode == 'admin' ? [] : [$prefix . 'added_by' => $session->userId];
     }
 
     public function fetchManifests($parameters, $acl)
@@ -116,15 +141,11 @@ class ManifestsTable extends AbstractTableGateway
             ->join(array('u' => 'users'), 'u.user_id = m.added_by', array('user_name'))
             ->join(array('r' => 'recency'), 'r.manifest_id = m.manifest_id', array('totalSamples' => new Expression('count(recency_id)')), 'left')
             ->group(array('m.manifest_id'));
-        if ($roleCode != 'admin') {
-            $sQuery->where(array('m.added_by' => $userId));
-        }
+        $sQuery->where($this->ownManifests('m.'));
         if (!empty($sWhere)) {
             $sQuery->where($sWhere);
         }
-        if ($sessionLogin->facilityMap != null) {
-            $sQuery = $sQuery->where('r.facility_id IN (' . $sessionLogin->facilityMap . ')');
-        }
+        $sQuery->where(FacilityLimit::of('r.facility_id'));
 
         if (!empty($sOrder)) {
             $sQuery->order($sOrder);
@@ -200,19 +221,8 @@ class ManifestsTable extends AbstractTableGateway
         $manifestId = $this->lastInsertValue;
 
 
-        // loop through the selected samples and update Recency main table
-        if ($manifestId !== 0 && $params['selectedRecencyId'] != '') {
-            $recencyDb = new RecencyTable($this->adapter);
-            $recencyList = explode(",", $params['selectedRecencyId']);
-            foreach ($recencyList as $recencyId) {
-
-                $updateData = array(
-                    'manifest_id' => $manifestId,
-                    'manifest_code' => $manifestCode,
-                );
-
-                $recencyDb->update($updateData, array('recency_id' => $recencyId));
-            }
+        if ($manifestId !== 0) {
+            $this->addSamples($manifestId, $manifestCode, $params['selectedRecencyId']);
         }
 
         return $manifestCode;
@@ -224,9 +234,12 @@ class ManifestsTable extends AbstractTableGateway
         $dbAdapter = $this->adapter;
         $sql = new Sql($dbAdapter);
         $recencyDb = new RecencyTable($this->adapter);
-        $manifestCode = $params['manifestCode'];
-        $manifestId = $params['manifestId'];
-
+        $manifest = $this->fetchManifestById($params['manifestId']);
+        if (!$manifest) {
+            return false;
+        }
+        $manifestId = $manifest['manifest_id'];
+        $manifestCode = $manifest['manifest_code'];
 
         // making the id and code blank in recency table
 
@@ -235,25 +248,9 @@ class ManifestsTable extends AbstractTableGateway
             'manifest_code' => null,
         );
 
-        $recencyDb->update($updateData, array('manifest_id' => $manifestId));
+        $recencyDb->update($updateData, ['manifest_id' => $manifestId, ...FacilityLimit::of('facility_id')]);
 
-        // loop through the selected samples and update Recency main table
-
-        if ($params['selectedRecencyId'] != '') {
-
-            $recencyList = explode(",", $params['selectedRecencyId']);
-
-            foreach ($recencyList as $recencyId) {
-
-                $updateData = array(
-                    'manifest_id' => $manifestId,
-                    'manifest_code' => $manifestCode,
-                );
-
-                $recencyDb->update($updateData, array('recency_id' => $recencyId));
-            }
-        }
-
+        $this->addSamples($manifestId, $manifestCode, $params['selectedRecencyId']);
 
         return $manifestCode;
     }
@@ -268,7 +265,7 @@ class ManifestsTable extends AbstractTableGateway
             ->join(array('f' => 'facilities'), 'r.facility_id = f.facility_id', array('facility_name'), 'left')
             ->join(array('dd' => 'district_details'), 'f.district=dd.district_id', array('district_name'), 'left')
             ->join(array('st' => 'r_sample_types'), 'st.sample_id = r.received_specimen_type', array('sample_name'))
-            ->where(array('m.' . $this->primary_id => $id));
+            ->where(['m.' . $this->primary_id => $id, ...$this->ownManifests('m.'), ...FacilityLimit::of('r.facility_id')]);
         $sQueryStr = $sql->buildSqlString($sQuery);
         // echo $sQueryStr;die;
         return $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();

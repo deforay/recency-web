@@ -10,7 +10,6 @@ use DateTime;
 use Laminas\Db\Adapter\Adapter;
 use Laminas\Db\Sql\Expression;
 use Laminas\Db\Sql\Predicate\Like;
-use Laminas\Db\Sql\Predicate\PredicateSet;
 use Laminas\Db\Sql\Sql;
 use Laminas\Db\Sql\Where;
 use Laminas\Db\TableGateway\AbstractTableGateway;
@@ -19,6 +18,7 @@ use Application\Model\CityTable;
 use Application\Model\DistrictTable;
 use Application\Model\FacilitiesTable;
 use Laminas\Db\Sql\Predicate\Literal;
+use Application\Service\FacilityLimit;
 
 class RecencyTable extends AbstractTableGateway
 {
@@ -48,32 +48,20 @@ class RecencyTable extends AbstractTableGateway
     public function getSamplesWithoutManifestCode($testingFacilityId)
     {
 
-        $sessionLogin = new Container('credo');
         // We only want samples which do not have Manifest generated (manifest_id is blank or null) AND are not yet tested (term_outcome is blank or null)
         $where = [];
         $whereCondition = "(manifest_id='' OR manifest_id IS NULL) AND (term_outcome='' OR term_outcome IS NULL) AND (sample_id not like '' AND sample_id IS NOT NULL)";
 
-        if ($sessionLogin->facilityMap != null) {
-            $whereCondition .= ' AND facility_id IN (' . $sessionLogin->facilityMap . ') ';
-        }
         if (!empty($testingFacilityId)) {
             $where['testing_facility_id'] = $testingFacilityId;
         }
 
-        return $this->select([$whereCondition] + $where)->toArray();
+        return $this->select([$whereCondition, ...$where, ...FacilityLimit::of('facility_id')])->toArray();
     }
 
     public function fetchSamplesByManifestId($manifestId)
     {
-
-        $sessionLogin = new Container('credo');
-        $where = ['manifest_id' => $manifestId];
-
-        if ($sessionLogin->facilityMap != null) {
-            $where[] = 'facility_id IN (' . $sessionLogin->facilityMap . ')';
-        }
-
-        return $this->select($where)->toArray();
+        return $this->select(['manifest_id' => $manifestId, ...FacilityLimit::of('facility_id')])->toArray();
     }
 
     public function fetchRecencyDetails($parameters, $acl)
@@ -201,7 +189,7 @@ class RecencyTable extends AbstractTableGateway
             }
         }
         if ($parameters['RTest'] == 'pending') {
-            $sQuery = $sQuery->where(array('term_outcome = "" OR  term_outcome IS NULL '));
+            $sQuery = $sQuery->where('(term_outcome = "" OR term_outcome IS NULL)');
         } elseif ($parameters['RTest'] == 'completed') {
             $sQuery = $sQuery->where(array('term_outcome != "" AND  term_outcome IS NOT NULL '));
         } else {
@@ -236,9 +224,7 @@ class RecencyTable extends AbstractTableGateway
             $sQuery = $sQuery->where(array("r.sample_collection_date >='" . $start_date . "'", "r.sample_collection_date <='" . $end_date . "'"));
         }
 
-        if ($sessionLogin->facilityMap != null && $parameters['fName'] == '') {
-            $sQuery = $sQuery->where('r.facility_id IN (' . $sessionLogin->facilityMap . ')');
-        }
+        $sQuery->where(FacilityLimit::of('r.facility_id'));
 
         if (!empty($sOrder)) {
             $sQuery->order($sOrder);
@@ -619,7 +605,7 @@ class RecencyTable extends AbstractTableGateway
         $dbAdapter = $this->adapter;
         $sql = new Sql($dbAdapter);
         $sQuery = $sql->select()->from('recency')
-            ->where(array('recency_id' => $recencyId));
+            ->where(['recency_id' => $recencyId, ...FacilityLimit::of('facility_id', 'testing_facility_id')]);
         $sQueryStr = $sql->buildSqlString($sQuery); // Get the string of the Sql, instead of the Select-instance
         return $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
     }
@@ -629,7 +615,8 @@ class RecencyTable extends AbstractTableGateway
         $dbAdapter = $this->adapter;
         $sql = new Sql($dbAdapter);
         $sQuery = $sql->select()->from('recency')
-            ->where(['sample_id' => (string) $sampleId, 'patient_id' => (string) $sampleId], PredicateSet::OP_OR);
+            ->where(FacilityLimit::of('facility_id', 'testing_facility_id'));
+        $sQuery->where->nest()->equalTo('sample_id', (string) $sampleId)->or->equalTo('patient_id', (string) $sampleId)->unnest();
         $sQueryStr = $sql->buildSqlString($sQuery); // Get the string of the Sql, instead of the Select-instance
         return $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
     }
@@ -675,6 +662,9 @@ class RecencyTable extends AbstractTableGateway
         $common = new CommonService();
 
         if (isset($params['recencyId']) && trim($params['recencyId']) != "") {
+            if (!$this->fetchRecencyDetailsById($params['recencyId'])) {
+                return 0; // Not a sample of this user
+            }
             if ($params['facilityId'] == 'other') {
                 $fResult = $facilityDb->checkFacilityName(strtolower($params['otherFacilityName']), 1);
                 if (isset($fResult['facility_name']) && $fResult['facility_name'] != '') {
@@ -1297,7 +1287,7 @@ class RecencyTable extends AbstractTableGateway
             ->join(array('pr' => 'province_details'), 'pr.province_id = f.province', array('province_name'), 'left')
             ->join(array('dt' => 'district_details'), 'dt.district_id = f.district', array('district_name'), 'left')
             ->join(array('cd' => 'city_details'), 'cd.city_id = f.city', array('city_name'), 'left')
-            ->where(array('recency_id' => $id));
+            ->where(['r.recency_id' => $id, ...FacilityLimit::of('r.facility_id', 'r.testing_facility_id')]);
         $sQueryStr = $sql->buildSqlString($sQuery);
         return $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
     }
@@ -1321,6 +1311,7 @@ class RecencyTable extends AbstractTableGateway
             ->columns(array('tester_name'))
             ->limit('100');
         $sQuery->where->like('tester_name', '%' . $strSearch . '%');
+        $sQuery->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
 
         $sQueryStr = $sql->buildSqlString($sQuery);
         $rResult = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
@@ -1378,9 +1369,7 @@ class RecencyTable extends AbstractTableGateway
         if (isset($params['onloadData']) && $params['onloadData'] == 'yes') {
             $sQuery = $sQuery->where(array('(r.vl_result is null OR r.vl_result="")'));
         }
-        if ($this->sessionLogin->facilityMap != null && $params['facility'] == '') {
-            $sQuery = $sQuery->where('(r.facility_id IN (' . $this->sessionLogin->facilityMap . ') OR r.testing_facility_id IN (' . $this->sessionLogin->facilityMap . '))');
-        }
+        $sQuery->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
         $sQueryStr = $sql->buildSqlString($sQuery);
         $rResult['withTermOutcome'] = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
 
@@ -1402,9 +1391,7 @@ class RecencyTable extends AbstractTableGateway
             $sQueryTerm = $sQueryTerm->where(array('r.facility_id' => base64_decode($params['facility'])));
             //$sQueryTerm = $sQueryTerm->where(array('r.vl_test_date' => $params['vlTestDate']));
         }
-        if ($this->sessionLogin->facilityMap != null && $params['facility'] == '') {
-            $sQueryTerm = $sQueryTerm->where('r.facility_id IN (' . $this->sessionLogin->facilityMap . ') OR r.testing_facility_id IN (' . $this->sessionLogin->facilityMap . ')');
-        }
+        $sQueryTerm->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
         $sQueryStrTerm = $sql->buildSqlString($sQueryTerm);
         $rResult['withOutTermOutcome'] = $dbAdapter->query($sQueryStrTerm, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
 
@@ -1419,8 +1406,17 @@ class RecencyTable extends AbstractTableGateway
         $sampleVlResult = explode(",", $params['vlResult']);
         $sampleVlResultId = explode(",", $params['vlResultRowId']);
         $dataOutcome = explode(",", $params['vlDataOutCome']);
+        $skipped = 0;
 
         foreach ($sampleVlResult as $key => $result) {
+            $recencyId = str_replace('vlResultOption', '', $sampleVlResultId[$key]);
+            if ($recencyId === '') {
+                continue; // The page also sends its separator lines
+            }
+            if (!$this->fetchRecencyDetailsById($recencyId)) {
+                $skipped++; // Not a sample of this user
+                continue;
+            }
 
             $data = array(
                 'vl_result' => $result,
@@ -1445,8 +1441,9 @@ class RecencyTable extends AbstractTableGateway
                 $data['remote_order'] = 'yes';
             }
 
-            $this->update($data, array('recency_id' => str_replace('vlResultOption', '', $sampleVlResultId[$key])));
+            $this->update($data, $this->ownSamples($recencyId));
         }
+        return $skipped;
     }
 
     public function fetchAllRecencyResultWithVlList($parameters, $acl)
@@ -1566,9 +1563,7 @@ class RecencyTable extends AbstractTableGateway
         if ($parameters['hivRecencyTest'] != '') {
             $sQuery = $sQuery->where(array("r.hiv_recency_test_date >='" . $start_date . "'", "r.hiv_recency_test_date <='" . $end_date . "'"));
         }
-        if ($this->sessionLogin->facilityMap != null && $parameters['fName'] == '') {
-            $sQuery = $sQuery->where('(r.facility_id IN (' . $this->sessionLogin->facilityMap . ') OR r.testing_facility_id IN (' . $this->sessionLogin->facilityMap . '))');
-        }
+        $sQuery->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
         if (!empty($sOrder)) {
             $sQuery->order($sOrder);
         }
@@ -1742,9 +1737,7 @@ class RecencyTable extends AbstractTableGateway
         if ($parameters['hivRecencyTest'] != '') {
             $sQuery = $sQuery->where(array("r.hiv_recency_test_date >='" . $start_date . "'", "r.hiv_recency_test_date <='" . $end_date . "'"));
         }
-        if ($this->sessionLogin->facilityMap != null && $parameters['fName'] == '') {
-            $sQuery = $sQuery->where('(r.facility_id IN (' . $this->sessionLogin->facilityMap . ') )');
-        }
+        $sQuery->where(FacilityLimit::of('r.facility_id'));
         if (!empty($sOrder)) {
             $sQuery->order($sOrder);
         }
@@ -1991,9 +1984,7 @@ class RecencyTable extends AbstractTableGateway
         if ($parameters['hivRecencyTest'] != '') {
             $sQuery = $sQuery->where(array("r.hiv_recency_test_date >='" . $start_date . "'", "r.hiv_recency_test_date <='" . $end_date . "'"));
         }
-        if ($this->sessionLogin->facilityMap != null && $parameters['testing_facility_id'] == '') {
-            $sQuery = $sQuery->where('(r.facility_id IN (' . $this->sessionLogin->facilityMap . ') OR r.testing_facility_id IN (' . $this->sessionLogin->facilityMap . '))');
-        }
+        $sQuery->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
         if (!empty($sOrder)) {
             $sQuery->order($sOrder);
         }
@@ -2073,9 +2064,7 @@ class RecencyTable extends AbstractTableGateway
         if ($params['hivRecencyTest'] != '') {
             $sQuery = $sQuery->where(array("r.hiv_recency_test_date >='" . $start_date . "'", "r.hiv_recency_test_date <='" . $end_date . "'"));
         }
-        if ($this->sessionLogin->facilityMap != null && $params['facilityId'] == '') {
-            $sQuery = $sQuery->where('(r.facility_id IN (' . $this->sessionLogin->facilityMap . ') OR r.testing_facility_id IN (' . $this->sessionLogin->facilityMap . '))');
-        }
+        $sQuery->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
         $sQueryStr = $sql->buildSqlString($sQuery);
         return $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
     }
@@ -2089,14 +2078,7 @@ class RecencyTable extends AbstractTableGateway
     {
         $where = new Where();
         $where->in($prefix . 'recency_id', array_map('intval', explode(',', (string) $ids)));
-        if ($this->sessionLogin->facilityMap != null) {
-            $facilities = explode(',', $this->sessionLogin->facilityMap);
-            $where->nest()
-                ->in($prefix . 'facility_id', $facilities)
-                ->or
-                ->in($prefix . 'testing_facility_id', $facilities)
-                ->unnest();
-        }
+        $where->addPredicates(FacilityLimit::of($prefix . 'facility_id', $prefix . 'testing_facility_id'));
         return $where;
     }
 
@@ -2316,9 +2298,7 @@ class RecencyTable extends AbstractTableGateway
         if ($params['facilityName'] != '') {
             $rQuery = $rQuery->where(array('r.facility_id' => base64_decode($params['facilityName'])));
         }
-        if ($this->sessionLogin->facilityMap != null && $params['facilityName'] == '') {
-            $rQuery = $rQuery->where('(r.facility_id IN (' . $this->sessionLogin->facilityMap . ') OR r.testing_facility_id IN (' . $this->sessionLogin->facilityMap . '))');
-        }
+        $rQuery->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
         $queryContainer->exportWeeklyDataQuery = $rQuery;
         $rQueryStr = $sql->buildSqlString($rQuery);
         return $dbAdapter->query($rQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
@@ -2527,9 +2507,7 @@ class RecencyTable extends AbstractTableGateway
 
 
 
-        if ($this->sessionLogin->facilityMap != null) {
-            $sQuery = $sQuery->where('(r.facility_id IN (' . $this->sessionLogin->facilityMap . ') OR r.testing_facility_id IN (' . $this->sessionLogin->facilityMap . '))');
-        }
+        $sQuery->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
 
         $queryContainer->exportRecencyDataResultDataQuery = $sQuery;
 
@@ -2559,9 +2537,7 @@ class RecencyTable extends AbstractTableGateway
             ->join(array('c' => 'city_details'), 'c.city_id = r.location_three', array('city_name'), 'left')
             ->group('r.facility_id');
 
-        if ($this->sessionLogin->facilityMap != null) {
-            $iQuery = $iQuery->where('r.facility_id IN (' . $this->sessionLogin->facilityMap . ') OR r.testing_facility_id IN (' . $this->sessionLogin->facilityMap . ')');
-        }
+        $iQuery->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
         $iQueryStr = $sql->buildSqlString($iQuery); // Get the string of the Sql, instead of the Select-instance
         $iResult = $dbAdapter->query($iQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
         $output = array(
@@ -2753,9 +2729,7 @@ class RecencyTable extends AbstractTableGateway
 
 
 
-        if ($this->sessionLogin->facilityMap != null) {
-            $sQuery = $sQuery->where('(r.facility_id IN (' . $this->sessionLogin->facilityMap . ') OR r.testing_facility_id IN (' . $this->sessionLogin->facilityMap . '))');
-        }
+        $sQuery->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
 
         $sQueryStr = $sql->buildSqlString($sQuery);
         return $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
@@ -2853,9 +2827,7 @@ class RecencyTable extends AbstractTableGateway
             }
         }
 
-        if ($this->sessionLogin->facilityMap != null) {
-            $sQuery = $sQuery->where('(r.facility_id IN (' . $this->sessionLogin->facilityMap . ') OR r.testing_facility_id IN (' . $this->sessionLogin->facilityMap . '))');
-        }
+        $sQuery->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
 
         $sQueryStr = $sql->buildSqlString($sQuery);
         //\Zend\Debug\Debug::dump($sQueryStr);die;
@@ -2998,9 +2970,7 @@ class RecencyTable extends AbstractTableGateway
             $sQuery = $sQuery->order("samplesCollected DESC");
         }
 
-        if ($this->sessionLogin->facilityMap != null) {
-            $sQuery = $sQuery->where('(r.facility_id IN (' . $this->sessionLogin->facilityMap . ') OR r.testing_facility_id IN (' . $this->sessionLogin->facilityMap . '))');
-        }
+        $sQuery->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
 
         $sQueryStr = $sql->buildSqlString($sQuery);
         //echo($sQueryStr);die;
@@ -3108,6 +3078,7 @@ class RecencyTable extends AbstractTableGateway
             $sQuery = $sQuery->order("totalSamples DESC");
         }
 
+        $sQuery->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
         $sQueryStr = $sql->buildSqlString($sQuery);
         //\Zend\Debug\Debug::dump($sQueryStr);die;
         $rResult = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
@@ -3187,6 +3158,7 @@ class RecencyTable extends AbstractTableGateway
             $sQuery->where(array('final_outcome' => $parameters['finalOutcome']));
         }
 
+        $sQuery->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
         $sQueryStr = $sql->buildSqlString($sQuery);
         //\Zend\Debug\Debug::dump($sQueryStr);die;
         $rResult = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
@@ -3256,6 +3228,7 @@ class RecencyTable extends AbstractTableGateway
         if ($parameters['finalOutcome'] != '') {
             $sQuery->where(array('final_outcome' => $parameters['finalOutcome']));
         }
+        $sQuery->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
         $sQueryStr = $sql->buildSqlString($sQuery);
         //\Zend\Debug\Debug::dump($sQueryStr);die;
         $rResult = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
@@ -3320,6 +3293,7 @@ class RecencyTable extends AbstractTableGateway
         if ($parameters['finalOutcome'] != '') {
             $sQuery->where(array('final_outcome' => $parameters['finalOutcome']));
         }
+        $sQuery->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
         $sQueryStr = $sql->buildSqlString($sQuery);
         //\Zend\Debug\Debug::dump($sQueryStr);die;
         $rResult = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
@@ -3410,9 +3384,7 @@ class RecencyTable extends AbstractTableGateway
             $sQuery = $sQuery->where(array("r.sample_collection_date >='" . $start_date . "'", "r.sample_collection_date <='" . $end_date . "'"));
         }
 
-        if ($this->sessionLogin->facilityMap != null) {
-            $sQuery = $sQuery->where('(r.facility_id IN (' . $this->sessionLogin->facilityMap . ') OR r.testing_facility_id IN (' . $this->sessionLogin->facilityMap . '))');
-        }
+        $sQuery->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
 
         $sQueryStr = $sql->buildSqlString($sQuery);
         //\Zend\Debug\Debug::dump($sQueryStr);die;
@@ -3510,9 +3482,7 @@ class RecencyTable extends AbstractTableGateway
             $sQuery = $sQuery->where(array("r.sample_collection_date >='" . $start_date . "'", "r.sample_collection_date <='" . $end_date . "'"));
         }
 
-        if ($this->sessionLogin->facilityMap != null) {
-            $sQuery = $sQuery->where('(r.facility_id IN (' . $this->sessionLogin->facilityMap . ') OR r.testing_facility_id IN (' . $this->sessionLogin->facilityMap . '))');
-        }
+        $sQuery->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
 
         $sQueryStr = $sql->buildSqlString($sQuery);
         //echo($sQueryStr);die;
@@ -3611,9 +3581,7 @@ class RecencyTable extends AbstractTableGateway
             $sQuery = $sQuery->where(array("r.sample_collection_date >='" . $start_date . "'", "r.sample_collection_date <='" . $end_date . "'"));
         }
 
-        if ($this->sessionLogin->facilityMap != null) {
-            $sQuery = $sQuery->where('(r.facility_id IN (' . $this->sessionLogin->facilityMap . ') OR r.testing_facility_id IN (' . $this->sessionLogin->facilityMap . '))');
-        }
+        $sQuery->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
 
         $sQueryStr = $sql->buildSqlString($sQuery);
 
@@ -3700,6 +3668,7 @@ class RecencyTable extends AbstractTableGateway
             $sQuery = $sQuery->where(array("r.sample_collection_date >='" . $start_date . "'", "r.sample_collection_date <='" . $end_date . "'"));
         }
 
+        $sQuery->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
         $sQueryStr = $sql->buildSqlString($sQuery);
         //\Zend\Debug\Debug::dump($sQueryStr);die;
         $rResult = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
@@ -3929,9 +3898,7 @@ class RecencyTable extends AbstractTableGateway
             }
         }
 
-        if ($this->sessionLogin->facilityMap != null) {
-            $sQuery = $sQuery->where('(r.facility_id IN (' . $this->sessionLogin->facilityMap . ') OR r.testing_facility_id IN (' . $this->sessionLogin->facilityMap . '))');
-        }
+        $sQuery->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
 
         $queryContainer->exportDistrictwiseRecencyResult = $sQuery;
 
@@ -3960,9 +3927,7 @@ class RecencyTable extends AbstractTableGateway
             ->join(array('d' => 'district_details'), 'd.district_id = r.location_two', array('district_name'), 'left')
             ->join(array('c' => 'city_details'), 'c.city_id = r.location_three', array('city_name'), 'left')
             ->group('r.location_two');
-        if ($this->sessionLogin->facilityMap != null) {
-            $iQuery = $iQuery->where('r.facility_id IN (' . $this->sessionLogin->facilityMap . ') OR r.testing_facility_id IN (' . $this->sessionLogin->facilityMap . ')');
-        }
+        $iQuery->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
         $iQueryStr = $sql->buildSqlString($iQuery); // Get the string of the Sql, instead of the Select-instance
         $iResult = $dbAdapter->query($iQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
 
@@ -4153,9 +4118,7 @@ class RecencyTable extends AbstractTableGateway
             $sQuery->where(array('final_outcome' => $parameters['finalOutcome']));
         }
 
-        if ($this->sessionLogin->facilityMap != null) {
-            $sQuery = $sQuery->where('(r.facility_id IN (' . $this->sessionLogin->facilityMap . ') OR r.testing_facility_id IN (' . $this->sessionLogin->facilityMap . '))');
-        }
+        $sQuery->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
 
         $sQueryStr = $sql->buildSqlString($sQuery);
         //\Zend\Debug\Debug::dump($sQueryStr);die;
@@ -4260,9 +4223,7 @@ class RecencyTable extends AbstractTableGateway
             $sQuery = $sQuery->where(array("r.sample_collection_date >='" . $start_date . "'", "r.sample_collection_date <='" . $end_date . "'"));
         }
 
-        if ($this->sessionLogin->facilityMap != null) {
-            $sQuery = $sQuery->where('(r.facility_id IN (' . $this->sessionLogin->facilityMap . ') OR r.testing_facility_id IN (' . $this->sessionLogin->facilityMap . '))');
-        }
+        $sQuery->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
 
         $sQueryStr = $sql->buildSqlString($sQuery);
         $rResult = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
@@ -4357,9 +4318,7 @@ class RecencyTable extends AbstractTableGateway
             $sQuery->where(array('final_outcome' => $parameters['finalOutcome']));
         }
 
-        if ($this->sessionLogin->facilityMap != null) {
-            $sQuery = $sQuery->where('(r.facility_id IN (' . $this->sessionLogin->facilityMap . ') OR r.testing_facility_id IN (' . $this->sessionLogin->facilityMap . '))');
-        }
+        $sQuery->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
 
         $sQueryStr = $sql->buildSqlString($sQuery);
         //echo $sQueryStr;die;
@@ -4455,9 +4414,7 @@ class RecencyTable extends AbstractTableGateway
             $sQuery->where(array('final_outcome' => $parameters['finalOutcome']));
         }
 
-        if ($this->sessionLogin->facilityMap != null) {
-            $sQuery = $sQuery->where('(r.facility_id IN (' . $this->sessionLogin->facilityMap . ') OR r.testing_facility_id IN (' . $this->sessionLogin->facilityMap . '))');
-        }
+        $sQuery->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
 
         $sQueryStr = $sql->buildSqlString($sQuery);
         //echo $sQueryStr;die;
@@ -4560,9 +4517,7 @@ class RecencyTable extends AbstractTableGateway
             $sQuery = $sQuery->where(array("r.sample_collection_date >='" . $start_date . "'", "r.sample_collection_date <='" . $end_date . "'"));
         }
 
-        if ($this->sessionLogin->facilityMap != null) {
-            $sQuery = $sQuery->where('(r.facility_id IN (' . $this->sessionLogin->facilityMap . ') OR r.testing_facility_id IN (' . $this->sessionLogin->facilityMap . '))');
-        }
+        $sQuery->where(FacilityLimit::of('r.facility_id', 'r.testing_facility_id'));
 
         $sQueryStr = $sql->buildSqlString($sQuery);
 
@@ -4808,6 +4763,7 @@ class RecencyTable extends AbstractTableGateway
         if (isset($params['testingModality']) && $params['testingModality'] != '') {
             $sQuery = $sQuery->where(array("r.testing_facility_type" => $params['testingModality']));
         }
+        $sQuery->where(FacilityLimit::of('r.facility_id'));
         $sQueryStr = $sql->buildSqlString($sQuery);
         return $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
     }
@@ -4935,9 +4891,7 @@ class RecencyTable extends AbstractTableGateway
         if (!empty($sWhere)) {
             $sQuery->where($sWhere);
         }
-        if ($sessionLogin->facilityMap != null) {
-            $sQuery = $sQuery->where('r.facility_id IN (' . $sessionLogin->facilityMap . ')');
-        }
+        $sQuery->where(FacilityLimit::of('r.facility_id'));
         if ($parameters['fName'] != '') {
             $sQuery->where(array('r.facility_id' => $parameters['fName']));
         }
@@ -5077,11 +5031,7 @@ class RecencyTable extends AbstractTableGateway
         if ($editPatientId !== '' && $editPatientId !== 'null') {
             $select->where->notEqualTo('patient_id', $editPatientId);
         }
-        $facilities = (new Container('credo'))->facilityMap;
-        if ($facilities != null) {
-            $facilities = explode(',', $facilities);
-            $select->where->nest()->in('facility_id', $facilities)->or->in('testing_facility_id', $facilities)->unnest();
-        }
+        $select->where(FacilityLimit::of('facility_id', 'testing_facility_id'));
         return $sql->prepareStatementForSqlObject($select)->execute()->current() ?: null;
     }
 

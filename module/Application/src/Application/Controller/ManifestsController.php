@@ -80,6 +80,9 @@ class ManifestsController extends AbstractActionController
 
                 $testingHubs = $this->facilitiesService->fetchTestingHubs();
                 $manifestData = $this->manifestsService->fetchManifestById($manifestId);
+                if (!$manifestData) {
+                    return $this->redirect()->toRoute('manifests');
+                }
                 $selectedSamples = $this->recencyService->fetchSamplesByManifestId($manifestId);
                 return new ViewModel(array(
                     'manifestData' => $manifestData,

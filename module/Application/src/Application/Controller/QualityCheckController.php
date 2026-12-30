@@ -70,6 +70,9 @@ class QualityCheckController extends AbstractActionController
           } else {
                $qualityCheckId = base64_decode($this->params()->fromRoute('id'));
                $result = $this->qualityCheckService->getQualityCheckDetailsById($qualityCheckId);
+               if (!$result) {
+                    return $this->redirect()->toRoute('quality-check');
+               }
                
                
                $facilityResult = $this->facilitiesService->getFacilitiesAllDetails();

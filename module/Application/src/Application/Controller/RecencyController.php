@@ -100,6 +100,9 @@ class RecencyController extends AbstractActionController
          $recencyId = base64_decode($this->params()->fromRoute('id'));
          $facilityResult = $this->facilitiesService->getFacilitiesAllDetails();
          $result = $this->recencyService->getRecencyDetailsById($recencyId);
+         if (!$result) {
+            return $this->redirect()->toRoute('recency');
+         }
 
          $resultFacility = false;
          foreach($facilityResult['facility'] as $facility){

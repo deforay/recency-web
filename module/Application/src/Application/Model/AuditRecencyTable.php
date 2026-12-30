@@ -3,12 +3,12 @@
 namespace Application\Model;
 
 use Laminas\Db\Adapter\Adapter;
-use Laminas\Db\Sql\Predicate\PredicateSet;
 use Laminas\Db\Sql\Sql;
 use Laminas\Db\TableGateway\AbstractTableGateway;
 use Laminas\Db\Sql\Expression;
 use Laminas\Session\Container;
 use Application\Service\CommonService;
+use Application\Service\FacilityLimit;
 /*
  * To change this license header, choose License Headers in Project Properties.
  * To change this template file, choose Tools | Templates
@@ -47,7 +47,8 @@ class AuditRecencyTable extends AbstractTableGateway
         $response['currentRecord'] = $recencyDb->fetchRecencyDetailsBySampleId($sampleCode);
         if (isset($sampleCode) && $sampleCode != '') {
             $sQuery = $sql->select()->from(array('a' => 'audit_recency'))
-                ->where(['sample_id' => $sampleCode, 'patient_id' => $sampleCode], PredicateSet::OP_OR);
+                ->where(FacilityLimit::of('facility_id', 'testing_facility_id'));
+            $sQuery->where->nest()->equalTo('sample_id', $sampleCode)->or->equalTo('patient_id', $sampleCode)->unnest();
             $sQueryStr = $sql->buildSqlString($sQuery);
             $response['auditInfo'] = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
         } else {

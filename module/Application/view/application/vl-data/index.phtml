@@ -262,7 +262,12 @@ $acl=$this->layout()->acl;
                     recencyId: recencyId
                 },
                 function(data) {
-                    alert('The viral load results are saved.');
+                    var skipped = parseInt(data, 10);
+                    if (skipped > 0) {
+                        alert('Results not saved, because the sample is not in your facilities: ' + skipped + '. The other results are saved.', 'err');
+                    } else {
+                        alert('The viral load results are saved.');
+                    }
                     searchData();
                 });
         }

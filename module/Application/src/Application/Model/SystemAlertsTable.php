@@ -9,6 +9,7 @@ use Laminas\Db\Sql\Sql;
 use Laminas\Db\Sql\Expression;
 use Laminas\Session\Container;
 use Laminas\Db\TableGateway\AbstractTableGateway;
+use Application\Service\FacilityLimit;
 /*
  * To change this license header, choose License Headers in Project Properties.
  * To change this template file, choose Tools | Templates
@@ -146,9 +147,7 @@ class SystemAlertsTable extends AbstractTableGateway
             $sQuery->where($sWhere);
         }
 
-        if ($sessionLogin->facilityMap != null && $parameters['facilityName'] == '') {
-            $sQuery = $sQuery->where('s.facility_id IN (' . $sessionLogin->facilityMap . ') OR s.lab_id IN (' . $sessionLogin->facilityMap . ')');
-        }
+        $sQuery->where(FacilityLimit::of('s.facility_id', 's.lab_id'));
 
         if (!empty($sOrder)) {
             $sQuery->order($sOrder);
@@ -170,7 +169,7 @@ class SystemAlertsTable extends AbstractTableGateway
         $iFilteredTotal = count($aResultFilterTotal);
 
         /* Total data set length */
-        $iTotal = $this->select()->count();
+        $iTotal = $this->select(FacilityLimit::of('facility_id', 'lab_id'))->count();
         $output = array(
             "sEcho" => (int) $parameters['sEcho'],
             "iTotalRecords" => $iTotal,
@@ -222,6 +221,6 @@ class SystemAlertsTable extends AbstractTableGateway
             'alert_status' => $parameters['status'],
             'updated_datetime'     =>  $common->getDateTime(),
         );
-        $this->update($status, array('alert_id' => $parameters['id']));
+        $this->update($status, ['alert_id' => $parameters['id'], ...FacilityLimit::of('facility_id', 'lab_id')]);
     }
 }

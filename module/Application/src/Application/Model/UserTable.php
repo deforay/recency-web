@@ -10,6 +10,7 @@ use Laminas\Db\Adapter\Adapter;
 use Application\Service\CommonService;
 use Application\Service\InteLisLogin;
 use Laminas\Db\TableGateway\AbstractTableGateway;
+use Application\Service\FacilityLimit;
 
 class UserTable extends AbstractTableGateway
 {
@@ -263,11 +264,9 @@ class UserTable extends AbstractTableGateway
                 if (trim($userRow->role_code) != "remote_order_user") {
                     $nonRemoteUserQuery = $sql->select()->from(array('r' => 'recency'))
                         ->columns(array('count' => new Expression('COUNT(*)')))
-                        ->where(array('term_outcome = "" OR  term_outcome = NULL '));
+                        ->where('(term_outcome = "" OR term_outcome IS NULL)');
 
-                    if ($logincontainer->facilityMap != null) {
-                        $nonRemoteUserQuery = $nonRemoteUserQuery->where('r.facility_id IN (' . $logincontainer->facilityMap . ')');
-                    }
+                    $nonRemoteUserQuery->where(FacilityLimit::of('r.facility_id'));
                     $alertNonRemoteUserQueryStr = $sql->buildSqlString($nonRemoteUserQuery);
 
                     $alertNonRemoteUserQueryResult = $dbAdapter->query($alertNonRemoteUserQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();

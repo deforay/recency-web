@@ -9,6 +9,7 @@ use Laminas\Session\Container;
 use Laminas\Db\Adapter\Adapter;
 use Application\Service\CommonService;
 use Laminas\Db\TableGateway\AbstractTableGateway;
+use Application\Service\FacilityLimit;
 
 class QualityCheckTable extends AbstractTableGateway
 {
@@ -145,9 +146,7 @@ class QualityCheckTable extends AbstractTableGateway
                $sQuery->offset($sOffset);
           }
 
-          if ($this->sessionLogin->facilityMap != null) {
-               $sQuery = $sQuery->where('qc.testing_facility_id IN (' . $this->sessionLogin->facilityMap . ')');
-          }
+          $sQuery->where(FacilityLimit::of('qc.testing_facility_id'));
 
           $queryContainer->exportQcDataQuery = $sQuery;
           $sQueryStr = $sql->buildSqlString($sQuery);
@@ -165,9 +164,7 @@ class QualityCheckTable extends AbstractTableGateway
           $iQuery = $sql->select()->from(array('qc' => 'quality_check_test'))
                ->join(array('ft' => 'facilities'), 'ft.facility_id = qc.testing_facility_id', array('facility_name'));
 
-          if ($this->sessionLogin->facilityMap != null) {
-               $iQuery = $iQuery->where('qc.testing_facility_id IN (' . $sessionLogin->facilityMap . ')');
-          }
+          $iQuery->where(FacilityLimit::of('qc.testing_facility_id'));
 
           $iQueryStr = $sql->buildSqlString($iQuery); // Get the string of the Sql, instead of the Select-instance
           $iResult = $dbAdapter->query($iQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
@@ -258,7 +255,7 @@ class QualityCheckTable extends AbstractTableGateway
           $sql = new Sql($dbAdapter);
 
           $sQuery = $sql->select()->from('quality_check_test')
-               ->where(array('qc_test_id' => $qualityCheckId));
+               ->where(['qc_test_id' => $qualityCheckId, ...FacilityLimit::of('testing_facility_id')]);
 
           $sQueryStr = $sql->buildSqlString($sQuery); // Get the string of the Sql, instead of the Select-instance
          return $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
@@ -296,7 +293,7 @@ class QualityCheckTable extends AbstractTableGateway
 
                );
 
-               $updateResult = $this->update($data, array('qc_test_id' => $params['qualityCheckId']));
+               $updateResult = $this->update($data, ['qc_test_id' => $params['qualityCheckId'], ...FacilityLimit::of('testing_facility_id')]);
           }
           return $updateResult;
      }
@@ -307,7 +304,7 @@ class QualityCheckTable extends AbstractTableGateway
           $sql = new Sql($dbAdapter);
 
           $sQuery = $sql->select()->from(array('qc' => 'quality_check_test'))
-               ->where(array('qc_test_id' => $id));
+               ->where(['qc_test_id' => $id, ...FacilityLimit::of('testing_facility_id')]);
           $sQueryStr = $sql->buildSqlString($sQuery);
           return $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
      }
@@ -468,6 +465,7 @@ class QualityCheckTable extends AbstractTableGateway
                $sQuery = $sQuery->where("(qc.qc_test_date >='" . $start_date . "' AND qc.qc_test_date<='" . $end_date . "')");
           }
 
+          $sQuery->where(FacilityLimit::of('qc.testing_facility_id'));
           $sQueryStr = $sql->buildSqlString($sQuery);
           //\Zend\Debug\Debug::dump($sQueryStr);die;
           $rResult = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
@@ -536,9 +534,7 @@ class QualityCheckTable extends AbstractTableGateway
                $sQuery = $sQuery->where("(qc_test_date >='" . $start_date . "' AND qc_test_date<='" . $end_date . "')");
           }
 
-          if ($this->sessionLogin->facilityMap != null) {
-               $sQuery = $sQuery->where('testing_facility_id IN (' . $this->sessionLogin->facilityMap . ')');
-          }
+          $sQuery->where(FacilityLimit::of('testing_facility_id'));
 
           $sQueryStr = $sql->buildSqlString($sQuery);
           // echo $sQueryStr;die;
@@ -571,9 +567,7 @@ class QualityCheckTable extends AbstractTableGateway
                $sQuery = $sQuery->where("(qc_test_date >='" . $start_date . "' AND qc_test_date<='" . $end_date . "')");
           }
 
-          if ($this->sessionLogin->facilityMap != null) {
-               $sQuery = $sQuery->where('testing_facility_id IN (' . $this->sessionLogin->facilityMap . ')');
-          }
+          $sQuery->where(FacilityLimit::of('testing_facility_id'));
           $sQueryStr = $sql->buildSqlString($sQuery);
           // echo $sQueryStr;die;
           $result = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
@@ -620,9 +614,7 @@ class QualityCheckTable extends AbstractTableGateway
                $sQuery = $sQuery->where("(qc_test_date >='" . $start_date . "' AND qc_test_date<='" . $end_date . "')");
           }
 
-          if ($this->sessionLogin->facilityMap != null) {
-               $sQuery = $sQuery->where('testing_facility_id IN (' . $this->sessionLogin->facilityMap . ')');
-          }
+          $sQuery->where(FacilityLimit::of('testing_facility_id'));
           $sQueryStr = $sql->buildSqlString($sQuery);
           // echo $sQueryStr;die;
           $result = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
@@ -702,9 +694,7 @@ class QualityCheckTable extends AbstractTableGateway
                $sQuery = $sQuery->where("(hiv_recency_test_date >='" . $start_date . "' AND hiv_recency_test_date<='" . $end_date . "')");
           }
 
-          if ($this->sessionLogin->facilityMap != null) {
-               $sQuery = $sQuery->where('(facility_id IN (' . $this->sessionLogin->facilityMap . ') OR testing_facility_id IN (' . $this->sessionLogin->facilityMap . '))');
-          }
+          $sQuery->where(FacilityLimit::of('facility_id', 'testing_facility_id'));
           $sQueryStr = $sql->buildSqlString($sQuery);
           //echo $sQueryStr;die;
           $rResult['result'] = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
@@ -713,7 +703,8 @@ class QualityCheckTable extends AbstractTableGateway
           $tQuery = $sql->select()->from('recency')
                ->columns(array(
                     "total" => new Expression('COUNT(*)')
-               ));
+               ))
+               ->where(FacilityLimit::of('facility_id', 'testing_facility_id'));
           $tQueryStr = $sql->buildSqlString($tQuery);
           $total = $dbAdapter->query($tQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
           $rResult['result']['total'] = $total['total'];
@@ -775,9 +766,7 @@ class QualityCheckTable extends AbstractTableGateway
                $sQuery = $sQuery->where("(hiv_recency_test_date >='" . $start_date . "' AND hiv_recency_test_date<='" . $end_date . "')");
           }
 
-          if ($this->sessionLogin->facilityMap != null) {
-               $sQuery = $sQuery->where('(facility_id IN (' . $this->sessionLogin->facilityMap . ') OR testing_facility_id IN (' . $this->sessionLogin->facilityMap . '))');
-          }
+          $sQuery->where(FacilityLimit::of('facility_id', 'testing_facility_id'));
 
           $sQueryStr = $sql->buildSqlString($sQuery);
           //echo $sQueryStr;die;
@@ -787,7 +776,8 @@ class QualityCheckTable extends AbstractTableGateway
           $tQuery = $sql->select()->from('recency')
                ->columns(array(
                     "total" => new Expression('COUNT(*)')
-               ));
+               ))
+               ->where(FacilityLimit::of('facility_id', 'testing_facility_id'));
           $tQueryStr = $sql->buildSqlString($tQuery);
           $total = $dbAdapter->query($tQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
           $rResult['result']['total'] = $total['total'];
@@ -904,9 +894,7 @@ class QualityCheckTable extends AbstractTableGateway
                $sQuery->offset($sOffset);
           }
 
-          if ($this->sessionLogin->facilityMap != null) {
-               $sQuery = $sQuery->where('qc.testing_facility_id IN (' . $this->sessionLogin->facilityMap . ')');
-          }
+          $sQuery->where(FacilityLimit::of('qc.testing_facility_id'));
 
           $queryContainer = new Container('query');
           $queryContainer->exportQcDataQuery = $sQuery;
@@ -925,9 +913,7 @@ class QualityCheckTable extends AbstractTableGateway
           $iQuery = $sql->select()->from(array('qc' => 'quality_check_test'))
                ->join(array('ft' => 'facilities'), 'ft.facility_id = qc.testing_facility_id', array('facility_name'))
                ->group(new Expression("qc.kit_lot_no,ft.facility_name"));
-          if ($this->sessionLogin->facilityMap != null) {
-               $iQuery = $iQuery->where('qc.testing_facility_id IN (' . $this->sessionLogin->facilityMap . ')');
-          }
+          $iQuery->where(FacilityLimit::of('qc.testing_facility_id'));
           $iQueryStr = $sql->buildSqlString($iQuery);
           $iResult = $dbAdapter->query($iQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
 
@@ -1005,9 +991,7 @@ class QualityCheckTable extends AbstractTableGateway
                $sQuery = $sQuery->where(array('qc.testing_facility_id' => $parameters['testingFacility']));
           }
 
-          if ($this->sessionLogin->facilityMap != null) {
-               $sQuery = $sQuery->where('qc.testing_facility_id IN (' . $this->sessionLogin->facilityMap . ')');
-          }
+          $sQuery->where(FacilityLimit::of('qc.testing_facility_id'));
 
           $sQueryStr = $sql->buildSqlString($sQuery);
           //echo $sQueryStr;die;
@@ -1074,9 +1058,7 @@ class QualityCheckTable extends AbstractTableGateway
           }
 
 
-          if ($this->sessionLogin->facilityMap != null) {
-               $sQuery = $sQuery->where('(facility_id IN (' . $this->sessionLogin->facilityMap . ') OR testing_facility_id IN (' . $this->sessionLogin->facilityMap . '))');
-          }
+          $sQuery->where(FacilityLimit::of('qc.facility_id', 'qc.testing_facility_id'));
 
           $sQueryStr = $sql->buildSqlString($sQuery);
           //echo $sQueryStr;die;
@@ -1217,6 +1199,8 @@ class QualityCheckTable extends AbstractTableGateway
                $sQuery->where($sWhere);
           }
 
+          $sQuery->where(FacilityLimit::of('qc.testing_facility_id'));
+
           if (!empty($sOrder)) {
                $sQuery->order($sOrder);
           }
@@ -1242,6 +1226,7 @@ class QualityCheckTable extends AbstractTableGateway
           /* Total data set length */
           $iQuery = $sql->select()->from(array('qc' => 'quality_check_test'))
                ->join(array('ft' => 'facilities'), 'ft.facility_id = qc.testing_facility_id', array('facility_name'))
+               ->where(FacilityLimit::of('qc.testing_facility_id'))
                ->group(new Expression("tester_name,facility_name"));
 
           $iQueryStr = $sql->buildSqlString($iQuery);

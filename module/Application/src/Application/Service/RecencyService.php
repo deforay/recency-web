@@ -776,11 +776,12 @@ class RecencyService
                 $sheetData = $objPHPExcel->getActiveSheet()->toArray(null, true, true, true);
                 $count = count($sheetData);
                 $common = new CommonService();
+                $skipped = 0;
                 for ($i = 2; $i <= $count; ++$i) {
                     $sampleId = $sheetData[$i]['A'];
                     if (isset($sheetData[$i]['A']) && trim($sheetData[$i]['A']) != '') {
                         $cQuery = $sql->select()->from('recency')->columns(array('recency_id'))
-                            ->where(array('sample_id' => $sampleId));
+                            ->where(['sample_id' => $sampleId, ...FacilityLimit::of('facility_id', 'testing_facility_id')]);
                         $fQuery = $sql->buildSqlString($cQuery);
                         $fResult = $dbAdapter->query($fQuery, $dbAdapter::QUERY_MODE_EXECUTE)->current();
                         if (isset($fResult['recency_id'])) {
@@ -797,12 +798,18 @@ class RecencyService
                             $resourceName           = 'Upload VL Result ';
                             $eventLogDb             = $this->sm->get('EventLogTable');
                             $eventLogDb->addEventLog($subject, $eventType, $action, $resourceName);
+                        } else {
+                            $skipped++;
                         }
                     }
                 }
                 unlink(UPLOAD_PATH . DIRECTORY_SEPARATOR . $fileName);
                 $container = new Container('alert');
                 $container->alertMsg = 'The viral load results are uploaded.';
+                if ($skipped > 0) {
+                    $container->alertMsg = 'Rows without a sample in your facilities: ' . $skipped . '. The other viral load results are uploaded.';
+                    $container->alertType = 'err';
+                }
             }
         }
     }
