@@ -1400,29 +1400,28 @@ class RecencyTable extends AbstractTableGateway
 
     public function updateVlSampleResult($params)
     {
-        //\Zend\Debug\Debug::dump($params);die;
         $logincontainer = new Container('credo');
         $common = new CommonService();
-        $sampleVlResult = explode(",", $params['vlResult']);
-        $sampleVlResultId = explode(",", $params['vlResultRowId']);
-        $dataOutcome = explode(",", $params['vlDataOutCome']);
         $skipped = 0;
 
-        foreach ($sampleVlResult as $key => $result) {
-            $recencyId = str_replace('vlResultOption', '', $sampleVlResultId[$key]);
-            if ($recencyId === '') {
-                continue; // The page also sends its separator lines
-            }
+        // Fails for any other format, so that the page never reports results as saved when they are not
+        foreach (json_decode((string) $params['results'], true, 4, JSON_THROW_ON_ERROR) as $row) {
+            $recencyId = (int) $row['recencyId'];
+            $result = (string) $row['vlResult'];
             if (!$this->fetchRecencyDetailsById($recencyId)) {
                 $skipped++; // Not a sample of this user
                 continue;
             }
 
-            $data = array(
+            $date = ['vl_test_date' => $row['vlTestDate'] != '' ? $common->dbDateFormat($row['vlTestDate']) : null];
+            if ($result === '') {
+                $this->update($date, $this->ownSamples($recencyId)); // Only the date changed
+                continue;
+            }
+            $data = $date + [
                 'vl_result' => $result,
-                'vl_test_date' => $common->dbDateFormat($params['vlTestDate'][$key]),
                 'vl_result_entry_date' => date('Y-m-d H:i:s'),
-            );
+            ];
 
             if (in_array(strtolower($result), $this->vlFailOptionArray)) {
                 $data['final_outcome'] = 'Inconclusive';

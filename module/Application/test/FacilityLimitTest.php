@@ -104,14 +104,31 @@ final class FacilityLimitTest extends TestCase
     {
         $table = new RecencyTable($this->db);
         self::assertSame(0, $table->updateRecencyDetails(['recencyId' => '3']));
-        $skipped = $table->updateVlSampleResult([
-            'vlResult' => '10,20,30,',
-            'vlResultRowId' => 'vlResultOption1,vlResultOption2,vlResultOption3,',
-            'vlDataOutCome' => '',
-            'vlTestDate' => ['01-Dec-2026', '01-Dec-2026', '01-Dec-2026', ''],
-        ]);
+        $skipped = $table->updateVlSampleResult(['results' => json_encode([
+            ['recencyId' => '1', 'vlResult' => '10', 'vlTestDate' => '01-Dec-2026'],
+            ['recencyId' => '2', 'vlResult' => '20', 'vlTestDate' => ''],
+            ['recencyId' => '3', 'vlResult' => '30', 'vlTestDate' => '03-Dec-2026'],
+        ])]);
         self::assertSame(1, $skipped);
         self::assertSame(['10', '20', null], $this->column('SELECT vl_result FROM recency ORDER BY recency_id'));
+        self::assertSame(['2026-12-01', null, null], $this->column('SELECT vl_test_date FROM recency ORDER BY recency_id'));
+    }
+
+    public function testANewTestDateDoesNotChangeTheResult(): void
+    {
+        $this->db->query("UPDATE recency SET vl_result = '&lt; 20', final_outcome = 'Long Term', vl_result_entry_date = 'old'", Adapter::QUERY_MODE_EXECUTE);
+        (new RecencyTable($this->db))->updateVlSampleResult(['results' => json_encode([
+            ['recencyId' => '1', 'vlResult' => '', 'vlTestDate' => '05-Dec-2026'],
+            ['recencyId' => '2', 'vlResult' => '', 'vlTestDate' => '06-Dec-2026'],
+        ])]);
+        self::assertSame(['2026-12-05', '2026-12-06', null], $this->column('SELECT vl_test_date FROM recency ORDER BY recency_id'));
+        self::assertSame(['&lt; 20|Long Term|old'], $this->column("SELECT DISTINCT vl_result || '|' || final_outcome || '|' || vl_result_entry_date FROM recency"));
+    }
+
+    public function testAnOldPageDoesNotReportItsResultsAsSaved(): void
+    {
+        $this->expectException(\JsonException::class);
+        (new RecencyTable($this->db))->updateVlSampleResult(new \Laminas\Stdlib\Parameters(['vlResult' => '10', 'vlResultRowId' => '1']));
     }
 
     public function testOnlyOwnQualityChecksAreInReach(): void

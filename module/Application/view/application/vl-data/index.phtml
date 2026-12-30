@@ -86,9 +86,6 @@ $acl=$this->layout()->acl;
                 <div id="recencyData">
 
                 </div>
-                <input type="hidden" name="vlEnteredDataResult" id="vlEnteredDataResult" />
-                <input type="hidden" name="vlEnteredDataId" id="vlEnteredDataId" />
-                <input type="hidden" name="vlDataOutCome" id="vlDataOutCome" />
             </div>
         </div>
     </div>
@@ -216,50 +213,46 @@ $acl=$this->layout()->acl;
             });
     }*/
 
-    function getVlResult() {
-        var vlResultAry = [];
-        var vlResultIdAry = [];
-        var vlDataOutcome = [];
-        $(".vlResultData").each(function() {
-            if (this.value != '') {
-                //vlDataOutcome.push($(this).attr('data-term-outcome'));
-                vlResultAry.push(this.value);
-                vlResultIdAry.push(this.id);
-                $("#vlResultOption" + this.id).val('');
+    // One entry for each changed row, with its own sample ID, result and date.
+    // The result is empty when only the date changed.
+    // The table API also finds the rows on the other pages of the table.
+    function changedVlResults() {
+        return $('#sampleData').DataTable().$('.vlResultData').map(function() {
+            var row = $(this).closest('tr');
+            var date = row.find('.vlTestDate');
+            var result = this.value || row.find('select.vlResultOption').val();
+            if (result === $(this).attr('data-result')) {
+                result = '';
             }
-        });
-        $(".vlResultOption").each(function() {
-            if (this.value != '') {
-                vlResultAry.push(this.value);
-                vlResultIdAry.push(this.id);
+            if (result || date.val() !== date.attr('data-saved')) {
+                return {
+                    recencyId: this.id,
+                    vlResult: result,
+                    vlTestDate: date.val()
+                };
             }
-        });
-        $("#vlEnteredDataResult").val(vlResultAry.join());
-        $("#vlEnteredDataId").val(vlResultIdAry.join());
-        //$("#vlDataOutCome").val(vlDataOutcome.join());
-        if ($("#vlEnteredDataId").val() != '') {
-            $(".saveResult").css("pointer-events", "auto");
-        } else {
-            $(".saveResult").css("pointer-events", "none");
-        }
+        }).get();
     }
 
+    $('#recencyData').on('change', '.vlResultData, .vlResultOption, .vlTestDate', function() {
+        var row = $(this).closest('tr');
+        if (this.value !== '' && $(this).is('.vlResultData')) {
+            row.find('select.vlResultOption').val('');
+        } else if (this.value !== '' && $(this).is('.vlResultOption')) {
+            row.find('.vlResultData').val('');
+        }
+        $('.saveResult').css('pointer-events', changedVlResults().length > 0 ? 'auto' : 'none');
+    });
+
     function updateVlResult() {
-        var confrm = confirm("Save the viral load results?");
-        var vlTestDate = $("input[name='vlTestDate[]']").map(function() {
-            return this.value;
-        }).get();
-        var recencyId = $("input[name='recencyId[]']").map(function() {
-            return this.value;
-        }).get();
-        if (confrm) {
+        var results = changedVlResults();
+        var withoutDate = results.filter(function(row) {
+            return row.vlResult && row.vlTestDate === '';
+        }).length;
+        if (confirm((withoutDate > 0 ? 'Results without a test date: ' + withoutDate + '. ' : '') + 'Save the viral load results?')) {
             $.blockUI();
             $.post("<?php echo $this->url('vl-data', array('action' => 'update-vl-sample-result')); ?>", {
-                    vlResult: $("#vlEnteredDataResult").val(),
-                    vlResultRowId: $("#vlEnteredDataId").val(),
-                    vlDataOutCome: $("#vlDataOutCome").val(),
-                    vlTestDate: vlTestDate,
-                    recencyId: recencyId
+                    results: JSON.stringify(results) // PHP drops fields above its limit of 1000
                 },
                 function(data) {
                     var skipped = parseInt(data, 10);
@@ -280,11 +273,6 @@ $acl=$this->layout()->acl;
         $("#vlResultOption" + id).prev().show();
         $("#vlResultOption" + id).show();
         $("#vlTestDate" + id).show();
-    }
-
-    function updateVlResultFields(id) {
-        $("#" + id).val('');
-        getVlResult();
     }
 
     function checkProvince(){
