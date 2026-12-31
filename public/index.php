@@ -16,6 +16,14 @@ if (php_sapi_name() === 'cli-server') {
     unset($path);
 }
 
+// Scripts cannot read the session cookie, and other sites cannot send it with a form.
+// On an HTTPS site it never goes over plain HTTP. An ID that the server did not make
+// is refused.
+ini_set('session.cookie_httponly', '1');
+ini_set('session.cookie_samesite', 'Lax');
+ini_set('session.cookie_secure', ($_SERVER['HTTPS'] ?? 'off') === 'off' ? '0' : '1');
+ini_set('session.use_strict_mode', '1');
+
 // Setup autoloading
 include __DIR__ . '/../vendor/autoload.php';
 

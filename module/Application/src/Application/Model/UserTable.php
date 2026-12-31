@@ -9,6 +9,7 @@ use Laminas\Session\Container;
 use Laminas\Db\Adapter\Adapter;
 use Application\Service\CommonService;
 use Application\Service\InteLisLogin;
+use Application\Service\SignInLimit;
 use Laminas\Db\TableGateway\AbstractTableGateway;
 use Application\Service\FacilityLimit;
 
@@ -19,6 +20,7 @@ class UserTable extends AbstractTableGateway
     private const OFFLINE_DAYS = 7;
     /** An admin moved the user back to Recency, so the user stays there. */
     private const NEVER_ASK = 'never';
+    private const LOCKED = 'Too many failed sign-ins. Try again in 15 minutes.';
     private const NO_OFFLINE_PASSWORD = ['intelis_password' => null, 'intelis_verified_at' => null];
 
     protected $table = 'users';
@@ -41,7 +43,22 @@ class UserTable extends AbstractTableGateway
      * Checks a password in InteLIS or in Recency, as password_source says.
      * Returns null when it is right, or the message for the user.
      */
-    private function passwordError($userRow, string $password, array $configResult): ?string
+    private function passwordError($userRow, string $login, string $password, array $configResult): ?string
+    {
+        $limit = $userRow
+            ? SignInLimit::forUser($this->adapter, $userRow['user_id'])
+            : SignInLimit::forUnknownLogin($this->adapter, $login);
+        if (!$limit->start()) {
+            return self::LOCKED;
+        }
+        $error = $this->checkPassword($userRow, $password, $configResult, $limit);
+        if ($error === null) {
+            $limit->clear();
+        }
+        return $error;
+    }
+
+    private function checkPassword($userRow, string $password, array $configResult, SignInLimit $limit): ?string
     {
         $wrong = 'The email address or password is incorrect.';
         if (!$userRow) {
@@ -76,14 +93,21 @@ class UserTable extends AbstractTableGateway
                         ]
                     ) > 0 ? null : $wrong;
                 case InteLisLogin::LOCKED:
-                    return 'Too many failed sign-ins. Try again in 15 minutes.';
+                    $limit->takeBack();
+                    return self::LOCKED;
                 case InteLisLogin::RESET:
+                    $limit->takeBack();
                     return 'Sign in to InteLIS and set a new password first. Then sign in here with it.';
                 case InteLisLogin::BUSY:
+                    $limit->takeBack();
                     return 'Too many sign-ins at the moment. Try again in a minute.';
                 case InteLisLogin::UNAVAILABLE:
                     $recent = date('Y-m-d H:i:s', strtotime('-' . self::OFFLINE_DAYS . ' days'));
-                    return $isLastPassword && (string) $userRow['intelis_verified_at'] >= $recent ? null : 'InteLIS cannot be reached to check your password. Try again later.';
+                    $worksOffline = (string) $userRow['intelis_verified_at'] >= $recent;
+                    if (!$worksOffline) {
+                        $limit->takeBack(); // No password works now, so this was no guess
+                    }
+                    return $isLastPassword && $worksOffline ? null : 'InteLIS cannot be reached to check your password. Try again later.';
                 default:
                     return $wrong;
             }
@@ -224,7 +248,7 @@ class UserTable extends AbstractTableGateway
             // authenticates the password only, not the email in u, so a cross-login
             // must never be trusted on its own: a valid token with another user's
             // email would sign in as that user.
-            $error = $this->passwordError($userRow, $params['loginPassword'], $configResult);
+            $error = $this->passwordError($userRow, $params['userName'], $params['loginPassword'], $configResult);
             if ($error !== null) {
                 $userLoginHistoryDb->addUserLoginHistory($params, 'failed');
                 $alertContainer->alertMsg = $error;
@@ -571,9 +595,12 @@ class UserTable extends AbstractTableGateway
             if ($data['password_source'] !== $before['password_source']) {
                 $data['intelis_asked'] = $data['password_source'] === 'recency' ? self::NEVER_ASK : null;
             }
-            $data += $this->newPassword($params, $data['password_source']);
-            $this->update($data, array('user_id' => base64_decode($params['userId'])));
+            $newPassword = $this->newPassword($params, $data['password_source']);
+            $this->update($data + $newPassword, array('user_id' => base64_decode($params['userId'])));
             $lastInsertedId = base64_decode($params['userId']);
+            if ($newPassword !== []) {
+                SignInLimit::forUser($this->adapter, $lastInsertedId)->clear();
+            }
 
             $mapDb->delete("user_id=" . $lastInsertedId);
             if ($params['selectedMapFacility'] != '') {
@@ -602,7 +629,7 @@ class UserTable extends AbstractTableGateway
             $sQuery = $sql->select()->from(array('u' => 'users'))->where(array('email' => $params['email']));
             $sQueryStr = $sql->buildSqlString($sQuery);
             $userRow = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
-            $error = $this->passwordError($userRow, $params['password'], $configResult);
+            $error = $this->passwordError($userRow, $params['email'], $params['password'], $configResult);
             if ($error !== null) {
                 return ['status' => 'fail', 'message' => $error];
             }

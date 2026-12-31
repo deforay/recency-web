@@ -35,6 +35,7 @@ final class SignInTest extends TestCase
         $this->db->query('CREATE TABLE users (user_id INTEGER, user_name, email, status, server_password, hash_algorithm,
             password_source, intelis_password, intelis_verified_at, intelis_asked, auth_token, secret_key, qc_sync_in_days, web_access,
             role_id, alt_email, mobile, alt_mobile, job_responsibility, comments)', Adapter::QUERY_MODE_EXECUTE);
+        $this->db->query('CREATE TABLE sign_in_failures (account PRIMARY KEY, attempts INTEGER, last_attempt_at)', Adapter::QUERY_MODE_EXECUTE);
         $this->db->query('CREATE TABLE roles (role_id INTEGER, role_code)', Adapter::QUERY_MODE_EXECUTE);
         $this->db->query("INSERT INTO roles VALUES (1, 'admin'), (6, 'remote_order_user')", Adapter::QUERY_MODE_EXECUTE);
         $this->db->query('CREATE TABLE global_config (global_name, global_value)', Adapter::QUERY_MODE_EXECUTE);
@@ -312,6 +313,81 @@ final class SignInTest extends TestCase
         self::assertStringContainsString('incorrect', $this->signIn('other'));
         self::assertSame('success', $this->signIn('saved', new Response(500)));
         self::assertTrue(password_verify('saved', $this->saved('server_password')));
+    }
+
+    private const LOCKED = 'Too many failed sign-ins. Try again in 15 minutes.';
+
+    public function testFiveWrongPasswordsLockTheAccountForFifteenMinutes(): void
+    {
+        $this->user('recency', 'phb', password_hash('saved', PASSWORD_BCRYPT));
+        for ($i = 0; $i < 5; $i++) {
+            self::assertStringContainsString('incorrect', $this->signIn("guess $i"));
+        }
+        self::assertSame(self::LOCKED, $this->signIn('saved', new Response(500)));
+
+        $this->attemptsWere('-14 minutes');
+        self::assertSame(self::LOCKED, $this->signIn('saved', new Response(500)), 'an attempt during the lock does not end it');
+        $this->attemptsWere('-16 minutes');
+        self::assertSame('success', $this->signIn('saved', new Response(500)));
+    }
+
+    private function attemptsWere(string $time): void
+    {
+        $this->db->query('UPDATE sign_in_failures SET last_attempt_at = ?', [date('Y-m-d H:i:s', strtotime($time))]);
+    }
+
+    public function testARightPasswordStartsTheCountAgain(): void
+    {
+        $this->user('recency', 'phb', password_hash('saved', PASSWORD_BCRYPT));
+        for ($round = 0; $round < 2; $round++) {
+            for ($i = 0; $i < 4; $i++) {
+                $this->signIn('guess');
+            }
+            self::assertSame('success', $this->signIn('saved', new Response(500)));
+        }
+    }
+
+    public function testAnUnknownLoginIsLockedInTheSameWay(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            self::assertStringContainsString('incorrect', $this->signIn('guess'));
+        }
+        self::assertSame(self::LOCKED, $this->signIn('guess'));
+    }
+
+    public function testInteLisIsNotAskedForALockedAccount(): void
+    {
+        $this->user('intelis', 'phb', password_hash('saved', PASSWORD_BCRYPT), date('Y-m-d H:i:s'));
+        // During an outage the saved password works, so each guess counts
+        for ($i = 0; $i < 5; $i++) {
+            self::assertStringContainsString('cannot be reached', $this->signIn('guess', new Response(500)));
+        }
+        self::assertSame(self::LOCKED, $this->signIn('saved', self::answer(['verified' => true])));
+        self::assertCount(5, $this->sent);
+    }
+
+    public function testAnAnswerThatIsNoWrongPasswordDoesNotLock(): void
+    {
+        $this->user('intelis', 'phb', password_hash('saved', PASSWORD_BCRYPT), date('Y-m-d H:i:s', strtotime('-8 days')));
+        foreach ([new Response(500), self::answer(['verified' => false, 'reason' => 'locked']), self::answer([], 429), self::answer(['verified' => false, 'reason' => 'password_reset_required'])] as $answer) {
+            for ($i = 0; $i < 5; $i++) {
+                self::assertNotSame('success', $this->signIn('right', clone $answer));
+            }
+            self::assertCount(5, $this->sent, 'InteLIS is asked each time');
+            $this->sent = [];
+        }
+        self::assertSame('success', $this->signIn('right', self::answer(['verified' => true])));
+    }
+
+    public function testANewPasswordFromAnAdminEndsTheLock(): void
+    {
+        $this->db->query('CREATE TABLE user_facility_map (user_id, facility_id)', Adapter::QUERY_MODE_EXECUTE);
+        $this->user('recency', 'phb', password_hash('saved', PASSWORD_BCRYPT));
+        for ($i = 0; $i < 5; $i++) {
+            $this->signIn('guess');
+        }
+        (new UserTable($this->db))->updateUserDetails($this->form(['passwordSource' => 'recency', 'servPass' => 'given', 'roleName' => base64_encode('6')]), self::CONFIG);
+        self::assertSame('success', $this->signIn('given', new Response(500)));
     }
 
     public function testAnUnknownKindOfPasswordIsRefused(): void
