@@ -257,8 +257,6 @@ $acl=$this->layout()->acl;
                     var skipped = parseInt(data, 10);
                     if (skipped > 0) {
                         alert('Results not saved, because the sample is not in your facilities: ' + skipped + '. The other results are saved.', 'err');
-                    } else {
-                        alert('The viral load results are saved.');
                     }
                     searchData();
                 });

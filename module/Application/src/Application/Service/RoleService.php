@@ -3,7 +3,6 @@ namespace Application\Service;
 
 use Exception;
 use Laminas\Db\Sql\Sql;
-use Laminas\Session\Container;
 
 class RoleService {
 
@@ -33,8 +32,6 @@ class RoleService {
             if($result > 0){
                 $adapter->commit();
                 $roleDb->mapRolePrivilege($params);
-                $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'The role is added.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'Role details-add';
@@ -43,11 +40,14 @@ class RoleService {
                 $eventLogDb             = $this->sm->get('EventLogTable');
                 $eventLogDb->addEventLog($subject, $eventType, $action, $resourceName);
                 // End Event log
+            } else {
+                SaveProblem::show();
             }
 
         }
         catch (Exception $exc) {
             $adapter->rollBack();
+            SaveProblem::show();
             error_log($exc->getMessage());
             error_log($exc->getTraceAsString());
         }
@@ -70,12 +70,13 @@ class RoleService {
             if($result>0){
              $adapter->commit();
              $roleDb->mapRolePrivilege($params);
-             $alertContainer = new Container('alert');
-             $alertContainer->alertMsg = 'The role is saved.';
+            } else {
+                SaveProblem::show();
             }
         }
         catch (Exception $exc) {
             $adapter->rollBack();
+            SaveProblem::show();
             error_log($exc->getMessage());
             error_log($exc->getTraceAsString());
         }

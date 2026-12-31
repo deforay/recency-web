@@ -4,7 +4,6 @@ namespace Application\Service;
 
 use Exception;
 use Laminas\Db\Sql\Sql;
-use Laminas\Session\Container;
 
 class SettingsService
 {
@@ -37,8 +36,6 @@ class SettingsService
             $result = $settingsDb->addSettingsDetails($params);
             if ($result > 0) {
                 $adapter->commit();
-                $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'The test kit is added.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'Settings details-add';
@@ -47,9 +44,12 @@ class SettingsService
                 $eventLogDb             = $this->sm->get('EventLogTable');
                 $eventLogDb->addEventLog($subject, $eventType, $action, $resourceName);
                 // End Event log
+            } else {
+                SaveProblem::show();
             }
         } catch (Exception $exc) {
             $adapter->rollBack();
+            SaveProblem::show();
             error_log($exc->getMessage());
             error_log($exc->getTraceAsString());
         }
@@ -77,8 +77,6 @@ class SettingsService
             if ($result > 0) {
                 $adapter->commit();
 
-                $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'The test kit is saved.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'Settings details-edit';
@@ -87,9 +85,12 @@ class SettingsService
                 $eventLogDb             = $this->sm->get('EventLogTable');
                 $eventLogDb->addEventLog($subject, $eventType, $action, $resourceName);
                 // End Event log
+            } else {
+                SaveProblem::show();
             }
         } catch (Exception $exc) {
             $adapter->rollBack();
+            SaveProblem::show();
             error_log($exc->getMessage());
             error_log($exc->getTraceAsString());
         }
@@ -125,8 +126,6 @@ class SettingsService
             $result = $settingsQcSampleDb->addSampleSettingsDetails($params);
             if ($result > 0) {
                 $adapter->commit();
-                $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'The QC sample is added.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'Sample details-add';
@@ -135,9 +134,12 @@ class SettingsService
                 $eventLogDb             = $this->sm->get('EventLogTable');
                 $eventLogDb->addEventLog($subject, $eventType, $action, $resourceName);
                 // End Event log
+            } else {
+                SaveProblem::show();
             }
         } catch (Exception $exc) {
             $adapter->rollBack();
+            SaveProblem::show();
             error_log($exc->getMessage());
             error_log($exc->getTraceAsString());
         }
@@ -153,8 +155,6 @@ class SettingsService
             if ($result > 0) {
                 $adapter->commit();
 
-                $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'The QC sample is saved.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'Sample details-edit';
@@ -163,9 +163,12 @@ class SettingsService
                 $eventLogDb             = $this->sm->get('EventLogTable');
                 $eventLogDb->addEventLog($subject, $eventType, $action, $resourceName);
                 // End Event log
+            } else {
+                SaveProblem::show();
             }
         } catch (Exception $exc) {
             $adapter->rollBack();
+            SaveProblem::show();
             error_log($exc->getMessage());
             error_log($exc->getTraceAsString());
         }

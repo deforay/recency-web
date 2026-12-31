@@ -3,7 +3,6 @@ namespace Application\Service;
 
 use Exception;
 use Laminas\Db\Sql\Sql;
-use Laminas\Session\Container;
 
 class CityService {
 
@@ -33,8 +32,6 @@ class CityService {
             $result = $cityDb->addCityDetails($params);
             if($result > 0){
                 $adapter->commit();
-                $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'The city is added.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'City details-add';
@@ -43,11 +40,14 @@ class CityService {
                 $eventLogDb             = $this->sm->get('EventLogTable');
                 $eventLogDb->addEventLog($subject, $eventType, $action, $resourceName);
                 // End Event log
+            } else {
+                SaveProblem::show();
             }
 
         }
         catch (Exception $exc) {
             $adapter->rollBack();
+            SaveProblem::show();
             error_log($exc->getMessage());
             error_log($exc->getTraceAsString());
         }
@@ -67,8 +67,6 @@ class CityService {
             $result = $cityDb->updateCityDetails($params);
             if($result > 0){
                 $adapter->commit();
-                $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'The city is saved.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'City details-edit';
@@ -77,10 +75,13 @@ class CityService {
                 $eventLogDb             = $this->sm->get('EventLogTable');
                 $eventLogDb->addEventLog($subject, $eventType, $action, $resourceName);
                 // End Event log
+            } else {
+                SaveProblem::show();
             }
         }
         catch (Exception $exc) {
             $adapter->rollBack();
+            SaveProblem::show();
             error_log($exc->getMessage());
             error_log($exc->getTraceAsString());
         }

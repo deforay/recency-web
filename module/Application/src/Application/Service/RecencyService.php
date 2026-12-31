@@ -52,8 +52,6 @@ class RecencyService
             $result = $recencyDb->addRecencyDetails($params);
             if ($result > 0) {
                 $adapter->commit();
-                $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'The recency sample is added.';
                 // Add event log
                 $subject                = $result;
                 $eventType              = 'Recency details-add';
@@ -61,9 +59,12 @@ class RecencyService
                 $resourceName           = 'Recency Details ';
                 $eventLogDb             = $this->sm->get('EventLogTable');
                 $eventLogDb->addEventLog($subject, $eventType, $action, $resourceName);
+            } else {
+                SaveProblem::show();
             }
         } catch (Exception $exc) {
             $adapter->rollBack();
+            SaveProblem::show();
             error_log($exc->getMessage());
             error_log($exc->getTraceAsString());
         }
@@ -103,11 +104,12 @@ class RecencyService
                 $eventLogDb             = $this->sm->get('EventLogTable');
                 $eventLogDb->addEventLog($subject, $eventType, $action, $resourceName);
                 // End Event log
-                $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'The recency sample is saved.';
+            } else {
+                SaveProblem::show();
             }
         } catch (Exception $exc) {
             $adapter->rollBack();
+            SaveProblem::show();
             error_log($exc->getMessage());
             error_log($exc->getTraceAsString());
         }
@@ -741,9 +743,12 @@ class RecencyService
                 $adapter->commit();
                 $alertContainer = new Container('alert');
                 $alertContainer->alertMsg = 'The email is sent.';
+            } else {
+                SaveProblem::show('The email was not sent. Try again, and contact the administrator if it happens again.');
             }
         } catch (Exception $exc) {
             $adapter->rollBack();
+            SaveProblem::show('The email was not sent. Try again, and contact the administrator if it happens again.');
             error_log($exc->getMessage());
             error_log($exc->getTraceAsString());
         }
@@ -772,11 +777,19 @@ class RecencyService
             }
 
             if (!file_exists(UPLOAD_PATH . DIRECTORY_SEPARATOR . $fileName) && move_uploaded_file($_FILES['fileName']['tmp_name'], UPLOAD_PATH . DIRECTORY_SEPARATOR . $fileName)) {
-                $objPHPExcel = IOFactory::load(UPLOAD_PATH . DIRECTORY_SEPARATOR . $fileName);
-                $sheetData = $objPHPExcel->getActiveSheet()->toArray(null, true, true, true);
+                try {
+                    $sheetData = IOFactory::load(UPLOAD_PATH . DIRECTORY_SEPARATOR . $fileName)->getActiveSheet()->toArray(null, true, true, true);
+                } catch (Exception $exc) {
+                    error_log($exc->getMessage());
+                    SaveProblem::show('The file was not uploaded because it cannot be read. Choose an Excel file (.xls or .xlsx).');
+                    return;
+                } finally {
+                    unlink(UPLOAD_PATH . DIRECTORY_SEPARATOR . $fileName);
+                }
                 $count = count($sheetData);
                 $common = new CommonService();
                 $skipped = 0;
+                $saved = 0;
                 for ($i = 2; $i <= $count; ++$i) {
                     $sampleId = $sheetData[$i]['A'];
                     if (isset($sheetData[$i]['A']) && trim($sheetData[$i]['A']) != '') {
@@ -791,6 +804,7 @@ class RecencyService
                                 'upload_result_datetime' => date('Y-m-d h:i:s')
                             );
                             $recencyDb->update($data, array('recency_id' => $fResult['recency_id']));
+                            $saved++;
                             // Add event log
                             $subject                = $fResult['recency_id'];
                             $eventType              = 'Upload VL Result File';
@@ -803,15 +817,16 @@ class RecencyService
                         }
                     }
                 }
-                unlink(UPLOAD_PATH . DIRECTORY_SEPARATOR . $fileName);
-                $container = new Container('alert');
-                $container->alertMsg = 'The viral load results are uploaded.';
                 if ($skipped > 0) {
-                    $container->alertMsg = 'Rows without a sample in your facilities: ' . $skipped . '. The other viral load results are uploaded.';
-                    $container->alertType = 'err';
+                    SaveProblem::show('Rows that were not uploaded because the sample is not in your facilities: ' . $skipped . '.'
+                        . ($saved > 0 ? ' The other results were uploaded.' : ''));
+                } elseif ($saved === 0) {
+                    SaveProblem::show('No results were uploaded because the file has no sample IDs. Enter them in column A, starting in row 2.');
                 }
+                return;
             }
         }
+        SaveProblem::show('The file was not uploaded. Choose an Excel file (.xls or .xlsx).');
     }
 
     public function getLocationBasedFacility($params)

@@ -4,7 +4,6 @@ namespace Application\Service;
 
 use Exception;
 use Laminas\Db\Sql\Sql;
-use Laminas\Session\Container;
 
 class UserService
 {
@@ -51,8 +50,6 @@ class UserService
             if ($result > 0) {
                 $adapter->commit();
 
-                $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'The user is added.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'User details-add';
@@ -61,9 +58,12 @@ class UserService
                 $eventLogDb             = $this->sm->get('EventLogTable');
                 $eventLogDb->addEventLog($subject, $eventType, $action, $resourceName);
                 // End Event log
+            } else {
+                SaveProblem::show();
             }
         } catch (Exception $exc) {
             $adapter->rollBack();
+            SaveProblem::show();
             error_log($exc->getMessage());
             error_log($exc->getTraceAsString());
         }
@@ -85,8 +85,6 @@ class UserService
             $result = $userDb->updateUserDetails($params, $configResult);
             if ($result > 0) {
                 $adapter->commit();
-                $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'The user is saved.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'User details-edit';
@@ -95,9 +93,12 @@ class UserService
                 $eventLogDb             = $this->sm->get('EventLogTable');
                 $eventLogDb->addEventLog($subject, $eventType, $action, $resourceName);
                 // End Event log
+            } else {
+                SaveProblem::show();
             }
         } catch (Exception $exc) {
             $adapter->rollBack();
+            SaveProblem::show();
             error_log($exc->getMessage());
             error_log($exc->getTraceAsString());
         }
@@ -131,8 +132,6 @@ class UserService
             $result = $userDb->updateProfile($params, $configResult);
             if ($result > 0) {
                 $adapter->commit();
-                $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'Your profile is saved.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'Profile details-edit';
@@ -144,6 +143,7 @@ class UserService
             }
         } catch (Exception $exc) {
             $adapter->rollBack();
+            SaveProblem::show();
             error_log($exc->getMessage());
             error_log($exc->getTraceAsString());
         }

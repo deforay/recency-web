@@ -42,8 +42,6 @@ class QualityCheckService
             $result = $qcTestDb->addQualityCheckTestResultDetails($params);
             if ($result > 0) {
                 $adapter->commit();
-                $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'The quality check test is added.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'Quality Check details-add';
@@ -52,9 +50,12 @@ class QualityCheckService
                 $eventLogDb             = $this->sm->get('EventLogTable');
                 $eventLogDb->addEventLog($subject, $eventType, $action, $resourceName);
                 // End Event log
+            } else {
+                SaveProblem::show();
             }
         } catch (Exception $exc) {
             $adapter->rollBack();
+            SaveProblem::show();
             error_log($exc->getMessage());
             error_log($exc->getTraceAsString());
         }
@@ -76,8 +77,6 @@ class QualityCheckService
             if ($result > 0) {
                 $adapter->commit();
 
-                $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'The quality check test is saved.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'Quality Check details-edit';
@@ -89,6 +88,7 @@ class QualityCheckService
             }
         } catch (Exception $exc) {
             $adapter->rollBack();
+            SaveProblem::show();
             error_log($exc->getMessage());
             error_log($exc->getTraceAsString());
         }

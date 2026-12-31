@@ -4,7 +4,6 @@ namespace Application\Service;
 
 use Exception;
 use Laminas\Db\Sql\Sql;
-use Laminas\Session\Container;
 
 class ManifestsService
 {
@@ -40,8 +39,6 @@ class ManifestsService
             if ($result !== false) {
                 $adapter->commit();
 
-                $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'The manifest is added.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'manifest-add';
@@ -50,9 +47,12 @@ class ManifestsService
                 $eventLogDb             = $this->sm->get('EventLogTable');
                 $eventLogDb->addEventLog($subject, $eventType, $action, $resourceName);
                 // End Event log
+            } else {
+                SaveProblem::show();
             }
         } catch (Exception $exc) {
             $adapter->rollBack();
+            SaveProblem::show();
             error_log($exc->getMessage());
             error_log($exc->getTraceAsString());
         }
@@ -73,8 +73,6 @@ class ManifestsService
             $result = $manifestDb->updateManifest($params);
             if ($result != false) {
                 $adapter->commit();
-                $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'The manifest is saved.';
                 // Add Event log
                 $subject                = $result;
                 $eventType              = 'manifest-edit';
@@ -83,9 +81,12 @@ class ManifestsService
                 $eventLogDb             = $this->sm->get('EventLogTable');
                 $eventLogDb->addEventLog($subject, $eventType, $action, $resourceName);
                 // End Event log
+            } else {
+                SaveProblem::show();
             }
         } catch (Exception $exc) {
             $adapter->rollBack();
+            SaveProblem::show();
             error_log($exc->getMessage());
             error_log($exc->getTraceAsString());
         }

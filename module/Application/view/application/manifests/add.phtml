@@ -56,7 +56,7 @@ $sessionLogin = new Container('credo');
                     <div class="form-group row">
                         <label class="col-sm-2 col-form-label" for="manifestCode">Manifest Code<span class="mandatory">*</span></label>
                         <div class="col-sm-7">
-                            <input type="text" class="form-control isRequired" id="manifestCode" readonly="readonly" name="manifestCode" placeholder="Manifest Code" title="The manifest has no code. Load the page again." value="<?php echo $this->escapeHtml($manifestCode); ?>">
+                            <input type="text" class="form-control isRequired" id="manifestCode" readonly="readonly" name="manifestCode" placeholder="Manifest Code" title="The manifest code is missing. Reload the page." value="<?php echo $this->escapeHtml($manifestCode); ?>">
                         </div>
                     </div>
                     <div class="form-group row">

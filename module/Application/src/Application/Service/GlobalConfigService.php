@@ -3,7 +3,6 @@ namespace Application\Service;
 
 use Exception;
 use Laminas\Db\Sql\Sql;
-use Laminas\Session\Container;
 
 class GlobalConfigService {
 
@@ -49,8 +48,6 @@ class GlobalConfigService {
             $result = $globalConfigDb->updateGlobalConfigDetails($params);
             if($result > 0){
                 $adapter->commit();
-                $alertContainer = new Container('alert');
-                $alertContainer->alertMsg = 'The configuration is saved.';
                  // Add Event log
                  $subject                = $result;
                  $eventType              = 'Global Config details-edit';
@@ -59,10 +56,13 @@ class GlobalConfigService {
                  $eventLogDb             = $this->sm->get('EventLogTable');
                  $eventLogDb->addEventLog($subject, $eventType, $action, $resourceName);
                  // End Event log
+            } else {
+                SaveProblem::show();
             }
         }
         catch (Exception $exc) {
             $adapter->rollBack();
+            SaveProblem::show();
             error_log($exc->getMessage());
             error_log($exc->getTraceAsString());
         }

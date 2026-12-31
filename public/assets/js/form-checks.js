@@ -40,7 +40,7 @@
   /** Gives a field its own check: check(value) returns a message, or '' when the value is fine. */
   window.addFieldCheck = function (field, check) { field.ownCheck = check; };
 
-  /** The same, and shows the result at once. */
+  /** Does the same as addFieldCheck, and shows the result immediately. */
   window.showFieldCheck = function (field, check) {
     addFieldCheck(field, check);
     var validator = new Litmus.Validator(field.form, deforayValidator.defaults);
@@ -52,7 +52,7 @@
   window.showFieldMessage = function (field, message) {
     var validator = new Litmus.Validator(field.form, deforayValidator.defaults);
     watch(validator);
-    // After the checks of the event that brought us here, because they remove it
+    // Wait until the other checks of this event finish, because they would remove the message
     setTimeout(function () { validator.showErrors([{ element: field, message: message }]); }, 50);
   };
 
@@ -96,7 +96,7 @@
       $.unblockUI();
       // The layout has a message for these two
       if (response.status !== 401 && response.status !== 403) {
-        alert('Not saved. The server could not check whether this name already exists. Try again.', 'err');
+        alert('Your changes were not saved because the server could not check for duplicates. Try again.', 'err');
       }
     });
   };
