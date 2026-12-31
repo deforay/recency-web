@@ -29,6 +29,7 @@ use Application\Model\FacilitiesTable;
 use Application\Service\CommonService;
 use Application\Service\ListRequest;
 use Application\Service\PageAccess;
+use Application\Service\RequestOrigin;
 use Application\Service\SecurityHeaders;
 use Application\Model\SampleTypesTable;
 use Application\Service\RecencyService;
@@ -162,6 +163,11 @@ class Module implements ConfigProviderInterface
         $controller = (string) $e->getRouteMatch()->getParam('controller');
         $isAjax = $request->isXmlHttpRequest();
 
+        // A form or script on another site must not change data in the name of the user
+        if (!$request->isGet() && !$request->isHead() && !RequestOrigin::isOurs($request->getHeaders())) {
+            return $this->refuse($e, $isAjax);
+        }
+
         // Every request needs a signed-in user except the sign-in pages. AJAX
         // requests and /api/* used to skip this check, so anyone sending the
         // X-Requested-With header could read any page or API without signing in.
@@ -215,30 +221,36 @@ class Module implements ConfigProviderInterface
 
 
                 if (!PageAccess::isAllowed($acl, $role, $resource, $privilege)) {
-                    if ($isAjax) {
-                        $response = $e->getResponse();
-                        $response->setStatusCode(403);
-                        return $response;
-                    }
-
-                    /** @var Response $response */
-                    $response = $e->getResponse();
-                    $response->setStatusCode(403);
-                    $response->setContent($this->renderErrorPage($e, 403, 'error/403'));
-                    $response->sendHeaders();
-
-                    // To avoid additional processing
-                    // we can attach a listener for Event Route with a high priority
-                    $stopCallBack = function ($event) use ($response) {
-                        $event->stopPropagation();
-                        return $response;
-                    };
-                    //Attach the "break" as a listener with a high priority
-                    $application->getEventManager()->attach(MvcEvent::EVENT_ROUTE, $stopCallBack, -10000);
-                    return $response;
+                    return $this->refuse($e, $isAjax);
                 }
             }
         }
+    }
+
+    /** Answers 403: a page for the browser, or only the status for a background request */
+    private function refuse(MvcEvent $e, bool $isAjax): Response
+    {
+        if ($isAjax) {
+            $response = $e->getResponse();
+            $response->setStatusCode(403);
+            return $response;
+        }
+
+        /** @var Response $response */
+        $response = $e->getResponse();
+        $response->setStatusCode(403);
+        $response->setContent($this->renderErrorPage($e, 403, 'error/403'));
+        $response->sendHeaders();
+
+        // To avoid additional processing
+        // we can attach a listener for Event Route with a high priority
+        $stopCallBack = function ($event) use ($response) {
+            $event->stopPropagation();
+            return $response;
+        };
+        //Attach the "break" as a listener with a high priority
+        $e->getApplication()->getEventManager()->attach(MvcEvent::EVENT_ROUTE, $stopCallBack, -10000);
+        return $response;
     }
 
     /**
