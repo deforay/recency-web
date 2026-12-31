@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3f584f71f423aba2e7a784dedd25be2e",
+    "content-hash": "ac25a22fafc74a9f3422f19f8a5f8376",
     "packages": [
         {
             "name": "brick/varexporter",

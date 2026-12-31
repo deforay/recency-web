@@ -20,20 +20,15 @@ final class SignInLimit
 
     private TableGateway $table;
 
-    private function __construct(Adapter $adapter, private string $account)
+    /**
+     * The login as typed, for known and unknown accounts. The table compares it in the
+     * same way as users.email, so the answers do not show which accounts exist.
+     */
+    public function __construct(Adapter $adapter, private string $login)
     {
+        // The column is latin1. Another character becomes a question mark, not an error.
+        $this->login = mb_substr(mb_convert_encoding(mb_convert_encoding($login, 'Windows-1252', 'UTF-8'), 'UTF-8', 'Windows-1252'), 0, 255);
         $this->table = new TableGateway('sign_in_failures', $adapter);
-    }
-
-    public static function forUser(Adapter $adapter, int|string $userId): self
-    {
-        return new self($adapter, 'user-' . $userId);
-    }
-
-    /** An unknown login gets the same limit, so the answer does not show which accounts exist. */
-    public static function forUnknownLogin(Adapter $adapter, string $login): self
-    {
-        return new self($adapter, hash('sha256', mb_strtolower(trim($login))));
     }
 
     /** Counts an attempt. Returns false when the account is locked. */
@@ -44,7 +39,7 @@ final class SignInLimit
             return true;
         }
         try {
-            return $this->table->insert(['account' => $this->account, 'attempts' => 1, 'last_attempt_at' => date('Y-m-d H:i:s')]) > 0;
+            return $this->table->insert(['account' => $this->login, 'attempts' => 1, 'last_attempt_at' => date('Y-m-d H:i:s')]) > 0;
         } catch (ExceptionInterface) {
             // Locked, or another request made the row a moment ago
             return $this->count();
@@ -54,20 +49,20 @@ final class SignInLimit
     /** The attempt was no wrong guess, for example because InteLIS did not check the password. */
     public function takeBack(): void
     {
-        $this->table->update(['attempts' => new Expression('attempts - 1')], ['account' => $this->account, 'attempts > 0']);
+        $this->table->update(['attempts' => new Expression('attempts - 1')], ['account' => $this->login, 'attempts > 0']);
     }
 
     /** After a right password, or a new password from an admin. */
     public function clear(): void
     {
-        $this->table->delete(['account' => $this->account]);
+        $this->table->delete(['account' => $this->login]);
     }
 
     private function count(): bool
     {
         return $this->table->update(
             ['attempts' => new Expression('attempts + 1'), 'last_attempt_at' => date('Y-m-d H:i:s')],
-            ['account' => $this->account, 'attempts < ?' => self::ATTEMPTS]
+            ['account' => $this->login, 'attempts < ?' => self::ATTEMPTS]
         ) > 0;
     }
 }

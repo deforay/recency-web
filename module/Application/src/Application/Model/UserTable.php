@@ -45,9 +45,7 @@ class UserTable extends AbstractTableGateway
      */
     private function passwordError($userRow, string $login, string $password, array $configResult): ?string
     {
-        $limit = $userRow
-            ? SignInLimit::forUser($this->adapter, $userRow['user_id'])
-            : SignInLimit::forUnknownLogin($this->adapter, $login);
+        $limit = new SignInLimit($this->adapter, $login);
         if (!$limit->start()) {
             return self::LOCKED;
         }
@@ -599,7 +597,7 @@ class UserTable extends AbstractTableGateway
             $this->update($data + $newPassword, array('user_id' => base64_decode($params['userId'])));
             $lastInsertedId = base64_decode($params['userId']);
             if ($newPassword !== []) {
-                SignInLimit::forUser($this->adapter, $lastInsertedId)->clear();
+                (new SignInLimit($this->adapter, $data['email']))->clear();
             }
 
             $mapDb->delete("user_id=" . $lastInsertedId);

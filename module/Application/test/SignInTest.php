@@ -35,7 +35,7 @@ final class SignInTest extends TestCase
         $this->db->query('CREATE TABLE users (user_id INTEGER, user_name, email, status, server_password, hash_algorithm,
             password_source, intelis_password, intelis_verified_at, intelis_asked, auth_token, secret_key, qc_sync_in_days, web_access,
             role_id, alt_email, mobile, alt_mobile, job_responsibility, comments)', Adapter::QUERY_MODE_EXECUTE);
-        $this->db->query('CREATE TABLE sign_in_failures (account PRIMARY KEY, attempts INTEGER, last_attempt_at)', Adapter::QUERY_MODE_EXECUTE);
+        $this->db->query('CREATE TABLE sign_in_failures (account COLLATE NOCASE PRIMARY KEY, attempts INTEGER, last_attempt_at)', Adapter::QUERY_MODE_EXECUTE);
         $this->db->query('CREATE TABLE roles (role_id INTEGER, role_code)', Adapter::QUERY_MODE_EXECUTE);
         $this->db->query("INSERT INTO roles VALUES (1, 'admin'), (6, 'remote_order_user')", Adapter::QUERY_MODE_EXECUTE);
         $this->db->query('CREATE TABLE global_config (global_name, global_value)', Adapter::QUERY_MODE_EXECUTE);
