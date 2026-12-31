@@ -284,8 +284,8 @@ $allFileds2 = json_encode($formFields2);
         </div>
     </div>
 </div>
-<!-- <script type="text/javascript" src="//crlcu.github.io/multiselect/dist/js/multiselect.min.js"></script> -->
-<script src="<?php echo $this->basePath() . '/assets/js/multiselect.min.js'; ?>"></script>
+<script src="<?php echo $this->basePath() . '/assets/js/dualbox.min.js'; ?>"></script>
+<script src="<?php echo $this->basePath() . '/assets/js/two-lists.js'; ?>"></script>
 
 <script type="text/javascript">
     var selVal = [];
@@ -322,52 +322,9 @@ $allFileds2 = json_encode($formFields2);
 
     $(document).ready(function($) {
 
-        $('#search').multiselect({
-            search: {
-                left: '<input type="text" name="q" class="form-control" placeholder="Search..." />',
-                right: '<input type="text" name="q" class="form-control" placeholder="Search..." />',
-            },
-            fireSearch: function(value) {
-                return value.length > 0;
-            },
-            sort: false,
-        });
-
-        $('#search2').multiselect({
-            search: {
-                left: '<input type="text" name="q2" class="form-control" placeholder="Search..." />',
-                right: '<input type="text" name="q2" class="form-control" placeholder="Search..." />',
-            },
-            fireSearch: function(value) {
-                return value.length > 0;
-            },
-            sort: false,
-        });
-
-        $("#search2_rightAll").click(function() {
-            setReqValue();
-        });
-        $("#search2_rightSelected").click(function() {
-            setReqValue();
-        });
-        $("#search2_leftSelected").click(function() {
-            setReqValue();
-        });
-        $("#search2_leftAll").click(function() {
-            setReqValue();
-        });
-        $("#search_rightAll").click(function() {
-            setReqValue();
-        });
-        $("#search_rightSelected").click(function() {
-            setReqValue();
-        });
-        $("#search_leftSelected").click(function() {
-            setDisplayValue();
-        });
-        $("#search_leftAll").click(function() {
-            setDisplayValue();
-        });
+        // Only a displayed field can be mandatory
+        $('#search').dualbox({ sort: false, afterMoveToRight: setDisplayValue, afterMoveToLeft: setDisplayValue });
+        $('#search2').dualbox({ sort: false, afterMoveToRight: setReqValue, afterMoveToLeft: setReqValue });
 
         setReqValue();
         setDisplayValue();

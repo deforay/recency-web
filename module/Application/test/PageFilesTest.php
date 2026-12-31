@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ApplicationTest;
+
+use PHPUnit\Framework\TestCase;
+
+/** A script from another site can read the patient data on the page. */
+final class PageFilesTest extends TestCase
+{
+    public function testNoPageLoadsScriptsOrStylesFromAnotherSite(): void
+    {
+        $root = dirname(__DIR__, 3);
+        $found = [];
+        foreach (["$root/module/Application/view", "$root/public/assets"] as $folder) {
+            foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($folder, \FilesystemIterator::SKIP_DOTS)) as $file) {
+                $isPage = $file->getExtension() === 'phtml';
+                if (!$isPage && $file->getExtension() !== 'css') {
+                    continue;
+                }
+                $rule = '(?:@import\s*|url\()\s*["\']?(?:https?:)?//[^"\')]*' . ($isPage ? '|<(?:script|link)\b[^>]*\b(?:src|href)\s*=\s*["\']?\s*(?:https?:)?//[^"\'\s>]*' : '');
+                if (preg_match_all("~$rule~i", (string) file_get_contents((string) $file), $tags)) {
+                    $found[] = $file->getFilename() . ': ' . implode(', ', $tags[0]);
+                }
+            }
+        }
+        self::assertSame([], $found);
+    }
+
+    public function testTheFontAndTheLibrariesAreOnOurServer(): void
+    {
+        $public = dirname(__DIR__, 3) . '/public';
+        preg_match_all('/url\(([^)]+)\)/', (string) file_get_contents("$public/assets/fonts/nunito-sans/nunito-sans.css"), $urls);
+        self::assertCount(4, $urls[1]);
+        foreach ([...array_map(static fn ($url) => "fonts/nunito-sans/$url", $urls[1]), 'js/jquery.min.js', 'js/dualbox.min.js', 'js/two-lists.js'] as $file) {
+            self::assertFileExists("$public/assets/$file");
+        }
+    }
+}

@@ -128,18 +128,11 @@ $sessionLogin = new Container('credo');
      </div>
 </div>
 
-<script src="<?php echo $this->basePath() . '/assets/js/multiselect.min.js'; ?>"></script>
+<script src="<?php echo $this->basePath() . '/assets/js/dualbox.min.js'; ?>"></script>
+<script src="<?php echo $this->basePath() . '/assets/js/two-lists.js'; ?>"></script>
 <script type="text/javascript">
      jQuery(document).ready(function($) {
-          $('#search').multiselect({
-               search: {
-                    left: '<input type="text" name="q" class="form-control" placeholder="Search..." />',
-                    right: '<input type="text" name="q" class="form-control" placeholder="Search..." />',
-               },
-               fireSearch: function(value) {
-                    return value.length > 3;
-               }
-          });
+          $('#search').dualbox();
           <?php foreach ($globalConfigResult as $config) {
                ?>
                getLocationDeatils('<?php echo $this->escapeJs($config["global_name"]); ?>');
