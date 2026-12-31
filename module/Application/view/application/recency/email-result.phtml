@@ -166,7 +166,7 @@ $sessionLogin = new Container('credo');
                getFacilityListByLocation(globalName);
           }
           if (path != '') {
-               $.blockUI();
+               BlockBlock.show();
                $.post("/common/" + path, {
                          selectValue: selectValue
                     },
@@ -178,13 +178,13 @@ $sessionLogin = new Container('credo');
                               $("#" + innerId).html(data);
                          }
                          getFacilityListByLocation(globalName);
-                         $.unblockUI();
+                         BlockBlock.hide();
                     });
           }
      }
 
      function getFacilityListByLocation(globalName) {
-          $.blockUI();
+          BlockBlock.show();
           $.post("<?php echo $this->url('facilities', array('action' => 'get-facility-by-location')); ?>", {
                     locationOne: $("#location_one").val(),
                     locationTwo: $("#location_two").val(),
@@ -193,12 +193,12 @@ $sessionLogin = new Container('credo');
                },
                function(data) {
                     $("#facilityId").html('<option value="">-- Select --</option>' + data);
-                    $.unblockUI();
+                    BlockBlock.hide();
                });
      }
 
      function searchData() {
-          $.blockUI();
+          BlockBlock.show();
           $.post("<?php echo $this->url('recency', array('action' => 'email-result-samples')); ?>", {
                locationOne: $("#location_one").val(),
                locationTwo: $("#location_two").val(),
@@ -209,7 +209,7 @@ $sessionLogin = new Container('credo');
                $("#search").html(data);
                $("#search_to").html('');
 
-               $.unblockUI();
+               BlockBlock.hide();
           });
      }
 
@@ -239,7 +239,7 @@ $sessionLogin = new Container('credo');
      function checkProvince(){
           facilityId=$("#facilityId").val();
           if(facilityId!=""){
-               $.blockUI();
+               BlockBlock.show();
                $.post("<?php echo $this->url('common', array('action' => 'get-province-district-id')); ?>", {
                     facilityId: facilityId
                },
@@ -266,7 +266,7 @@ $sessionLogin = new Container('credo');
                               }
                          });
                     //}
-                    $.unblockUI();
+                    BlockBlock.hide();
                });
           }
      }

@@ -66,7 +66,7 @@ final class PageFilesTest extends TestCase
         $public = dirname(__DIR__, 3) . '/public';
         preg_match_all('/url\(([^)]+)\)/', (string) file_get_contents("$public/assets/fonts/nunito-sans/nunito-sans.css"), $urls);
         self::assertCount(4, $urls[1]);
-        foreach ([...array_map(static fn ($url) => "fonts/nunito-sans/$url", $urls[1]), 'js/jquery.min.js', 'js/dualbox.min.js', 'js/two-lists.js', 'js/litmus.legacy.min.js', 'js/form-checks.js', 'js/mentat.min.js', 'css/mentat.css'] as $file) {
+        foreach ([...array_map(static fn ($url) => "fonts/nunito-sans/$url", $urls[1]), 'js/jquery.min.js', 'js/dualbox.min.js', 'js/two-lists.js', 'js/litmus.legacy.min.js', 'js/form-checks.js', 'js/mentat.min.js', 'css/mentat.css', 'js/blockblock.min.js'] as $file) {
             self::assertFileExists("$public/assets/$file");
         }
     }

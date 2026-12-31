@@ -317,7 +317,7 @@ $ageArray = array('15-19', '20-24', '25-29', '30-34', '35-39', '40-44', '45-49',
             }
         }
         if (path != '') {
-            $.blockUI();
+            BlockBlock.show();
             $.post("/common/" + path, {
                     selectValue: selectValue
                 },
@@ -335,7 +335,7 @@ $ageArray = array('15-19', '20-24', '25-29', '30-34', '35-39', '40-44', '45-49',
                     } else {
                         $("#" + innerId).html(data);
                     }
-                    $.unblockUI();
+                    BlockBlock.hide();
                 });
         }
     }
@@ -354,7 +354,7 @@ $ageArray = array('15-19', '20-24', '25-29', '30-34', '35-39', '40-44', '45-49',
     }*/
 
     function getReport() {
-        $.blockUI();
+        BlockBlock.show();
         $.post("<?php echo $this->url('reports', array('action' => 'get-age-wise-infection-report')); ?>", {
             sampleTestedDates: $("#sampleTestedDates").val(),
             locationOne: $("#location_one").val(),
@@ -366,7 +366,7 @@ $ageArray = array('15-19', '20-24', '25-29', '30-34', '35-39', '40-44', '45-49',
             hivRecencyTest: $("#hivRecencyTest").val()
         }, function(data) {
             $('#setModality').html(data);
-            $.unblockUI();
+            BlockBlock.hide();
         });
     }
 
@@ -374,7 +374,7 @@ $ageArray = array('15-19', '20-24', '25-29', '30-34', '35-39', '40-44', '45-49',
         if (searchExecuted === false) {
             searchData();
         }
-        $.blockUI();
+        BlockBlock.show();
         $.post("<?php echo $this->url('reports', array('action' => 'export-modality')); ?>", {
             sampleTestedDates: $("#sampleTestedDates").val(),
             locationOne: $("#location_one").val(),
@@ -385,10 +385,10 @@ $ageArray = array('15-19', '20-24', '25-29', '30-34', '35-39', '40-44', '45-49',
             testingModality: $("#testingModality").val()
         }, function(data) {
             if (data == "" || data == null || data == undefined) {
-                $.unblockUI();
+                BlockBlock.hide();
                 alert('The file could not be created. Try again.', 'err');
             } else {
-                $.unblockUI();
+                BlockBlock.hide();
                 document.location.href = '/temporary/' + data;
             }
         });

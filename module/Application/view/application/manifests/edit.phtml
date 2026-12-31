@@ -137,13 +137,13 @@ $sessionLogin = new Container('credo');
 
     function getSamplesByTestingSite() {
 
-        $.blockUI();
+        BlockBlock.show();
         $.post("<?php echo $this->url('manifests', array('action' => 'get-samples-by-testing-site')); ?>", {
                 testingSite: $("#testingSite").val()
             },
             function(data) {
                 $("#search").html(data);
-                $.unblockUI();
+                BlockBlock.hide();
             });
 
     }

@@ -1460,7 +1460,10 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
 	}
 
 	function getLocationDeatils(globalName, value1, value2, value3, load = null) {
-		var selectValue = document.getElementById(globalName).value;
+		var field = document.getElementById(globalName);
+		// The page removes the fields that the settings hide
+		if (!field) return;
+		var selectValue = field.value;
 		var innerId = '';
 		var path = '';
 		var selectedValue = '';
@@ -1511,7 +1514,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
 			}
 		}
 		if (path != '') {
-			$.blockUI();
+			BlockBlock.show();
 			$.post("/common/" + path, {
 					selectValue: selectValue
 				},
@@ -1539,7 +1542,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
 					if (selectedValue != '') {
 						$("#" + innerId).val(selectedValue);
 					}
-					$.unblockUI();
+					BlockBlock.hide();
 				});
 		}
 	}
@@ -1547,7 +1550,6 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
 	function getLocationDataByFacility() {
 		var facilityId = $("#facilityId").val();
 		if (facilityId != '' && facilityId != 'other') {
-			//$.blockUI();
 			$.post("/recency/get-location-based-facility", {
 					facilityId: facilityId
 				},

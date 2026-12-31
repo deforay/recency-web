@@ -217,7 +217,7 @@ $sessionLogin = new Container('credo');
             getFacilityListByLocation(globalName);
         }
         if (path != '') {
-            $.blockUI();
+            BlockBlock.show();
             $.post("/common/" + path, {
                     selectValue: selectValue
                 },
@@ -229,13 +229,13 @@ $sessionLogin = new Container('credo');
                         $("#" + innerId).html(data);
                     }
                     getFacilityListByLocation(globalName);
-                    $.unblockUI();
+                    BlockBlock.hide();
                 });
         }
     }
 
     function getFacilityListByLocation(globalName) {
-        $.blockUI();
+        BlockBlock.show();
         $.post("<?php echo $this->url('facilities', array('action' => 'get-facility-by-location')); ?>", {
                 locationOne: $("#location_one").val(),
                 locationTwo: $("#location_two").val(),
@@ -244,7 +244,7 @@ $sessionLogin = new Container('credo');
             },
             function(data) {
                 $("#search").html(data);
-                $.unblockUI();
+                BlockBlock.hide();
             });
     }
 </script>

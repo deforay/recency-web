@@ -59,7 +59,12 @@
   /** Asks the server whether another record has this value, and says so under the field. */
   window.checkNameValidation = function (tableName, fieldName, field, fnct, message) {
     var value = field.value;
-    var request = value.trim() ? $.post('/common', { tableName: tableName, fieldName: fieldName, value: value, fnct: fnct }) : null;
+    var request = value.trim() ? $.ajax({
+      type: 'POST',
+      url: '/common',
+      data: { tableName: tableName, fieldName: fieldName, value: value, fnct: fnct },
+      isNameCheck: true
+    }) : null;
     field.nameCheck = request;
     if (request) request.done(function (count) {
       // The user can type another name before the answer arrives
@@ -68,10 +73,29 @@
     });
   };
 
+  // A list that did not load can be empty or old, and a save would store that. saveForm() asks again
+  // for the names, and a role that may not read a list (403) must still be able to save.
+  var failedLists = new Set();
+  $(document).ajaxError(function (event, response, settings) {
+    if (response.statusText === 'abort' || response.status === 403 || settings.isNameCheck) return;
+    failedLists.add(settings.url);
+  }).ajaxSuccess(function (event, response, settings) {
+    failedLists.delete(settings.url);
+  });
+
+  // The Back button can show the page as it was when the form was sent
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) Array.from(document.forms).forEach(function (form) { form.isSaving = false; });
+  });
+
   /** Checks the form and sends it. It asks for the names again and waits for the answers. */
   window.saveForm = function (formId) {
     var form = document.getElementById(formId);
     if (form.isSaving) return;
+    if (failedLists.size) {
+      alert('Your changes were not saved because a list on this page did not load. Reload the page and enter your changes again.', 'err');
+      return;
+    }
     var names = Array.from(form.elements).filter(function (field) {
       return /checkNameValidation/.test(field.getAttribute('onblur'));
     });
@@ -83,17 +107,25 @@
       return;
     }
     form.isSaving = true;
-    $.blockUI();
-    var asked = names.map(function (field) { field.onblur(); return field.value; });
+    BlockBlock.show();
+    var asked = names.map(function (field) {
+      field.onblur();
+      // Tells the layout to leave the message to the code below
+      if (field.nameCheck) field.nameCheck.hasOwnMessage = true;
+      return field.value;
+    });
     $.when.apply($, names.map(function (field) { return field.nameCheck; })).always(function () {
       form.isSaving = false;
     }).done(function () {
       var isSame = names.every(function (field, i) { return field.value === asked[i]; });
-      if (isSame && deforayValidator.init({ formId: formId })) return form.submit();
-      $.unblockUI();
+      if (isSame && deforayValidator.init({ formId: formId })) {
+        form.isSaving = true;
+        return form.submit();
+      }
+      BlockBlock.hide();
       if (!isSame) saveForm(formId);
     }).fail(function (response) {
-      $.unblockUI();
+      BlockBlock.hide();
       // The layout has a message for these two
       if (response.status !== 401 && response.status !== 403) {
         alert('Your changes were not saved because the server could not check for duplicates. Try again.', 'err');

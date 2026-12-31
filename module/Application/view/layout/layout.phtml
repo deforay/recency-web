@@ -178,6 +178,7 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\Monitoring
                --mentat-border: #d8dfed;
                --mentat-text: #495057;
                --mentat-accent: #0665d0;
+               --blockblock-accent: #0665d0;
           }
      </style>
 
@@ -435,16 +436,30 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\Monitoring
      <script src="<?php echo $this->basePath() . '/assets/js/dashmix.app.min.js'; ?>"></script>
      <script src="<?php echo $this->basePath() . '/assets/js/litmus.legacy.min.js'; ?>"></script>
      <script src="<?php echo $this->basePath() . '/assets/js/form-checks.js'; ?>"></script>
-     <script src="<?php echo $this->basePath() . '/assets/js/jquery.blockUI.js'; ?>"></script>
+     <script src="<?php echo $this->basePath() . '/assets/js/blockblock.min.js'; ?>"></script>
      <script>
-          // The pages handle only success, so a refused request would leave "Please wait" on the screen
+          BlockBlock.defaults.slowMessage = 'This takes longer than usual. The work continues.';
+
+          // The pages handle only success, so a failed request would leave "Please wait" on the screen.
+          // Another request can still save something, so the page stays covered until the last one ends.
+          var hasFailedRequest = false;
+          $(document).ajaxStop(function () {
+               // saveForm() uncovers the page itself
+               var isSaving = Array.from(document.forms).some(function (form) { return form.isSaving; });
+               if (hasFailedRequest && !isSaving) BlockBlock.hide();
+               hasFailedRequest = false;
+          });
           $(document).ajaxError(function (event, response) {
-               if (response.status === 401 || response.status === 403) {
-                    $.unblockUI();
-                    alert(response.status === 401
-                         ? 'You are signed out. Sign in again. Your last change is not saved.'
-                         : 'Your role does not allow this. Nothing is saved.', 'err');
-               }
+               if (response.statusText === 'abort') return;
+               hasFailedRequest = true;
+               if (response.hasOwnMessage && response.status !== 401 && response.status !== 403) return;
+               var message = {
+                    0: 'The server did not answer. Check your internet connection and try again.',
+                    401: 'You are signed out. Sign in again. Your last change is not saved.',
+                    403: 'Your role does not allow this. Nothing is saved.'
+               }[response.status] || 'The server could not complete this request. Try again, and contact the administrator if it happens again.';
+               // The browser stops the open requests when the user leaves the page. The delay hides the message then.
+               setTimeout(function () { alert(message, 'err'); }, response.status === 0 ? 500 : 0);
           });
      </script>
 

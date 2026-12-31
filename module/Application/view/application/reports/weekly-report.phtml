@@ -196,14 +196,12 @@ $acl=$this->layout()->acl;
 
     function searchData() {
         searchExecuted = true;
-        $.blockUI();
         getWeeklyData();
-        $.unblockUI();
     }
 
     function getWeeklyData() {
         var samplesCollectionDate = $("#samplesCollectionDate").val();
-        $.blockUI();
+        BlockBlock.show();
         $.post("<?php echo $this->url('reports', array('action' => 'get-weekly-report')); ?>", {
                 samplesCollectionDate: samplesCollectionDate,
                 testingFacility: $("#testingFacility").val(),
@@ -214,7 +212,7 @@ $acl=$this->layout()->acl;
             },
             function(data) {
                 $("#weeklyData").html(data);
-                $.unblockUI();
+                BlockBlock.hide();
             });
     }
 
@@ -222,14 +220,14 @@ $acl=$this->layout()->acl;
         if (searchExecuted === false) {
             getWeeklyData();
         }
-        $.blockUI();
+        BlockBlock.show();
         $.post("<?php echo $this->url('reports', array('action' => 'export-weekly-report')); ?>",
             function(data) {
                 if (data == "" || data == null || data == undefined) {
-                    $.unblockUI();
+                    BlockBlock.hide();
                     alert('The file could not be created. Try again.', 'err');
                 } else {
-                    $.unblockUI();
+                    BlockBlock.hide();
                     document.location.href = '/temporary/' + data;
                 }
             });
@@ -269,7 +267,7 @@ $acl=$this->layout()->acl;
             }
         }
         if (path != '') {
-            $.blockUI();
+            BlockBlock.show();
             $.post("/common/" + path, {
                     selectValue: selectValue
                 },
@@ -287,7 +285,7 @@ $acl=$this->layout()->acl;
                     } else {
                         $("#" + innerId).html(data);
                     }
-                    $.unblockUI();
+                    BlockBlock.hide();
                 });
         }
     }
@@ -295,7 +293,7 @@ $acl=$this->layout()->acl;
     function checkProvince(){
         facilityId=$("#facilityName").val();
         if(facilityId!=""){
-            $.blockUI();
+            BlockBlock.show();
             $.post("<?php echo $this->url('common', array('action' => 'get-province-district-id')); ?>", {
                 facilityId: facilityId
             },
@@ -312,7 +310,7 @@ $acl=$this->layout()->acl;
                             $("#<?php echo $this->escapeJs($globalConfigResult[1]['global_name']); ?>").val(obj.districtId);
                         }
                     });
-                $.unblockUI();
+                BlockBlock.hide();
             });
         }
     }

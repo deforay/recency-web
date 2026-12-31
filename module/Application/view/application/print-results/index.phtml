@@ -113,14 +113,14 @@
     });
 
     function generatePdf(recencyId) {
-        $.blockUI();
+        BlockBlock.show();
         $.post("<?php echo $this->url('recency', array('action' => 'generate-pdf')); ?>", {recencyId: recencyId},
           function(data) {
                if (data == "" || data == null || data == undefined) {
-                    $.unblockUI();
+                    BlockBlock.hide();
                     alert('The file could not be created. Try again.', 'err');
                } else {
-                    $.unblockUI();
+                    BlockBlock.hide();
                     window.open('/temporary/' + data, 'blank');
                }
           });

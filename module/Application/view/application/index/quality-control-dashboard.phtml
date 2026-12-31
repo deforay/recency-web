@@ -328,7 +328,7 @@ $currentDate = date('d-M-Y');
 			getFacilityListByLocation(globalName);
 		}
 		if (path != '') {
-			$.blockUI();
+			BlockBlock.show();
 			$.post("/common/" + path, {
 					selectValue: selectValue
 				},
@@ -340,7 +340,7 @@ $currentDate = date('d-M-Y');
 						$("#" + innerId).html(data);
 					}
 					getFacilityListByLocation(globalName);
-					$.unblockUI();
+					BlockBlock.hide();
 				});
 		}
 	}

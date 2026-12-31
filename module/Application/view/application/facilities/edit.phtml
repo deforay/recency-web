@@ -230,7 +230,7 @@ foreach($result['facilityMap'] as $data){
             }
         }
             if(path!=''){
-                $.blockUI();
+                BlockBlock.show();
                 $.post("/common/"+path, {selectValue:selectValue},
                 function(data) {
                     if ((globalName == 'location_one' || globalName == 'location_two') && selectValue != '') {
@@ -242,7 +242,7 @@ foreach($result['facilityMap'] as $data){
                     if(selectedValue!=''){
                         $("#"+innerId).val(selectedValue);
                     }
-                    $.unblockUI();
+                    BlockBlock.hide();
                 });
             }
      }

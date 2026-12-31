@@ -116,7 +116,7 @@ $sessionLogin = new Container('credo');
 
     function getSamplesByTestingSite(){
 
-        $.blockUI();
+        BlockBlock.show();
         $.post("<?php echo $this->url('manifests', array('action' => 'get-samples-by-testing-site')); ?>", {
                 testingSite: $("#testingSite").val()
             },
@@ -129,7 +129,7 @@ $sessionLogin = new Container('credo');
                     alert("This testing site has no samples for a manifest.", "err")
                 }
                 
-                $.unblockUI();
+                BlockBlock.hide();
             });        
 
     }

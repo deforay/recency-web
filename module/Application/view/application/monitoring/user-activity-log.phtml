@@ -218,22 +218,20 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
 
     function searchVlRequestData() {
         searchExecuted = true;
-        $.blockUI();
         oTable.fnDraw();
-        $.unblockUI();
     }
     function exportRecencyData() {
         if (searchExecuted === false) {
             searchVlRequestData();
         }
-        $.blockUI();
+        BlockBlock.show();
         $.post("<?php echo $this->url('recency', array('action' => 'export-recency')); ?>",
             function(data) {
                 if (data == "" || data == null || data == undefined) {
-                    $.unblockUI();
+                    BlockBlock.hide();
                     alert('The file could not be created. Try again.', 'err');
                 } else {
-                    $.unblockUI();
+                    BlockBlock.hide();
                     document.location.href = '/temporary/' + data;
                 }
             });

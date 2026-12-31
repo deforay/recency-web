@@ -775,7 +775,6 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                 $('.actualresult-input').addClass('isRequired');
                 updateVlResultFields();
             } else if (ctrlLine == 'present' && postiveLine == 'present' && longTermLine == 'absent') {
-                //$.blockUI();
                 $("#outcome").html('Assay Recent - Please ensure you add Viral Load Result').css({
                     "color": "<?php echo $lineOutComeColor2; ?>"
                 });
@@ -783,7 +782,6 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                     "visibility": "visible"
                 });
                 updateVlResultFields('Assay Recent');
-                //$.unblockUI();
             } else if (ctrlLine == 'present' && postiveLine == 'present' && longTermLine == 'present') {
                 $("#outcome").html('Long Term').css({
                     "color": "<?php echo $lineOutComeColor2; ?>"
@@ -868,7 +866,6 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                 _outcomeData.val('Invalid');
                 updateVlResultFields();
             } else if (_ctrl.val() == 'present' && _postive.val() == 'present' && _longTerm.val() == 'absent') {
-                //$.blockUI();
                 _outcomeId.html('Assay Recent - Please ensure you add Viral Load Result').css({
                     "color": "<?php echo $lineOutComeColor2; ?>"
                 });
@@ -877,7 +874,6 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                 });
                 _outcomeData.val('Assay Recent');
                 updateVlResultFields('Assay Recent');
-                //$.unblockUI();
             } else if (_ctrl.val() == 'present' && _postive.val() == 'present' && _longTerm.val() == 'present') {
                 _outcomeId.html('Long Term').css({
                     "color": "<?php echo $lineOutComeColor2; ?>"
@@ -1207,7 +1203,10 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
     }
 
     function getLocationDeatils(globalName) {
-        var selectValue = document.getElementById(globalName).value;
+        var field = document.getElementById(globalName);
+        // The page removes the fields that the settings hide
+        if (!field) return;
+        var selectValue = field.value;
         var innerId = '';
         var path = '';
 
@@ -1240,7 +1239,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
             }
         }
         if (path != '') {
-            $.blockUI();
+            BlockBlock.show();
             $.post("/common/" + path, {
                     selectValue: selectValue
                 },
@@ -1258,7 +1257,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                     } else {
                         $("#" + innerId).html(data);
                     }
-                    $.unblockUI();
+                    BlockBlock.hide();
                 });
         }
     }
@@ -1280,7 +1279,6 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
     function getLocationDataByFacility() {
         var facilityId = $("#facilityId").val();
         if (facilityId != '' && facilityId != 'other') {
-            //$.blockUI();
             $.post("/recency/get-location-based-facility", {
                     facilityId: facilityId
                 },

@@ -219,7 +219,7 @@ button#search_rightAll:hover, button#search_rightSelected:hover, button#search_l
                 getFacilityListByLocation(globalName);
             }
             if(path!=''){
-                $.blockUI();
+                BlockBlock.show();
                 $.post("/common/"+path, {selectValue:selectValue},
                 function(data) {
                     if ((globalName == 'location_one' || globalName == 'location_two') && selectValue != '') {
@@ -229,13 +229,13 @@ button#search_rightAll:hover, button#search_rightSelected:hover, button#search_l
                         $("#" + innerId).html(data);
                     }
                     getFacilityListByLocation(globalName,facilityId);
-                    $.unblockUI();
+                    BlockBlock.hide();
                 });
             }
      }
      function getFacilityListByLocation(globalName,facilityId)
      {
-        $.blockUI();
+        BlockBlock.show();
         $.post("<?php echo $this->url('facilities', array('action' => 'get-facility-by-location')); ?>", {
             locationOne:$("#location_one").val(),
             locationTwo:$("#location_two").val(),
@@ -244,7 +244,7 @@ button#search_rightAll:hover, button#search_rightSelected:hover, button#search_l
             facilityId:facilityId},
         function(data) {
             $("#search").html(data);
-            $.unblockUI();
+            BlockBlock.hide();
         });
      }
 </script>

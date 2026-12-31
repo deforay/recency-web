@@ -98,7 +98,7 @@ $acl=$this->layout()->acl;
         var city = $("#location_three").val();
         var facility = $("#facilityId").val();
         //if($.trim(province)!= '' || $.trim(facility)!=''){
-        $.blockUI();
+        BlockBlock.show();
         $.post("<?php echo $this->url('vl-data', array('action' => 'get-sample-data')); ?>", {
                 province: province,
                 district: district,
@@ -107,7 +107,7 @@ $acl=$this->layout()->acl;
                 onloadData: onloadData
             },
             function(data) {
-                $.unblockUI();
+                BlockBlock.hide();
                 $("#recencyData").html(data);
             });
         //}
@@ -175,7 +175,7 @@ $acl=$this->layout()->acl;
             }
         }
         if (path != '') {
-            $.blockUI();
+            BlockBlock.show();
             $.post("/common/" + path, {
                     selectValue: selectValue
                 },
@@ -193,13 +193,13 @@ $acl=$this->layout()->acl;
                     } else {
                         $("#" + innerId).html(data);
                     }
-                    $.unblockUI();
+                    BlockBlock.hide();
                 });
         }
     }
 
    /* function getFacilityListByLocation(globalName) {
-        $.blockUI();
+        BlockBlock.show();
         $.post("< ?php echo $this->url('facilities', array('action' => 'get-facility-by-location')); ?>", {
                 locationOne: $("#location_one").val(),
                 locationTwo: $("#location_two").val(),
@@ -208,7 +208,7 @@ $acl=$this->layout()->acl;
             },
             function(data) {
                 $("#facilityId").html('<option value="">-- Select --</option>' + data);
-                $.unblockUI();
+                BlockBlock.hide();
             });
     }*/
 
@@ -249,7 +249,7 @@ $acl=$this->layout()->acl;
             return row.vlResult && row.vlTestDate === '';
         }).length;
         if (confirm((withoutDate > 0 ? 'Results without a test date: ' + withoutDate + '. ' : '') + 'Save the viral load results?')) {
-            $.blockUI();
+            BlockBlock.show();
             $.post("<?php echo $this->url('vl-data', array('action' => 'update-vl-sample-result')); ?>", {
                     results: JSON.stringify(results) // PHP drops fields above its limit of 1000
                 },
@@ -275,7 +275,7 @@ $acl=$this->layout()->acl;
     function checkProvince(){
         facilityId=$("#facilityId").val();
         if(facilityId!=""){
-            $.blockUI();
+            BlockBlock.show();
             $.post("<?php echo $this->url('common', array('action' => 'get-province-district-id')); ?>", {
                 facilityId: facilityId
             },
@@ -303,7 +303,7 @@ $acl=$this->layout()->acl;
                         }
                     });
                 //}
-                $.unblockUI();
+                BlockBlock.hide();
             });
         }
     }

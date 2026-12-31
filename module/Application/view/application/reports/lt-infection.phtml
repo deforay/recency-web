@@ -218,23 +218,21 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\RecencyCon
 
     function searchData() {
         searchExecuted = true;
-        $.blockUI();
         oTable.fnDraw();
-        $.unblockUI();
     }
 
     function exportRecencyData() {
         if (searchExecuted === false) {
             searchData();
         }
-        $.blockUI();
+        BlockBlock.show();
         $.post("<?php echo $this->url('recency', array('action' => 'export-recency')); ?>",
             function(data) {
                 if (data == "" || data == null || data == undefined) {
-                    $.unblockUI();
+                    BlockBlock.hide();
                     alert('The file could not be created. Try again.', 'err');
                 } else {
-                    $.unblockUI();
+                    BlockBlock.hide();
                     document.location.href = '/temporary/' + data;
                 }
             });
@@ -258,14 +256,14 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\RecencyCon
             getFacilityListByLocation(globalName);
         }
         if (path != '') {
-            $.blockUI();
+            BlockBlock.show();
             $.post("/common/" + path, {
                     selectValue: selectValue
                 },
                 function(data) {
                     $("#" + innerId).html(data);
                     getFacilityListByLocation(globalName);
-                    $.unblockUI();
+                    BlockBlock.hide();
                 });
         }
     }*/
@@ -304,7 +302,7 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\RecencyCon
             }
         }
         if (path != '') {
-            $.blockUI();
+            BlockBlock.show();
             $.post("/common/" + path, {
                     selectValue: selectValue
                 },
@@ -322,13 +320,13 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\RecencyCon
                     } else {
                         $("#" + innerId).html(data);
                     }
-                    $.unblockUI();
+                    BlockBlock.hide();
                 });
         }
     }
 
     function getFacilityListByLocation(globalName) {
-        $.blockUI();
+        BlockBlock.show();
         $.post("<?php echo $this->url('facilities', array('action' => 'get-facility-by-location')); ?>", {
                 locationOne: $("#location_one").val(),
                 locationTwo: $("#location_two").val(),
@@ -337,35 +335,35 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\RecencyCon
             },
             function(data) {
                 $("#facilityId").html('<option value="">-- Select --</option>' + data);
-                $.unblockUI();
+                BlockBlock.hide();
             });
     }
 
     function exportRecentLTermInfection() {
-        $.blockUI();
+        BlockBlock.show();
         $.post("<?php echo $this->url('reports', array('action' => 'export-long-term-infected-data')); ?>",
             function(data) {
                 if (data == "" || data == null || data == undefined) {
-                    $.unblockUI();
+                    BlockBlock.hide();
                     alert('The file could not be created. Try again.', 'err');
                 } else {
-                    $.unblockUI();
+                    BlockBlock.hide();
                     document.location.href = '/temporary/' + data;
                 }
             });
     }
 
     function generateLTermPdf(recencyId) {
-        $.blockUI();
+        BlockBlock.show();
         $.post("<?php echo $this->url('recency', array('action' => 'generate-pdf')); ?>", {
                 recencyId: recencyId
             },
             function(data) {
                 if (data == "" || data == null || data == undefined) {
-                    $.unblockUI();
+                    BlockBlock.hide();
                     alert('The file could not be created. Try again.', 'err');
                 } else {
-                    $.unblockUI();
+                    BlockBlock.hide();
                     window.open('/temporary/' + data, 'blank');
                     //document.location.href = '/temporary/'+data;
                 }
