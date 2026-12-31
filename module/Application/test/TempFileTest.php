@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace ApplicationTest;
 
+use Application\Command\DeleteOldExports;
+use Application\Model\TempMailTable;
 use Application\Service\TempFile;
+use Laminas\Db\Adapter\Adapter;
 use Laminas\Session\Container;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Console\Tester\CommandTester;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
@@ -80,6 +84,24 @@ final class TempFileTest extends TestCase
         self::assertNull(TempFile::path($other));
         self::assertNull(TempFile::path('../../other.pdf'));
         self::assertNull(TempFile::path(null));
+    }
+
+    public function testOldExportsAreDeletedExceptTheFileOfAQueuedEmail(): void
+    {
+        $paths = [];
+        foreach (['new' => 6, 'old' => 8, 'queued' => 8, 'sent' => 8] as $label => $days) {
+            $paths[$label] = TempFile::newPath(TempFile::create($label, $label === 'old' ? 'xlsx' : 'pdf'));
+            file_put_contents($paths[$label], 'pdf');
+            touch($paths[$label], time() - $days * 86400);
+        }
+        $db = new Adapter(['driver' => 'Pdo_Sqlite', 'database' => ':memory:']);
+        $db->query('CREATE TABLE temp_mail (temp_id INTEGER, attachment, status)', Adapter::QUERY_MODE_EXECUTE);
+        $db->query('INSERT INTO temp_mail VALUES (1, ?, ?), (2, ?, ?), (3, NULL, ?)', [$paths['queued'], 'pending', $paths['sent'], 'not-sent', 'pending']);
+
+        $command = new CommandTester(new DeleteOldExports(new TempMailTable($db)));
+        self::assertSame(0, $command->execute([]));
+        self::assertStringContainsString('deleted: 2', $command->getDisplay());
+        self::assertSame(['new', 'queued'], array_keys(array_filter($paths, 'is_file')));
     }
 
     public function testTwoFilesMadeInTheSameSecondHaveDifferentNames(): void

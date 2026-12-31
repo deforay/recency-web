@@ -45,6 +45,15 @@ class TempMailTable extends AbstractTableGateway
         }
         return $this->lastInsertValue;
     }
+    /** The file names that the emails in the queue still need. */
+    public function pendingAttachments(): array
+    {
+        $names = [];
+        foreach ($this->select(['status' => 'pending']) as $mail) {
+            $names[] = basename((string) $mail['attachment']);
+        }
+        return $names;
+    }
     public function deleteTempMail($id)
     {
         $this->delete(array('temp_id = ' . $id));

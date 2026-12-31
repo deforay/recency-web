@@ -43,6 +43,18 @@ class TempFile
         return is_file($path) ? $path : null;
     }
 
+    /** Deletes the files older than $days days, except the names in $keep. Returns how many. */
+    public static function deleteOld(array $keep, int $days = 7): int
+    {
+        $deleted = 0;
+        foreach (glob(self::dir() . DIRECTORY_SEPARATOR . '*.{pdf,xlsx}', GLOB_BRACE) ?: [] as $path) {
+            if (filemtime($path) < time() - $days * 86400 && !in_array(basename($path), $keep, true) && unlink($path)) {
+                $deleted++;
+            }
+        }
+        return $deleted;
+    }
+
     /** Sign-out keeps the session, so the next user in the same browser shares it. */
     private static function userId(): string
     {

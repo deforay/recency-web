@@ -313,6 +313,7 @@ return array(
           'factories' => [
                Application\Command\SendMail::class => Application\Command\SendMailFactory::class,
                Application\Command\SystemAlerts::class => Application\Command\SystemAlertsFactory::class,
+               Application\Command\DeleteOldExports::class => Application\Command\DeleteOldExportsFactory::class,
           ],
      ),
      'view_manager' => array(
@@ -340,6 +341,7 @@ return array(
           'commands' => [
                'send-mail' => Application\Command\SendMail::class,
                'system-alerts' => SystemAlerts::class,
+               'delete-old-exports' => Application\Command\DeleteOldExports::class,
           ],
      ],
      // // Placeholder for console routes

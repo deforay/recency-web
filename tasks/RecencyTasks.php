@@ -53,4 +53,14 @@ $schedule->run("$console system-alerts")
     ->description('Record alerts for results pending over 30 days')
     ->appendOutputTo("$logDir/cron-system-alerts.log");
 
+// Exports and PDFs hold patient data. A user can make them again at any time.
+// At 02:33, because send-mail starts at each fifth minute and may need a PDF.
+$schedule->run("$console delete-old-exports")
+    ->daily()
+    ->at('02:33')
+    ->timezone($timezone)
+    ->preventOverlapping()
+    ->description('Delete exports older than 7 days')
+    ->appendOutputTo("$logDir/cron-delete-old-exports.log");
+
 return $schedule;
