@@ -62,34 +62,7 @@
         jQuery(document).ready(function($) {
         
         });
-        duplicateName = true;
         function validateNow() {
-            var selVal = [];
-            flag = deforayValidator.init({
-                formId: 'settingsSampleInformation'
-            });
-            if (flag) {
-                if (duplicateName) {
-                    $.blockUI();
-                    document.getElementById('settingsSampleInformation').submit();
-                }
-            }
-        }
-        function checkNameValidation(tableName, fieldName, obj, fnct, msg){
-            checkValue = document.getElementById(obj.id).value;
-            if($.trim(checkValue)!= ''){
-                $.post("<?php echo $this->url('common', array('action' => 'index')); ?>", { tableName: tableName, fieldName: fieldName, value: checkValue, fnct: fnct},
-                function(data) {
-                    if (data > 0)
-                    {
-                        alert(msg, 'err');
-                        duplicateName = false;
-                        document.getElementById(obj.id).value = "";
-                    }
-                    else {
-                        duplicateName = true;
-                    }
-                });
-            }
+            saveForm('settingsSampleInformation');
         }
     </script>

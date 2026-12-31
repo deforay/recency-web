@@ -285,21 +285,8 @@ $(document).ready(function() {
 		});
      });
 
-     duplicateName = true;
      function validateNow() {
-          var selVal = [];
-        
-
-          flag = deforayValidator.init({
-               formId: 'auditTrail'
-          });
-          if (flag) {
-               if (duplicateName) {
-                    $.blockUI();
-
-                    document.getElementById('auditTrail').submit();
-               }
-          }
+          saveForm('auditTrail');
      }
    
     

@@ -148,17 +148,7 @@ $sessionLogin = new Container('credo');
                selVal[i] = $(selected).val();
           });
           $("#selectedSampleId").val(selVal);
-
-          flag = deforayValidator.init({
-               formId: 'emailInformation'
-          });
-          if (flag) {
-
-               $.blockUI();
-
-               document.getElementById('emailInformation').submit();
-
-          }
+          saveForm('emailInformation');
      }
 
      function getLocationDeatils(globalName, nxtGlobalName) {

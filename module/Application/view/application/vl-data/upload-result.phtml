@@ -48,12 +48,6 @@ $sessionLogin = new Container('credo');
 </div>
 <script type="text/javascript">
     function validateNow() {
-        flag = deforayValidator.init({
-            formId: 'uploadResult'
-        });
-        if (flag) {
-                $.blockUI();
-                document.getElementById('uploadResult').submit();
-        }
+        saveForm('uploadResult');
     }
 </script>

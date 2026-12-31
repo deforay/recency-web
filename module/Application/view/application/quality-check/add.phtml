@@ -268,14 +268,9 @@ $lineOutComeColor2 = "#000000";
      //      }
      // }
 
-     duplicateName = true;
      var rowCount = 1;
 
      function validateNow() {
-
-          flag = deforayValidator.init({
-               formId: 'qcAddInformation'
-          });
           document.getElementById("outcomeData").value = document.getElementById("outcome").innerHTML;
           document.getElementById("outcomeData").value = document.getElementById("outcome").innerHTML;
           if (document.getElementById("outcome").innerHTML == 'Assay Recent - Please ensure you add Viral Load Result') {
@@ -307,13 +302,7 @@ $lineOutComeColor2 = "#000000";
                     $("#finalResult").val('fail');
                }
           }
-
-          if (flag) {
-               if (duplicateName) {
-                    $.blockUI();
-                    document.getElementById('qcAddInformation').submit();
-               }
-          }
+          saveForm('qcAddInformation');
      }
 
      jQuery(document).ready(function($) {

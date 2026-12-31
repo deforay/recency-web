@@ -42,12 +42,31 @@ final class PageFilesTest extends TestCase
         self::assertStringNotContainsString('Strict-Transport-Security', $local);
     }
 
+    public function testEachRequiredFieldHasItsOwnMessage(): void
+    {
+        $missing = [];
+        $count = 0;
+        foreach (glob(dirname(__DIR__) . '/view/application/*/*.phtml') as $file) {
+            // The PHP parts can hold a > that does not end the field
+            $page = preg_replace('/<\?(php|=).*?\?>/s', 'php', (string) file_get_contents($file));
+            // A setting decides which fields of the recency form are required
+            $class = basename(dirname($file)) === 'recency' && preg_match('/^(add|edit)\./', basename($file)) ? 'form-(?:control|check-input php)' : 'isRequired';
+            preg_match_all("/<(?:input|select|textarea)\b[^>]*\b$class\b[^>]*>/", $page, $fields);
+            $count += count($fields[0]);
+            foreach (preg_grep('/\btitle="[^"]+"/', $fields[0], PREG_GREP_INVERT) as $field) {
+                $missing[] = basename(dirname($file)) . '/' . basename($file) . ': ' . $field;
+            }
+        }
+        self::assertGreaterThan(70, $count);
+        self::assertSame([], $missing);
+    }
+
     public function testTheFontAndTheLibrariesAreOnOurServer(): void
     {
         $public = dirname(__DIR__, 3) . '/public';
         preg_match_all('/url\(([^)]+)\)/', (string) file_get_contents("$public/assets/fonts/nunito-sans/nunito-sans.css"), $urls);
         self::assertCount(4, $urls[1]);
-        foreach ([...array_map(static fn ($url) => "fonts/nunito-sans/$url", $urls[1]), 'js/jquery.min.js', 'js/dualbox.min.js', 'js/two-lists.js'] as $file) {
+        foreach ([...array_map(static fn ($url) => "fonts/nunito-sans/$url", $urls[1]), 'js/jquery.min.js', 'js/dualbox.min.js', 'js/two-lists.js', 'js/litmus.legacy.min.js', 'js/form-checks.js'] as $file) {
             self::assertFileExists("$public/assets/$file");
         }
     }

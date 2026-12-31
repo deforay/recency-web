@@ -161,41 +161,13 @@ button#search_rightAll:hover, button#search_rightSelected:hover, button#search_l
           $('#search').dualbox();
      });
 
-     duplicateName = true;
      function validateNow() {
           var selVal = [];
           $('#search_to option').each(function(i, selected){
                selVal[i] = $(selected).val();
           });
           $("#selectedMapUser").val(selVal);
-
-          flag = deforayValidator.init({
-               formId: 'facilityInformation'
-          });
-          if (flag) {
-               if (duplicateName) {
-                    $.blockUI();
-
-                    document.getElementById('facilityInformation').submit();
-               }
-          }
-     }
-     function checkNameValidation(tableName, fieldName, obj, fnct, msg){
-        checkValue = document.getElementById(obj.id).value;
-        if($.trim(checkValue)!= ''){
-            $.post("<?php echo $this->url('common', array('action' => 'index')); ?>", { tableName: tableName, fieldName: fieldName, value: checkValue, fnct: fnct, srcfrom: 'SuperAdmin'},
-            function(data) {
-                if (data > 0)
-                {
-                        alert(msg, 'err');
-                        duplicateName = false;
-                        document.getElementById(obj.id).value = "";
-                }
-                else {
-                        duplicateName = true;
-                }
-            });
-        }
+          saveForm('facilityInformation');
      }
      function getLocationDeatils(globalName)
      {

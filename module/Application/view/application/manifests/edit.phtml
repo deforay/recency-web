@@ -60,8 +60,8 @@ $sessionLogin = new Container('credo');
 
                         <label class="col-sm-2 col-form-label" for="manifestCode">Manifest Code<span class="mandatory">*</span></label>
                         <div class="col-sm-7">
-                            <input type="text" class="form-control isRequired" id="manifestCode" readonly="readonly" name="manifestCode" placeholder="Manifest Code" value="<?php echo $this->escapeHtml($manifestData['manifest_code']); ?>">
-                            <input type="hidden" class="form-control isRequired" id="manifestId" readonly="readonly" name="manifestId" placeholder="Manifest Code" value="<?php echo $manifestData['manifest_id']; ?>">
+                            <input type="text" class="form-control isRequired" id="manifestCode" readonly="readonly" name="manifestCode" placeholder="Manifest Code" title="The manifest has no code. Load the page again." value="<?php echo $this->escapeHtml($manifestData['manifest_code']); ?>">
+                            <input type="hidden" class="form-control isRequired" id="manifestId" readonly="readonly" name="manifestId" placeholder="Manifest Code" title="The manifest has no code. Load the page again." value="<?php echo $manifestData['manifest_id']; ?>">
                         </div>
 
 
@@ -70,7 +70,7 @@ $sessionLogin = new Container('credo');
                     <div class="form-group row">
                         <label class="col-sm-2 col-form-label" for="testingFacility">Testing Site <span class="mandatory">*</span></label>
                         <div class="col-sm-7">
-                            <select class="form-control isRequired" id="testingSite" name="testingSite" onchange="getSamplesByTestingSite();" disabled>
+                            <select class="form-control isRequired" id="testingSite" name="testingSite" title="Select the testing site." onchange="getSamplesByTestingSite();" disabled>
                                 <option value="">-- Select --</option>
                                 <?php foreach ($testingHubs as $site) { ?>
                                     <option value="<?php echo $site['facility_id'] ?>" <?php echo (isset($manifestData['testing_site']) && $manifestData['testing_site'] == $site['facility_id']) ? "selected='selected'" : '' ?>><?php echo $this->escapeHtml($site['facility_name']) ?></option>
@@ -131,6 +131,9 @@ $sessionLogin = new Container('credo');
 <script type="text/javascript">
     jQuery(document).ready(function($) {
         $('#search').dualbox();
+        addFieldCheck(document.getElementById('search_to'), function() {
+            return $('#search_to option').length ? '' : 'Select at least one sample.';
+        });
         getSamplesByTestingSite();
     });
 
@@ -148,7 +151,6 @@ $sessionLogin = new Container('credo');
 
     }
 
-    duplicateName = true;
 
     function validateNow() {
         var selVal = [];
@@ -156,21 +158,8 @@ $sessionLogin = new Container('credo');
             selVal[i] = $(selected).val();
         });
 
-        if(selVal.length == 0){
-            alert("Select at least one sample.", "err");
-            return;
-        }
         
         $("#selectedRecencyId").val(selVal);
-        flag = deforayValidator.init({
-            formId: 'manifestForm'
-        });
-        if (flag) {
-            if (duplicateName) {
-                $.blockUI();
-
-                document.getElementById('manifestForm').submit();
-            }
-        }
+        saveForm('manifestForm');
     }
 </script>

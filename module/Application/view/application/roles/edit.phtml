@@ -188,40 +188,11 @@ $sessionLogin = new Container('credo');
 </div>
 
 <script type="text/javascript">
-    duplicateName = true;
 
     function validateNow() {
-        flag = deforayValidator.init({
-            formId: 'addRoleInformation'
-        });
-        if (flag) {
-            if (duplicateName) {
-                $.blockUI();
-                document.getElementById('addRoleInformation').submit();
-            }
-        }
+        saveForm('addRoleInformation');
     }
 
-    function checkNameValidation(tableName, fieldName, obj, fnct, msg) {
-        checkValue = document.getElementById(obj.id).value;
-        if ($.trim(checkValue) != '') {
-            $.post("<?php echo $this->url('common', array('action' => 'index')); ?>", {
-                    tableName: tableName,
-                    fieldName: fieldName,
-                    value: checkValue,
-                    fnct: fnct
-                },
-                function(data) {
-                    if (data > 0) {
-                        alert(msg, 'err');
-                        duplicateName = false;
-                        document.getElementById(obj.id).value = "";
-                    } else {
-                        duplicateName = true;
-                    }
-                });
-        }
-    }
     $("#allowAllPrivileges").click(function() {
 		$('.unCekAll').prop('checked', false);
 		$('.cekAll').prop('checked', true);

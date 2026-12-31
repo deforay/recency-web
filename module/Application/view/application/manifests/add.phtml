@@ -56,13 +56,13 @@ $sessionLogin = new Container('credo');
                     <div class="form-group row">
                         <label class="col-sm-2 col-form-label" for="manifestCode">Manifest Code<span class="mandatory">*</span></label>
                         <div class="col-sm-7">
-                            <input type="text" class="form-control isRequired" id="manifestCode" readonly="readonly" name="manifestCode" placeholder="Manifest Code" value="<?php echo $this->escapeHtml($manifestCode); ?>">
+                            <input type="text" class="form-control isRequired" id="manifestCode" readonly="readonly" name="manifestCode" placeholder="Manifest Code" title="The manifest has no code. Load the page again." value="<?php echo $this->escapeHtml($manifestCode); ?>">
                         </div>
                     </div>
                     <div class="form-group row">
                         <label class="col-sm-2 col-form-label" for="testingFacility">Testing Site <span class="mandatory">*</span></label>
                         <div class="col-sm-7">
-                            <select class="form-control isRequired" id="testingSite" name="testingSite" onchange="getSamplesByTestingSite();">
+                            <select class="form-control isRequired" id="testingSite" name="testingSite" title="Select the testing site." onchange="getSamplesByTestingSite();">
                                 <option value="">-- Select --</option>
                                 <?php foreach ($testingHubs as $site) { ?>
                                     <option value="<?php echo $site['facility_id'] ?>"><?php echo $this->escapeHtml($site['facility_name']) ?></option>
@@ -112,8 +112,10 @@ $sessionLogin = new Container('credo');
 <script type="text/javascript">
     jQuery(document).ready(function($) {
         $('#search').dualbox();
+        addFieldCheck(document.getElementById('search_to'), function() {
+            return $('#search_to option').length ? '' : 'Select at least one sample.';
+        });
     });
-    duplicateName = true;
 
     function getSamplesByTestingSite(){
 
@@ -140,19 +142,7 @@ $sessionLogin = new Container('credo');
         $('#search_to option').each(function(i, selected) {
             selVal[i] = $(selected).val();
         });
-        if(selVal.length == 0){
-            alert("Select at least one sample.", "err");
-            return;
-        }
         $("#selectedRecencyId").val(selVal);
-        flag = deforayValidator.init({
-            formId: 'manifestForm'
-        });
-        if (flag) {
-            if (duplicateName) {
-                $.blockUI();
-                document.getElementById('manifestForm').submit();
-            }
-        }
+        saveForm('manifestForm');
     }
 </script>

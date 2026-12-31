@@ -310,14 +310,7 @@ $allFileds2 = json_encode($formFields2);
 
         $("#selectedRecencyUser2").val(selVal2);
         $("#selectedRecencyDataAttr2").val(selDataValue2);
-        flag = deforayValidator.init({
-            formId: 'globalConfigTable'
-        });
-        if (flag) {
-            $.blockUI();
-
-            document.getElementById('globalConfigTable').submit();
-        }
+        saveForm('globalConfigTable');
     }
 
     $(document).ready(function($) {

@@ -188,42 +188,13 @@ foreach($result['facilityMap'] as $data){
           $('#search').dualbox();
      });
 
-     duplicateName = true;
      function validateNow() {
-
           var selVal = [];
           $('#search_to option').each(function(i, selected){
                selVal[i] = $(selected).val();
           });
           $("#selectedMapUser").val(selVal);
-
-
-          flag = deforayValidator.init({
-               formId: 'facilityInformation'
-          });
-          if (flag) {
-               if (duplicateName) {
-                    $.blockUI();
-                    document.getElementById('facilityInformation').submit();
-               }
-          }
-     }
-     function checkNameValidation(tableName, fieldName, obj, fnct, msg){
-         checkValue = document.getElementById(obj.id).value;
-         if($.trim(checkValue)!= ''){
-             $.post("<?php echo $this->url('common', array('action' => 'index')); ?>", { tableName: tableName, fieldName: fieldName, value: checkValue, fnct: fnct, srcfrom: 'SuperAdmin'},
-             function(data) {
-                 if (data > 0)
-                 {
-                         alert(msg, 'err');
-                         duplicateName = false;
-                         document.getElementById(obj.id).value = "";
-                 }
-                 else {
-                         duplicateName = true;
-                 }
-             });
-         }
+          saveForm('facilityInformation');
      }
     function getLocationDeatils(globalName,value1,value2,value3)
      {

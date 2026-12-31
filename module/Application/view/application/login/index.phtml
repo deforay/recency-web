@@ -63,7 +63,7 @@ $configResult = $this->CustomConfig();
 
                             <div class="row no-gutters justify-content-center">
                                 <div class="col-sm-8 col-xl-6">
-                                    <form class="js-validation-signin" id="adminLoginInformation" action="<?php echo $this->url('login', array('action' => 'index')); ?>" method="post" autocomplete="off" onsubmit="return doLogin();return false;">
+                                    <form id="adminLoginInformation" action="<?php echo $this->url('login', array('action' => 'index')); ?>" method="post" autocomplete="off" onsubmit="return doLogin();return false;">
                                         <div class="py-3">
                                             <div class="form-group">
                                                 <input type="text" class="form-control isRequired form-control-lg form-control-alt" id="login-username" name="userName" placeholder="Email" title="Enter the email address.">
@@ -123,11 +123,10 @@ $configResult = $this->CustomConfig();
 
     <script src="<?php echo $this->basePath() . '/assets/js/dashmix.core.min.js'; ?>"></script>
     <script src="<?php echo $this->basePath() . '/assets/js/alert.js'; ?>"></script>
-    <script src="<?php echo $this->basePath() . '/assets/js/deforayValidation.js'; ?>"></script>
-    <script src="<?php echo $this->basePath() . '/assets/js/plugins/jquery-validation/jquery.validate.min.js'; ?>"></script>
+    <script src="<?php echo $this->basePath() . '/assets/js/litmus.legacy.min.js'; ?>"></script>
+    <script src="<?php echo $this->basePath() . '/assets/js/form-checks.js'; ?>"></script>
 
     <script type="text/javascript">
-        duplicateName = true;
         $(document).ready(function() {
             <?php if (!empty($configResult['vlsm']['crosslogin']) && $configResult['vlsm']['crosslogin'] === true) { ?>
                 if (sessionStorage.getItem("crosslogin") == "true") {
@@ -141,32 +140,27 @@ $configResult = $this->CustomConfig();
         });
 
         function doLogin() {
-            duplicateName = true;
             flag = deforayValidator.init({
                 formId: 'adminLoginInformation'
             });
 
             if (flag) {
-                challenge_field = document.getElementById("challengeResponse").value;
-
-                if (challenge_field != "") {
-                    $.post("<?php echo $this->url('checkcaptcha', array('action' => 'check-captcha')); ?>", {
-                            challenge_field: challenge_field
-                        },
-                        function(data) {
-                            if (data == 'fail' && data != 'success') {
-                                document.getElementById("challengeResponse").value = "";
-                                alert("The text does not match the image. Try again.", "err");
-                                getCaptcha('capDiv');
-                                return false;
-                            } else {
-                                document.getElementById('adminLoginInformation').submit();
-                            }
-                        });
-                } else {
-                    alert("Enter the text from the image.", "err");
-                }
-
+                var answer = document.getElementById("challengeResponse");
+                $.post("<?php echo $this->url('checkcaptcha', array('action' => 'check-captcha')); ?>", {
+                        challenge_field: answer.value
+                    },
+                    function(data) {
+                        if (data == 'fail') {
+                            answer.value = "";
+                            getCaptcha('capDiv');
+                            showFieldCheck(answer, function(value) {
+                                return value === '' ? 'The text does not match the image. Try again.' : '';
+                            });
+                            answer.focus();
+                        } else {
+                            document.getElementById('adminLoginInformation').submit();
+                        }
+                    });
             }
         }
 
@@ -174,9 +168,6 @@ $configResult = $this->CustomConfig();
             var d = new Date();
             var randstr = 'r-' + d.getFullYear() + d.getSeconds() + d.getMilliseconds() + Math.random();
             $("#" + captchaDivId).attr("src", '/captcha/' + randstr);
-            $("#" + captchaDivId).load(function() {
-
-            });
         }
     </script>
 </body>

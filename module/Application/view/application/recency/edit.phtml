@@ -200,7 +200,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
 		<!--  Start Tab view-->
 		<div class="row">
 			<div class="col-md-12">
-				<div class="js-wizard-simple block block block-rounded block-bordered">
+				<div class="block block block-rounded block-bordered">
 					<ul class="nav nav-tabs nav-tabs-block nav-justified" role="tablist">
 						<li class="nav-item">
 							<a class="nav-link active" href="javascript:void(0)" id="step1" onclick="validateStep2()"> <?php echo $section; ?> <i class="fa fa-check stepOne" style="color:green;visibility:hidden;"></i></a>
@@ -253,7 +253,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
 
 											<label class="col-sm-2 col-form-label <?php echo in_array("Received Specimen Type", $resultArr2) ? "showFields" : "hideFields"; ?>" for=""> Specimen Type <?php echo (in_array("Received Specimen Type", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
 											<div class="col-sm-4 <?php echo in_array("Received Specimen Type", $resultArr2) ? "showFields" : "hideFields"; ?>">
-												<select class="form-control <?php echo $receivedSpecimenTypeMandatory; ?> <?php echo in_array("Received Specimen Type", $resultArr2) ? "showFields" : "hideFields"; ?>" id="receivedSpecimenType" name="receivedSpecimenType" title="Enter the received specimen type.">
+												<select class="form-control <?php echo $receivedSpecimenTypeMandatory; ?> <?php echo in_array("Received Specimen Type", $resultArr2) ? "showFields" : "hideFields"; ?>" id="receivedSpecimenType" name="receivedSpecimenType" title="Select the specimen type.">
 													<option value="">--Select--</option>
 													<?php foreach ($sampleTypes as $sampleType) { ?>
 														<option value="<?php echo $this->escapeHtml($sampleType['sample_id']); ?>" <?php echo ($sampleType['sample_id'] == $result['received_specimen_type']) ? 'selected="selected"' : ''; ?>><?php echo $this->escapeHtml($sampleType['sample_name']); ?></option>
@@ -734,7 +734,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
 
 
 											<div class="text-center" style="padding:2px 0px 2px 0px">OR</div>
-											<select class="form-control vlResultFields vlResultOption" name="vlResultOption" id="vlResultOption" disabled onchange="updateVlResultFields('vlField')">
+											<select class="form-control vlResultFields vlResultOption" name="vlResultOption" id="vlResultOption" title="Select the viral load result." disabled onchange="updateVlResultFields('vlField')">
 												<option value="">-- Select -- </option>
 												<option value="TND" <?php echo ($result['vl_result'] == 'TND') ? 'selected="selected"' : ''; ?>>TND - Target not detected</option>
 												<option value="BDL" <?php echo ($result['vl_result'] == 'BDL') ? 'selected="selected"' : ''; ?>>BDL - Below detection limit</option>
@@ -777,13 +777,13 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
 										<i class="fa fa-angle-left mr-1"></i> Previous
 									</button>
 
-									<a href="<?php echo $this->url('recency', array('action' => 'index')); ?>" class="btn btn-danger d-none btnHide" data-wizard="finish">Cancel</a>&nbsp;
-									<button type="submit" class="btn btn-primary d-none btnHide" data-wizard="finish" onclick="validateNow();return false;"><i class="fa fa-check mr-1"></i> Submit</button>
+									<a href="<?php echo $this->url('recency', array('action' => 'index')); ?>" class="btn btn-danger btnHide">Cancel</a>&nbsp;
+									<button type="submit" class="btn btn-primary btnHide" onclick="validateNow();return false;"><i class="fa fa-check mr-1"></i> Submit</button>
 								</div>
 								<div class="col-6 text-right" <?php echo $recencyTestResultsBlock; ?>>
 
-									<a href="<?php echo $this->url('recency', array('action' => 'index')); ?>" class="btn btn-danger d-none " data-wizard="finish">Cancel</a>&nbsp;
-									<button type="submit" class="btn btn-primary d-none " data-wizard="finish" onclick="validateNow();return false;"><i class="fa fa-check mr-1"></i> Submit</button>
+									<a href="<?php echo $this->url('recency', array('action' => 'index')); ?>" class="btn btn-danger ">Cancel</a>&nbsp;
+									<button type="submit" class="btn btn-primary " onclick="validateNow();return false;"><i class="fa fa-check mr-1"></i> Submit</button>
 								</div>
 								<div class="col-6 text-right" <?php echo $recencyTestResults; ?>>
 									<button type="button" class="btn btn-secondary nxtBtn" onclick="validateStep1();">
@@ -1375,16 +1375,6 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
 		$("html, body").animate({
 			scrollTop: 150
 		}, 300);
-		if (($("#sampleId").val() != "") || ($("#patientId").val() != "")) {
-			flag = deforayValidator.init({
-				formId: 'recencyInformation'
-			});
-
-		} else {
-			$("#sampleId").focus();
-			$("#sampleId").css("border", "1px solid rgb(207, 51, 57)");
-			alert("Enter the sample ID or the patient ID.", 'err');
-		}
 
 		$("#dob").addClass("<?php echo $dob; ?>");
 		$("#gender").addClass("<?php echo $gender; ?>");
@@ -1396,11 +1386,14 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
 		$("#currentSexualPartner").addClass("<?php echo $partner; ?>");
 		$("#expViolence").addClass("<?php echo $expViolence; ?>");
 
-		$("#step1,#wizard-progress-step1").removeClass("active");
-		$("#step2,#wizard-progress-step2").addClass("active");
-
-		$(".btnHide").show();
-		$(".nxtBtn").hide();
+		// Only this section. The fields of the next one are still empty.
+		var next = document.getElementById('wizard-progress-step2');
+		next.setAttribute('data-lt-ignore', '');
+		var isComplete = deforayValidator.init({ formId: 'recencyInformation' });
+		next.removeAttribute('data-lt-ignore');
+		if (isComplete) {
+			showStep(2);
+		}
 	}
 
 	function riskPopulationCheck(obj) {
@@ -1414,44 +1407,36 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
 
 	function validateStep2() {
 		$(".section2").removeClass('isRequired');
-		$("#step1,#wizard-progress-step1").addClass("active");
-		$("#step2,#wizard-progress-step2").removeClass("active");
-
-		$(".btnHide").hide();
-		$(".nxtBtn").show();
+		showStep(1);
 	}
 
-	function validateNow() {
-		if (($("#sampleId").val() != "") || ($("#patientId").val() != "")) {
-			//    if( ( $("#dob").val() != "" ) || ( $("#age").val() != "" ) ){
-			flag = deforayValidator.init({
-				formId: 'recencyInformation'
+	function showStep(step) {
+		$("#step1,#wizard-progress-step1").toggleClass("active", step === 1);
+		$("#step2,#wizard-progress-step2").toggleClass("active", step === 2);
+		$(".btnHide").toggle(step === 2);
+		$(".nxtBtn").toggle(step === 1);
+	}
+
+	$(function() {
+		var patientId = document.getElementById('patientId');
+		if (patientId) {
+			addFieldCheck(patientId, function(value) {
+				return value === '' && $("#sampleId").val() === '' ? 'Enter the sample ID or the patient ID.' : '';
 			});
-			//document.getElementById("outcomeData").value=document.getElementById("outcome").innerHTML;
-
-			document.getElementById("outcomeData").value = document.getElementById("outcome").innerHTML;
-			if (document.getElementById("outcome").innerHTML == 'Assay Recent - Please ensure you add Viral Load Result') {
-				document.getElementById("outcomeData").value = 'Assay Recent';
-			}
-			if (document.getElementById("outcome").innerHTML == 'Invalid – Please Verify') {
-				document.getElementById("outcomeData").value = 'Invalid';
-			}
-			document.getElementById("vlfinaloutcomeResult").value = document.getElementById("vlResultoutcome").innerHTML;
-
-			if (flag) {
-				$.blockUI();
-				document.getElementById('recencyInformation').submit();
-			}
-			//    } else{
-			// 		$("#age").focus();
-			// 		$("#age").css("border","1px solid rgb(207, 51, 57)");
-			// 		alert("Please enter either DOB or age  ",'err');
-			//    }
-		} else {
-			$("#sampleId").focus();
-			$("#sampleId").css("border", "1px solid rgb(207, 51, 57)");
-			alert("Enter the sample ID or the patient ID.", 'err');
 		}
+	});
+
+	function validateNow() {
+
+		document.getElementById("outcomeData").value = document.getElementById("outcome").innerHTML;
+		if (document.getElementById("outcome").innerHTML == 'Assay Recent - Please ensure you add Viral Load Result') {
+			document.getElementById("outcomeData").value = 'Assay Recent';
+		}
+		if (document.getElementById("outcome").innerHTML == 'Invalid – Please Verify') {
+			document.getElementById("outcomeData").value = 'Invalid';
+		}
+		document.getElementById("vlfinaloutcomeResult").value = document.getElementById("vlResultoutcome").innerHTML;
+		saveForm('recencyInformation');
 	}
 
 	function ageCalculate() {

@@ -84,37 +84,9 @@ if($result['kit_expiry_date']!= '' && $result['kit_expiry_date']!= null && $resu
      jQuery(document).ready(function($) {
      
      });
-     duplicateName = true;
      function validateNow() {
-          var selVal = [];
-          flag = deforayValidator.init({
-               formId: 'settingsInformation'
-          });
-          if (flag) {
-               if (duplicateName) {
-                    $.blockUI();
-
-                    document.getElementById('settingsInformation').submit();
-               }
-          }
+          saveForm('settingsInformation');
      }
-     function checkNameValidation(tableName, fieldName, obj, fnct, msg){
-        checkValue = document.getElementById(obj.id).value;
-        if($.trim(checkValue)!= ''){
-            $.post("<?php echo $this->url('common', array('action' => 'index')); ?>", { tableName: tableName, fieldName: fieldName, value: checkValue, fnct: fnct},
-            function(data) {
-                if (data > 0)
-                {
-                        alert(msg, 'err');
-                        duplicateName = false;
-                        document.getElementById(obj.id).value = "";
-                }
-                else {
-                        duplicateName = true;
-                }
-            });
-        }
-    }
 
 
 </script>
