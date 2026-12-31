@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ApplicationTest;
 
+use Application\Service\SecurityHeaders;
 use PHPUnit\Framework\TestCase;
 
 /** A script from another site can read the patient data on the page. */
@@ -26,6 +27,19 @@ final class PageFilesTest extends TestCase
             }
         }
         self::assertSame([], $found);
+    }
+
+    public function testTheBrowserBlocksScriptsAndFramesOfOtherSites(): void
+    {
+        $lines = implode("\n", SecurityHeaders::lines('https://intelis.example.org:8443/app/?x=1; script-src *', true));
+        self::assertStringContainsString("script-src 'self' 'unsafe-inline';", $lines);
+        self::assertStringContainsString("frame-ancestors 'self' https://intelis.example.org:8443;", $lines);
+        self::assertStringNotContainsString('*', $lines);
+        self::assertStringContainsString('Strict-Transport-Security', $lines);
+
+        $local = implode("\n", SecurityHeaders::lines('', false));
+        self::assertStringContainsString("frame-ancestors 'self';", $local);
+        self::assertStringNotContainsString('Strict-Transport-Security', $local);
     }
 
     public function testTheFontAndTheLibrariesAreOnOurServer(): void

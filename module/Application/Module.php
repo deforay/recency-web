@@ -29,6 +29,7 @@ use Application\Model\FacilitiesTable;
 use Application\Service\CommonService;
 use Application\Service\ListRequest;
 use Application\Service\PageAccess;
+use Application\Service\SecurityHeaders;
 use Application\Model\SampleTypesTable;
 use Application\Service\RecencyService;
 use Application\Model\AuditRecencyTable;
@@ -100,6 +101,10 @@ class Module implements ConfigProviderInterface
 
         //no need to call presetter if request is from CLI
         if (php_sapi_name() != 'cli') {
+            $config = $application->getServiceManager()->get('Config');
+            foreach (SecurityHeaders::lines((string) ($config['vlsm']['domain'] ?? ''), ($_SERVER['HTTPS'] ?? 'off') !== 'off') as $line) {
+                header($line);
+            }
             $eventManager->attach('dispatch', function (MvcEvent $e) {
                 return $this->preSetter($e);
             }, 100);
