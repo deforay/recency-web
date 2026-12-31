@@ -114,22 +114,22 @@ $acl=$this->layout()->acl;
     }
 
     $(document).ready(function() {
-        $("#location_one").select2({
+        $("#location_one").mentat({
             placeholder: "Choose Province",
             width: "290px",
             allowClear: true,
         });
-        $("#location_two").select2({
+        $("#location_two").mentat({
             placeholder: "Choose District",
             width: "290px",
             allowClear: true,
         });
-        $("#location_three").select2({
+        $("#location_three").mentat({
             placeholder: "Choose City",
             width: "290px",
             allowClear: true,
         });
-        $("#facilityId").select2({
+        $("#facilityId").mentat({
             placeholder: "Choose Facility",
             width: "290px",
             allowClear: true,
@@ -282,11 +282,11 @@ $acl=$this->layout()->acl;
             function(data) {
                 var obj = JSON.parse(data);
                 //if(obj.provinceId>0){
-                    $('#<?php echo $this->escapeJs($globalConfigResult[0]['global_name']); ?>').select2('destroy');
+                    $('#<?php echo $this->escapeJs($globalConfigResult[0]['global_name']); ?>').mentat('destroy');
                     // ... code to load new options ...
                     $('#<?php echo $this->escapeJs($globalConfigResult[0]['global_name']); ?>').val(obj.provinceId);
                     
-                    $("#<?php echo $this->escapeJs($globalConfigResult[0]['global_name']); ?>").select2({
+                    $("#<?php echo $this->escapeJs($globalConfigResult[0]['global_name']); ?>").mentat({
                          placeholder: "Choose Province",
                          width: "280px",
                          allowClear: true,

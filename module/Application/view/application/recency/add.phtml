@@ -127,7 +127,6 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
 
     /* Search End */
 </style>
-<link rel="stylesheet" href="<?php echo $this->basePath() . '/assets/css/select2-new.min.css' ?>">
 <div class="bg-body-light">
     <div class="content content-full">
         <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
@@ -262,7 +261,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                                             </div>
                                             <label class="col-sm-2 col-form-label <?php echo in_array("Facility Name", $resultArr2) ? "showFields" : "hideFields"; ?>" for="facilityId"> Facility <?php echo (in_array("Facility Name", $resultArr) ? "<span class='mandatory'>*</span>" : ""); ?></label>
                                             <div class="col-sm-4 <?php echo in_array("Facility Name", $resultArr2) ? "showFields" : "hideFields"; ?>">
-                                                <select class="form-control <?php echo $facility; ?> select2" id="facilityId" name="facilityId" title="Select the facility name." onchange="getLocationDataByFacility(); ">
+                                                <select class="form-control <?php echo $facility; ?>" id="facilityId" name="facilityId" title="Select the facility name." onchange="getLocationDataByFacility(); ">
                                                     <option value="">--Select--</option>
                                                     <?php foreach ($facilityResult['facility'] as $facility) { ?>
                                                         <option value="<?php echo base64_encode($facility['facility_id']); ?>"><?php echo $this->escapeHtml($facility['facility_name']); ?></option>
@@ -684,7 +683,6 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
 <!-- vivek -->
 <!-- <script src="< ?php// echo $this->basePath() . '/assets/js/plugins/namesearch/typeahead.js'; ?>"></script> -->
 <script src="<?php echo $this->basePath() . '/assets/js/plugins/moment/moment.min.js'; ?>"></script>
-<script src="<?php echo $this->basePath() . '/assets/js/select2.full.min.js'; ?>"></script>
 <!-- <script type="text/javascript" src="typeahead.js"></script> -->
 <script type="text/javascript">
     $(".hideFields").remove();
@@ -1059,7 +1057,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
         }
     }
 
-    jQuery(document).ready(function($) {
+    jQuery(document).ready(function() {
         if ($("#vlLoadResult")) {
             $("#vlLoadResult").on('keyup keypress blur change paste', function() {
                 if ($('#vlLoadResult').val() != $('#vlLoadResult').val().replace(/[^\d\.]/g, "")) {
@@ -1119,7 +1117,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
                 $("#otherFacilityName").removeClass("isRequired").hide();
             }
         });
-        $("#facilityId").select2({
+        $("#facilityId").mentat({
             placeholder: "Choose Facility",
             width: "250px",
             allowClear: true,
@@ -1325,17 +1323,17 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
     }
 
     $(document).ready(function() {
-        $("#testingFacilityId").select2({
+        $("#testingFacilityId").mentat({
             placeholder: "Choose Testing Site",
             width: "260px",
             allowClear: true,
         });
-        $("#testKitLotNo").select2({
+        $("#testKitLotNo").mentat({
             placeholder: "Choose Test Kit Lot No",
             width: "260px",
             allowClear: true,
         });
-        $("#testingModality").select2({
+        $("#testingModality").mentat({
             placeholder: "Choose Testing Modality",
             width: "260px",
             allowClear: true,

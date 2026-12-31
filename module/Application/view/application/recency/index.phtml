@@ -316,12 +316,12 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
     /* Table initialisation */
     oTable = null;
     $(document).ready(function() {
-        $("#testingFacility").select2({
+        $("#testingFacility").mentat({
             placeholder: "Choose Testing Site..",
             width: "210px",
             allowClear: true,
         });
-        $("#facilityName").select2({
+        $("#facilityName").mentat({
             placeholder: "Choose Facility Name..",
             width: "210px",
             allowClear: true,

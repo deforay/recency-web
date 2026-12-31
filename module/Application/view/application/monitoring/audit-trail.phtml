@@ -14,7 +14,6 @@ $sampleCode = $params['sampleCode'];
 		overflow-x: auto;
 		white-space: nowrap;
 	}
-	.select2-container--default .select2-selection--multiple .select2-selection__choice {color:black;}
 </style>
 <link rel="stylesheet" href="<?php echo $this->basePath() . '/assets/css/buttons.dataTables.min.css' ?>" rel="stylesheet">
 
@@ -191,7 +190,7 @@ $(document).ready(function() {
 			paging: false,
 			"aaSorting": [1, "asc"]
 		});*/
-		$("#auditColumn").select2({
+		$("#auditColumn").mentat({
             placeholder: "Choose Audit Columns",
             //	allowClear: true,
         });

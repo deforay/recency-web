@@ -551,7 +551,6 @@
 		</div>
 	</div>
 	<script src="<?php echo $this->basePath() . '/assets/js/plugins/moment/moment.min.js'; ?>"></script>
-	<script src="<?php echo $this->basePath() . '/assets/js/select2.full.min.js'; ?>"></script>
 
 	<script type="text/javascript">
 		var hidebtn = true;
@@ -561,31 +560,31 @@
 		dTable = null;
 		$(document).ready(function() {
 			$('#page-container').removeClass('sidebar-o');
-			$("#location_one").select2({
+			$("#location_one").mentat({
 				placeholder: "Province",
 				allowClear: true,
 			});
-			$("#location_two").select2({
+			$("#location_two").mentat({
 				placeholder: "District",
 				allowClear: true,
 			});
-			$("#location_three").select2({
+			$("#location_three").mentat({
 				placeholder: "City",
 				allowClear: true,
 			});
-			$("#facilityId").select2({
+			$("#facilityId").mentat({
 				placeholder: "Facility",
 				allowClear: true,
 			});
-			$("#testingFacility").select2({
+			$("#testingFacility").mentat({
 				placeholder: "Testing Site",
 				allowClear: true,
 			});
-			$("#finalOutcome").select2({
+			$("#finalOutcome").mentat({
 				placeholder: "Final Outcome",
 				allowClear: true,
 			});
-			$("#termOut").select2({
+			$("#termOut").mentat({
 				placeholder: "Assay Outcome",
 				allowClear: true,
 			});

@@ -5,9 +5,6 @@ use Laminas\Session\Container;
 $sessionLogin = new Container('credo');
 ?>
 <style type="text/css">
-     .select2-selection__choice {
-          color: black !important;
-     }
 
      button#search_rightAll,
      button#search_rightSelected,
@@ -217,22 +214,22 @@ $sessionLogin = new Container('credo');
      }
 
      $(document).ready(function() {
-          $("#facilityId").select2({
+          $("#facilityId").mentat({
                placeholder: "Choose facility",
                width: "280px",
                allowClear: true,
           });
-          $("#location_one").select2({
+          $("#location_one").mentat({
                placeholder: "Choose Province",
                width: "280px",
                allowClear: true,
           });
-          $("#location_two").select2({
+          $("#location_two").mentat({
                placeholder: "Choose District",
                width: "280px",
                allowClear: true,
           });
-          $("#location_three").select2({
+          $("#location_three").mentat({
                placeholder: "Choose City",
                width: "280px",
                allowClear: true,
@@ -249,10 +246,10 @@ $sessionLogin = new Container('credo');
                function(data) {
                     var obj = JSON.parse(data);
                     //if(obj.provinceId>0){
-                         $('#location_one').select2('destroy');
+                         $('#location_one').mentat('destroy');
                          // ... code to load new options ...
                          $('#location_one').val(obj.provinceId);
-                         $("#location_one").select2({
+                         $("#location_one").mentat({
                               placeholder: "Choose Province",
                               width: "280px",
                               allowClear: true,

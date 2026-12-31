@@ -182,7 +182,7 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\QualityChe
     /* Table initialisation */
     oTable = null;
     $(document).ready(function() {
-        $("#testingFacility").select2({
+        $("#testingFacility").mentat({
             placeholder: "Choose Testing Site..",
             width: "290px",
             allowClear: true,

@@ -126,12 +126,12 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\RecencyCon
     oTable = null;
     $(document).ready(function() {
 
-        $("#facilityId").select2({
+        $("#facilityId").mentat({
             placeholder: "Choose Facility",
             width: "290px",
             allowClear: true,
         });
-        $("#testingFacility").select2({
+        $("#testingFacility").mentat({
             placeholder: "Choose Testing Site",
             width: "290px",
             allowClear: true,

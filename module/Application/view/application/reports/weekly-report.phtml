@@ -122,12 +122,12 @@ $acl=$this->layout()->acl;
     oTable = null;
     $(document).ready(function() {
         $('#page-container').removeClass('sidebar-o');
-        $("#facilityName").select2({
+        $("#facilityName").mentat({
             placeholder: "Choose Facility",
             width: "290px",
             allowClear: true,
         });
-        $("#testingFacility").select2({
+        $("#testingFacility").mentat({
             placeholder: "Choose Testing Site",
             width: "290px",
             allowClear: true,
