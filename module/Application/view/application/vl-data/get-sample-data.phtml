@@ -137,14 +137,8 @@ $roleCode = $sessionLogin->roleCode;
                     </tr>
                 <?php
             }
-        } else {
-            ?>
-                <tr>
-                    <td colspan="9" class="dataTables_empty">No data available</td>
-                </tr>
-            <?php
         }
-        ?>
+            ?>
             <tfoot>
                 <tr>
                     <th>Sample ID</th>
@@ -183,11 +177,8 @@ $roleCode = $sessionLogin->roleCode;
                         <td><?php echo $this->escapeHtml($sampleWithout['final_outcome']); ?></td>
                     </tr>
                 <?php }
-            }else { ?>
-                <tr>
-                    <td colspan="7" class="dataTables_empty">No data available</td>
-                </tr>
-            <?php }?>
+            }
+            ?>
             <tfoot>
                 <tr>
                     <th>Sample ID</th>
@@ -212,6 +203,7 @@ $roleCode = $sessionLogin->roleCode;
     });
     $(document).ready(function() {
         $('#sampleData').dataTable({
+            "language": { "emptyTable": "No data available" },
             "ordering": false,
             "autoWidth": false,
             "columnDefs": [
@@ -222,6 +214,6 @@ $roleCode = $sessionLogin->roleCode;
             { "width": "3%", "targets": 1 }
     ],
         });
-        $('#pendingFromVlsm').dataTable({"ordering": false});
+        $('#pendingFromVlsm').dataTable({"language": { "emptyTable": "No data available" }, "ordering": false});
     });
 </script>
