@@ -11,7 +11,8 @@ $recencyTestResultsBlock = 'style="display:none;"';
 $recencySampleId = $sampleId['recencyId'];
 $section = 'Section 1/2';
 if ($roleCode == 'remote_order_user') {
-    $recencyTestResults = 'style="display:none;"';
+    // Hidden for this role, so its fields are not checked
+    $recencyTestResults = 'style="display:none;" data-lt-ignore';
     $recencyTestResultsBlock = '';
     $section = 'Section 1/1';
 }
@@ -1063,7 +1064,7 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
             $("#vlLoadResult").on('keyup keypress blur change paste', function() {
                 if ($('#vlLoadResult').val() != $('#vlLoadResult').val().replace(/[^\d\.]/g, "")) {
                     $('#vlLoadResult').val('');
-                    alert('Enter the viral load result as a number.', 'err')
+                    showFieldMessage(this, 'Enter the viral load result as a number.');
                 }
             });
         }

@@ -48,14 +48,24 @@
     validator.validateField(field);
   };
 
+  /** Shows a message under a field until the user types or clicks again. It does not stop the form. */
+  window.showFieldMessage = function (field, message) {
+    var validator = new Litmus.Validator(field.form, deforayValidator.defaults);
+    watch(validator);
+    // After the checks of the event that brought us here, because they remove it
+    setTimeout(function () { validator.showErrors([{ element: field, message: message }]); }, 50);
+  };
+
   /** Asks the server whether another record has this value, and says so under the field. */
   window.checkNameValidation = function (tableName, fieldName, field, fnct, message) {
     var value = field.value;
-    field.nameCheck = value.trim() ? $.post('/common', { tableName: tableName, fieldName: fieldName, value: value, fnct: fnct }).done(function (count) {
+    var request = value.trim() ? $.post('/common', { tableName: tableName, fieldName: fieldName, value: value, fnct: fnct }) : null;
+    field.nameCheck = request;
+    if (request) request.done(function (count) {
       // The user can type another name before the answer arrives
-      if (field.value !== value) return;
+      if (field.nameCheck !== request || field.value !== value) return;
       showFieldCheck(field, function (now) { return count > 0 && now === value ? message : ''; });
-    }) : null;
+    });
   };
 
   /** Checks the form and sends it. It asks for the names again and waits for the answers. */
