@@ -37,11 +37,9 @@ class AuditRecencyTable extends AbstractTableGateway
         $sql = new Sql($dbAdapter);
         $recencyDb = new RecencyTable($this->adapter);
 
-        $columnsSql = "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE  table_name = 'audit_recency' order by ordinal_position";
-        $response['auditColumns'] = $dbAdapter->query($columnsSql, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
-
-        $columnsSql1 = "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE  table_name = 'recency' order by ordinal_position";
-        $response['recencyColumns'] = $dbAdapter->query($columnsSql1, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
+        $columnsSql = 'SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_schema = ? AND table_name = ? ORDER BY ordinal_position';
+        $response['auditColumns'] = $dbAdapter->query($columnsSql, [$dbAdapter->getCurrentSchema(), 'audit_recency'])->toArray();
+        $response['recencyColumns'] = $dbAdapter->query($columnsSql, [$dbAdapter->getCurrentSchema(), 'recency'])->toArray();
 
         $sampleCode = $parameters['sampleCode'];
         $response['currentRecord'] = $recencyDb->fetchRecencyDetailsBySampleId($sampleCode);

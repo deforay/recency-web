@@ -28,7 +28,7 @@ final class QueryValuesTest extends TestCase
         $this->db = new Adapter(['driver' => 'Pdo_Sqlite', 'database' => ':memory:']);
         foreach ([
             "ATTACH ':memory:' AS INFORMATION_SCHEMA",
-            'CREATE TABLE INFORMATION_SCHEMA.COLUMNS (COLUMN_NAME, table_name, ordinal_position)',
+            'CREATE TABLE INFORMATION_SCHEMA.COLUMNS (COLUMN_NAME, table_name, ordinal_position, table_schema)',
             'CREATE TABLE recency (recency_id INTEGER, sample_id, patient_id, manifest_id INTEGER, term_outcome, facility_id INTEGER, testing_facility_id INTEGER, tester_name)',
             'CREATE TABLE audit_recency (sample_id, patient_id)',
             'CREATE TABLE test_kit_information (kit_lot_no, kit_expiry_date, status)',
@@ -38,6 +38,16 @@ final class QueryValuesTest extends TestCase
         ] as $statement) {
             $this->db->query($statement, Adapter::QUERY_MODE_EXECUTE);
         }
+    }
+
+    public function testTheAuditTrailReadsTheColumnsOfItsOwnDatabase(): void
+    {
+        $this->db->query("INSERT INTO INFORMATION_SCHEMA.COLUMNS VALUES ('sample_id', 'recency', 1, 'main'), ('old_column', 'recency', 2, 'copy'), ('revision', 'audit_recency', 1, 'main'), ('old_column', 'audit_recency', 2, 'copy')", Adapter::QUERY_MODE_EXECUTE);
+
+        $details = (new AuditRecencyTable($this->db))->getAuditRecencyDetails(['sampleCode' => 'S-1']);
+
+        $this->assertSame(['sample_id'], array_column($details['recencyColumns'], 'COLUMN_NAME'));
+        $this->assertSame(['revision'], array_column($details['auditColumns'], 'COLUMN_NAME'));
     }
 
     private function samples(array $rows): array

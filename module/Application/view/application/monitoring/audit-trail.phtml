@@ -54,6 +54,7 @@ $sampleCode = $params['sampleCode'];
 	?>
      <h3> Audit Trail for Sample <?php echo $this->escapeHtml($sampleCode); ?></h3>
 	 
+	 <div class="mb-3">
 	 <select name="auditColumn[]" id="auditColumn" class="form-control" multiple="multiple">
 	<?php
 	$i=0;
@@ -66,6 +67,7 @@ $sampleCode = $params['sampleCode'];
 	}
 	?>
 	</select>
+	 </div>
 	
      <table border="1" id="auditTable" class="table table-bordered table-striped table-vcenter" aria-hidden="true">
 								<thead>
@@ -128,7 +130,7 @@ $sampleCode = $params['sampleCode'];
 									
 											<tr>
 												<?php
-												for ($j = 3; $j < count($colValue); $j++) {
+												for ($j = 0; $j < count($colValue); $j++) {
 												?>
 													<td>
 														<?php
@@ -152,9 +154,7 @@ $sampleCode = $params['sampleCode'];
 							
 							?>
 </div>
-<script src="<?php echo $this->basePath() . '/assets/js/dataTables.buttons.min.js'; ?>"></script>
 <script src="<?php echo $this->basePath() . '/assets/js/jszip.min.js'; ?>"></script>
-<script src="<?php echo $this->basePath() . '/assets/js/buttons.html5.min.js'; ?>"></script>
 <script type="text/javascript">
 	function printString(columnNumber)
 {
@@ -225,17 +225,8 @@ $(document).ready(function() {
           if (skippedHeader==2) {
 //             var colour = $('tbody tr:eq('+parseInt(count)+') td:eq(2)').css('background-color');
             
-            // Output first row
-            if (count === 0) {
-              console.log(this);
-            }
-            
             for (td=0; td<226; td++) {
               
-              // Output cell contents for first row
-              if (count === 0) {
-                console.log($('c[r^="' + excelMap[td] + '"]', row).text());
-              }
               var colour = $(oTable.cell(':eq('+count+')',td).node()).css('background-color');            
 
               if (colour === 'rgb(255, 165, 0)' || colour == 'orange') {

@@ -31,7 +31,7 @@ final class FacilityLimitTest extends TestCase
         $this->db = new Adapter(['driver' => 'Pdo_Sqlite', 'database' => ':memory:']);
         foreach ([
             "ATTACH ':memory:' AS INFORMATION_SCHEMA",
-            'CREATE TABLE INFORMATION_SCHEMA.COLUMNS (COLUMN_NAME, table_name, ordinal_position)',
+            'CREATE TABLE INFORMATION_SCHEMA.COLUMNS (COLUMN_NAME, table_name, ordinal_position, table_schema)',
             'CREATE TABLE recency (recency_id INTEGER, sample_id, patient_id, facility_id INTEGER, testing_facility_id INTEGER, risk_population, tester_name, term_outcome, final_outcome, vl_result, vl_test_date, vl_result_entry_date, final_outcome_updated_by, final_outcome_updated_on, manifest_id INTEGER, manifest_code)',
             'CREATE TABLE audit_recency (sample_id, patient_id, facility_id INTEGER, testing_facility_id INTEGER)',
             'CREATE TABLE facilities (facility_id INTEGER, facility_name, province, district, city)',

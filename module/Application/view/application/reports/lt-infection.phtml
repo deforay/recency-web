@@ -356,7 +356,6 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\RecencyCon
     }
 
     function generateLTermPdf(recencyId) {
-        console.log(recencyId);
         $.blockUI();
         $.post("<?php echo $this->url('recency', array('action' => 'generate-pdf')); ?>", {
                 recencyId: recencyId
