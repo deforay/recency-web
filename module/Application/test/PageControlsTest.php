@@ -44,7 +44,7 @@ final class PageControlsTest extends TestCase
         self::assertSame(['jquery.min.js'], $copies);
         foreach (self::pages() as $name => $page) {
             // Only these two are complete pages. The layout holds all the others.
-            $expected = str_contains($page, '</body>') && $name !== 'error.phtml' ? 1 : 0;
+            $expected = str_contains($page, '</body>') && $name !== 'layout/error.phtml' ? 1 : 0;
             self::assertSame($expected, substr_count($page, 'jquery.min.js'), $name);
         }
     }
@@ -67,10 +67,12 @@ final class PageControlsTest extends TestCase
     public function testNoPageCallsAHelperThatJquery4Removed(): void
     {
         $pages = [...self::pages()];
-        foreach (glob(dirname(__DIR__, 3) . '/public/assets/{js,js/plugins/*/js,plugins/*}/*.js', GLOB_BRACE) as $file) {
+        foreach (glob(dirname(__DIR__, 3) . '/public/assets/{js,js/plugins/*,js/plugins/*/js,plugins/*}/*.js', GLOB_BRACE) as $file) {
             $pages[basename($file)] = (string) file_get_contents($file);
         }
-        self::assertArrayHasKey('bootstrap-datepicker.min.js', $pages);
+        foreach (['recency/add.phtml', 'bootstrap-datepicker.min.js', 'dataTables.min.js'] as $name) {
+            self::assertArrayHasKey($name, $pages);
+        }
         // A minified file gives jQuery a name of one letter
         $removed = '/(?<![\w$.])(?:(?:\$|jQuery)\.(?:trim|type|now)|(?:\$|jQuery|[a-z])\.(?:parseJSON|isFunction|isArray|isNumeric|isWindow|camelCase))\s*\(/';
         foreach ($pages as $name => $page) {
@@ -84,7 +86,7 @@ final class PageControlsTest extends TestCase
         $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(dirname(__DIR__) . '/view', \FilesystemIterator::SKIP_DOTS));
         foreach ($files as $file) {
             if ($file->getExtension() === 'phtml') {
-                yield $file->getFilename() => (string) file_get_contents((string) $file);
+                yield basename($file->getPath()) . '/' . $file->getFilename() => (string) file_get_contents((string) $file);
             }
         }
     }

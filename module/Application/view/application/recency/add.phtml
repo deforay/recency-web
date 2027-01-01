@@ -1187,6 +1187,8 @@ ul.typeahead.dropdown-menu li:last-child a { border-bottom:0px !important; } */
             var years = moment().diff(dob, 'years', false);
             var months = (years == 0) ? moment().diff(dob, 'months', false) : '';
             $("#age").val(years); // Gives difference as years
+        } else {
+            $("#age").val('');
         }
     }
 
