@@ -68,7 +68,8 @@
     var box = $(event.target).closest('.dropdown');
     var button = box.children('[data-toggle="dropdown"]');
     var menu = button.siblings('.dropdown-menu');
-    if (!menu.length || (!menu.hasClass('show') && event.target !== button[0])) return;
+    // The link beside the button is in the same box
+    if (!menu.length || (event.target !== button[0] && !menu[0].contains(event.target))) return;
     event.preventDefault();
     if (!menu.hasClass('show')) button.trigger('click');
     var links = menu.find('.dropdown-item');
@@ -138,7 +139,8 @@
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') moveInDropdown(event);
       if (event.key !== 'Escape') return;
       hideHint();
-      $('.dropdown-menu.show').siblings('[data-toggle="dropdown"]').trigger('focus');
+      var menu = $(event.target).closest('.dropdown-menu.show');
+      menu.siblings('[data-toggle="dropdown"]').trigger('focus');
       closeDropdowns();
       hidePopUp();
     })

@@ -61,7 +61,11 @@
           show(data);
         },
         // layout.phtml shows the message
-        error: function () { new DataTable.Api(settings).processing(false); }
+        error: function () {
+          // DataTables keeps "Processing" on the page while this is true
+          settings.doingDraw = false;
+          new DataTable.Api(settings).processing(false);
+        }
       });
     };
   };
