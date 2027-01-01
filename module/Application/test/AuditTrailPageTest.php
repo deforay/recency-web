@@ -19,6 +19,7 @@ class AuditTrailPageTest extends TestCase
         $view->resolver()->setPaths([__DIR__ . '/../view']);
         $view->getHelperPluginManager()->setAllowOverride(true);
         $view->getHelperPluginManager()->setService('url', fn() => '/monitoring/audit-trail');
+        $view->getHelperPluginManager()->setService('asset', fn(string $path) => $path);
         $view->plugin('basePath')->setBasePath('');
 
         $page = $view->render('application/monitoring/audit-trail', [

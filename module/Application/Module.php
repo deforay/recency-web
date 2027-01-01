@@ -596,6 +596,9 @@ class Module implements ConfigProviderInterface
     public function getViewHelperConfig()
     {
         return array(
+            'invokables' => array(
+                'asset' => \Application\View\Helper\Asset::class,
+            ),
             'factories' => array(
                 'GlobalConfig'         => new class
                 {

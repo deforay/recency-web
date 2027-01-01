@@ -160,17 +160,17 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\Monitoring
      <!-- vivek 25th Oct-->
 
 
-     <link rel="stylesheet" href="<?php echo $this->basePath() . '/assets/fonts/nunito-sans/nunito-sans.css'; ?>">
-     <script src="<?php echo $this->basePath() . '/assets/js/jquery.min.js'; ?>"></script>
+     <link rel="stylesheet" href="<?php echo $this->asset('/assets/fonts/nunito-sans/nunito-sans.css'); ?>">
+     <script src="<?php echo $this->asset('/assets/js/jquery.min.js'); ?>"></script>
 
-     <link rel="stylesheet" href="<?php echo $this->basePath() . '/assets/css/dashmix.min.css' ?>" rel="stylesheet">
-     <link rel="stylesheet" href="<?php echo $this->basePath() . '/assets/css/alert.css' ?>" rel="stylesheet">
-     <link rel="stylesheet" href="<?php echo $this->basePath() . '/assets/plugins/datepicker/daterangepicker.css' ?>">
-     <link rel="stylesheet" href="<?php echo $this->basePath() . '/assets/js/plugins/bootstrap-datepicker/css/bootstrap-datepicker3.min.css' ?>" rel="stylesheet">
+     <link rel="stylesheet" href="<?php echo $this->asset('/assets/css/dashmix.min.css'); ?>" rel="stylesheet">
+     <link rel="stylesheet" href="<?php echo $this->asset('/assets/css/alert.css'); ?>" rel="stylesheet">
+     <link rel="stylesheet" href="<?php echo $this->asset('/assets/plugins/datepicker/daterangepicker.css'); ?>">
+     <link rel="stylesheet" href="<?php echo $this->asset('/assets/js/plugins/bootstrap-datepicker/css/bootstrap-datepicker3.min.css'); ?>" rel="stylesheet">
 
 
      <!-- Mentat (https://github.com/deforay/mentatjs) contains Select2, so its classes and events keep the select2 names -->
-     <link rel="stylesheet" href="<?php echo $this->basePath() . '/assets/css/mentat.css' ?>">
+     <link rel="stylesheet" href="<?php echo $this->asset('/assets/css/mentat.css'); ?>">
      <style>
           /* The same look as the other fields */
           :root {
@@ -183,7 +183,7 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\Monitoring
           }
      </style>
 
-     <link rel="stylesheet" href="<?php echo $this->basePath() . '/assets/js/plugins/datatables/dataTables.bootstrap4.min.css' ?>" rel="stylesheet">
+     <link rel="stylesheet" href="<?php echo $this->asset('/assets/js/plugins/datatables/dataTables.bootstrap4.min.css'); ?>" rel="stylesheet">
      <style>
           /* Light stripes, as in the other tables. DataTables draws them darker. */
           table.table.dataTable.table-striped > tbody > tr:nth-of-type(2n+1) > * {
@@ -386,13 +386,13 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\Monitoring
           <!-- END Footer -->
      </div>
      <!-- END Page Container -->
-     <script src="<?php echo $this->basePath() . '/assets/js/alert.js'; ?>"></script>
-     <script src="<?php echo $this->basePath() . '/assets/js/plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js'; ?>"></script>
+     <script src="<?php echo $this->asset('/assets/js/alert.js'); ?>"></script>
+     <script src="<?php echo $this->asset('/assets/js/plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js'); ?>"></script>
 
-     <script src="<?php echo $this->basePath() . '/assets/js/page-controls.js'; ?>"></script>
-     <script src="<?php echo $this->basePath() . '/assets/js/litmus.legacy.min.js'; ?>"></script>
-     <script src="<?php echo $this->basePath() . '/assets/js/form-checks.js'; ?>"></script>
-     <script src="<?php echo $this->basePath() . '/assets/js/blockblock.min.js'; ?>"></script>
+     <script src="<?php echo $this->asset('/assets/js/page-controls.js'); ?>"></script>
+     <script src="<?php echo $this->asset('/assets/js/litmus.legacy.min.js'); ?>"></script>
+     <script src="<?php echo $this->asset('/assets/js/form-checks.js'); ?>"></script>
+     <script src="<?php echo $this->asset('/assets/js/blockblock.min.js'); ?>"></script>
      <script>
           BlockBlock.defaults.slowMessage = 'This takes longer than usual. The work continues.';
 
@@ -419,17 +419,17 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\Monitoring
           });
      </script>
 
-     <script src="<?php echo $this->basePath() . '/assets/js/plugins/datatables/dataTables.min.js'; ?>"></script>
-     <script src="<?php echo $this->basePath() . '/assets/js/plugins/datatables/dataTables.bootstrap4.min.js'; ?>"></script>
-     <script src="<?php echo $this->basePath() . '/assets/js/lists.js'; ?>"></script>
+     <script src="<?php echo $this->asset('/assets/js/plugins/datatables/dataTables.min.js'); ?>"></script>
+     <script src="<?php echo $this->asset('/assets/js/plugins/datatables/dataTables.bootstrap4.min.js'); ?>"></script>
+     <script src="<?php echo $this->asset('/assets/js/lists.js'); ?>"></script>
 
 
-     <script src="<?php echo $this->basePath() . '/assets/plugins/datepicker/moment.min.js'; ?>"></script>
-     <script src="<?php echo $this->basePath() . '/assets/plugins/datepicker/daterangepicker.js'; ?>"></script>
-     <script src="<?php echo $this->basePath() . '/assets/js/date-range.js'; ?>"></script>
+     <script src="<?php echo $this->asset('/assets/plugins/datepicker/moment.min.js'); ?>"></script>
+     <script src="<?php echo $this->asset('/assets/plugins/datepicker/daterangepicker.js'); ?>"></script>
+     <script src="<?php echo $this->asset('/assets/js/date-range.js'); ?>"></script>
 
 
-     <script src="<?php echo $this->basePath() . '/assets/js/mentat.min.js'; ?>"></script>
+     <script src="<?php echo $this->asset('/assets/js/mentat.min.js'); ?>"></script>
 
 
 

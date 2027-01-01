@@ -29,6 +29,27 @@ final class PageFilesTest extends TestCase
         self::assertSame([], $found);
     }
 
+    public function testEachScriptAndStyleHasAVersionInItsAddress(): void
+    {
+        $root = dirname(__DIR__, 3);
+        $count = 0;
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator("$root/module/Application/view", \FilesystemIterator::SKIP_DOTS)) as $file) {
+            preg_match_all("~(\\S*)\\(?'?(/assets/[\\w./-]+\\.(?:js|css))\\b~", (string) file_get_contents((string) $file), $tags, PREG_SET_ORDER);
+            foreach ($tags as [, $before, $path]) {
+                self::assertStringEndsWith('$this->asset', rtrim($before, "('"), $file->getFilename() . ': ' . $path);
+                self::assertFileExists("$root/public$path");
+                $count++;
+            }
+        }
+        self::assertGreaterThan(40, $count);
+
+        $view = new \Laminas\View\Renderer\PhpRenderer();
+        $view->plugin('basePath')->setBasePath('');
+        $asset = new \Application\View\Helper\Asset();
+        $asset->setView($view);
+        self::assertSame('/assets/js/lists.js?v=' . filemtime("$root/public/assets/js/lists.js"), $asset('/assets/js/lists.js'));
+    }
+
     public function testTheBrowserBlocksScriptsAndFramesOfOtherSites(): void
     {
         $lines = implode("\n", SecurityHeaders::lines('https://intelis.example.org:8443/app/?x=1; script-src *', true));
