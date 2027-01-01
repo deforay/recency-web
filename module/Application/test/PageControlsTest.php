@@ -49,6 +49,20 @@ final class PageControlsTest extends TestCase
         }
     }
 
+    /** DataTables 3 has only the new names, and a list with an old name stays empty. */
+    public function testNoListUsesTheOldNamesOfDataTables(): void
+    {
+        $old = '/\.dataTable\s*\(|\.fn(?:Settings|Draw|SetColumnVis|Destroy|Filter|AddData|ClearTable|GetData|GetNodes)\b'
+            . '|\b(?:sAjaxSource|fnServerData|aoColumns|aoColumnDefs|aaSorting|sClass|bSortable|bVisible|bServerSide|bProcessing|bDestroy|bAutoWidth)\b'
+            . '|dataTables_/';
+        $lists = 0;
+        foreach (self::pages() as $name => $page) {
+            $lists += substr_count($page, 'listRequest(');
+            self::assertSame(0, preg_match($old, $page, $found), $name . ': ' . ($found[0] ?? ''));
+        }
+        self::assertSame(27, $lists);
+    }
+
     /** @return iterable<string, string> */
     private static function pages(): iterable
     {

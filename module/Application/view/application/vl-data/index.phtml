@@ -7,7 +7,7 @@ $roleCode = $sessionLogin->roleCode;
 $acl=$this->layout()->acl;
 ?>
 <style>
-    .dataTables_empty {
+    .dt-empty {
         text-align: center;
     }
 
@@ -216,7 +216,7 @@ $acl=$this->layout()->acl;
     // The result is empty when only the date changed.
     // The table API also finds the rows on the other pages of the table.
     function changedVlResults() {
-        return $('#sampleData').DataTable().$('.vlResultData').map(function() {
+        return $($('#sampleData').DataTable().rows().nodes().toArray()).find('.vlResultData').map(function() {
             var row = $(this).closest('tr');
             var date = row.find('.vlTestDate');
             var result = this.value || row.find('select.vlResultOption').val();

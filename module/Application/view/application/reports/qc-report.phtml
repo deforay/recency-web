@@ -4,7 +4,7 @@ use Laminas\Session\Container;
 
 $sessionLogin = new Container('credo');
 $roleCode = $sessionLogin->roleCode;
-$editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"}';
+$editAction = '{"className":"center"},{"className":"center"},{"className":"center"}';
 $startDate = date('d-M-Y', strtotime('today - 365 days'));
 $currentDate = date('d-M-Y');
 ?>
@@ -77,7 +77,7 @@ $currentDate = date('d-M-Y');
                 <tbody>
                     <tr>
                         <?php
-                        echo "<td colspan='3' class='dataTables_empty'>Loading data from server</td>";
+                        echo "<td colspan='3' class='dt-empty'>Loading data from server</td>";
                         ?>
                     </tr>
                 </tbody>
@@ -105,39 +105,20 @@ $currentDate = date('d-M-Y');
             allowClear: true,
         });
 
-        oTable = $('#qcDataTable').dataTable({
-            "bAutoWidth": false,
-            "bProcessing": true,
-            "bServerSide": true,
-            "aoColumns": [
+        oTable = $('#qcDataTable').DataTable({
+            "processing": true,
+            "serverSide": true,
+            "columns": [
                 <?php echo $editAction; ?>
             ],
-            "sAjaxSource": "<?php echo $this->url('reports', array('action' => 'qc-report')); ?>",
-            "fnServerData": function(sSource, aoData, fnCallback) {
-                aoData.push({
-                    "name": "testDate",
-                    "value": $("#testDate").val()
-                });
-                aoData.push({
-                    "name": "testingFacility",
-                    "value": $("#testingFacility").val()
-                });
-                aoData.push({
-                    "name": "qualityCheck",
-                    "value": $("#qualityCheck").val()
-                });
-                aoData.push({
-                    "name": "hivRecencyTest",
-                    "value": $("#hivRecencyTest").val()
-                });
-                $.ajax({
-                    "dataType": 'json',
-                    "type": "POST",
-                    "url": sSource,
-                    "data": aoData,
-                    "success": fnCallback
-                });
-            }
+            "ajax": listRequest("<?php echo $this->url('reports', array('action' => 'qc-report')); ?>", function() {
+                return {
+                    testDate: $("#testDate").val(),
+                    testingFacility: $("#testingFacility").val(),
+                    qualityCheck: $("#qualityCheck").val(),
+                    hivRecencyTest: $("#hivRecencyTest").val()
+                };
+            })
         });
 
         $('#testDate').daterangepicker({
@@ -200,6 +181,6 @@ $currentDate = date('d-M-Y');
 
     function searchData() {
         searchExecuted = true;
-        oTable.fnDraw();
+        oTable.draw();
     }
 </script>

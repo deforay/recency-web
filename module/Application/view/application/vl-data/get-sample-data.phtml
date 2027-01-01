@@ -202,7 +202,7 @@ $roleCode = $sessionLogin->roleCode;
         });
     });
     $(document).ready(function() {
-        $('#sampleData').dataTable({
+        $('#sampleData').DataTable({
             "language": { "emptyTable": "No data available" },
             "ordering": false,
             "autoWidth": false,
@@ -214,6 +214,6 @@ $roleCode = $sessionLogin->roleCode;
             { "width": "3%", "targets": 1 }
     ],
         });
-        $('#pendingFromVlsm').dataTable({"language": { "emptyTable": "No data available" }, "ordering": false});
+        $('#pendingFromVlsm').DataTable({"language": { "emptyTable": "No data available" }, "ordering": false});
     });
 </script>

@@ -3,7 +3,7 @@
     $sessionLogin = new Container('credo');
     $roleCode = $sessionLogin->roleCode;
     $acl=$this->layout()->acl;
-    $editAction = '{"sClass":"center"},{"sClass":"center"}';
+    $editAction = '{"className":"center"},{"className":"center"}';
 ?>
 <div class="bg-body-light">
     <div class="content content-full">
@@ -36,7 +36,7 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td colspan='2' class='dataTables_empty'>Loading data from server</td>
+                        <td colspan='2' class='dt-empty'>Loading data from server</td>
                     </tr>
                     <tr>
                 </tbody>
@@ -49,23 +49,13 @@
     /* Table initialisation */
     oTable = null;
     $(document).ready(function() {
-        oTable = $('#globalConfigDataTable').dataTable( {
-            "bAutoWidth": false,
-            "bProcessing": true,
-            "bServerSide": true,
-            "aoColumns": [
+        oTable = $('#globalConfigDataTable').DataTable({
+            "processing": true,
+            "serverSide": true,
+            "columns": [
                     <?php echo $editAction;?>
             ],
-            "sAjaxSource": "<?php echo $this->url('global-config',array('action' => 'index')); ?>",
-            "fnServerData": function ( sSource, aoData, fnCallback ) {
-                $.ajax({
-                    "dataType": 'json',
-                    "type": "POST",
-                    "url": sSource,
-                    "data": aoData,
-                    "success": fnCallback
-                });
-            }
+            "ajax": listRequest("<?php echo $this->url('global-config',array('action' => 'index')); ?>")
         } );
     } );
 </script>

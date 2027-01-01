@@ -5,7 +5,7 @@ use Laminas\Session\Container;
 $sessionLogin = new Container('credo');
 $roleCode = $sessionLogin->roleCode;
 $acl=$this->layout()->acl;
-//$editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center","bSortable":false}';
+//$editAction = '{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center","orderable":false}';
 ?>
 <style>
     .thCenter {
@@ -108,7 +108,7 @@ $acl=$this->layout()->acl;
                 </thead>
                 <tbody id="weeklyData">
                     <tr>
-                        <td colspan='6' class='dataTables_empty'>Loading data from server</td>
+                        <td colspan='6' class='dt-empty'>Loading data from server</td>
                     </tr>
                 </tbody>
             </table>

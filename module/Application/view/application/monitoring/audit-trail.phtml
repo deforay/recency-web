@@ -15,7 +15,7 @@ $sampleCode = $params['sampleCode'];
 		white-space: nowrap;
 	}
 </style>
-<link rel="stylesheet" href="<?php echo $this->basePath() . '/assets/css/buttons.dataTables.min.css' ?>" rel="stylesheet">
+<link rel="stylesheet" href="<?php echo $this->basePath() . '/assets/js/plugins/datatables/buttons.bootstrap4.min.css' ?>" rel="stylesheet">
 
 <div class="bg-body-light">
      <div class="content content-full">
@@ -155,109 +155,54 @@ $sampleCode = $params['sampleCode'];
 							?>
 </div>
 <script src="<?php echo $this->basePath() . '/assets/js/jszip.min.js'; ?>"></script>
+<!-- "defer", because the layout loads DataTables after this page -->
+<script defer src="<?php echo $this->basePath() . '/assets/js/plugins/datatables/dataTables.buttons.min.js'; ?>"></script>
+<script defer src="<?php echo $this->basePath() . '/assets/js/plugins/datatables/buttons.bootstrap4.min.js'; ?>"></script>
 <script type="text/javascript">
-	function printString(columnNumber)
-{
-    // To store result (Excel column name)
-        let columnName = [];
-  
-        while (columnNumber > 0) {
-            // Find remainder
-            let rem = columnNumber % 26;
-  
-            // If remainder is 0, then a
-            // 'Z' must be there in output
-            if (rem == 0) {
-                columnName.push("Z");
-                columnNumber = Math.floor(columnNumber / 26) - 1;
-            }
-            else // If remainder is non-zero
-            {
-                columnName.push(String.fromCharCode((rem - 1) + 'A'.charCodeAt(0)));
-                columnNumber = Math.floor(columnNumber / 26);
-            }
-        }
-  
-        // Reverse the string and print result
-        return columnName.reverse().join("");
+// The number of an Excel column from its letters: A is 0, Z is 25, AA is 26
+function excelColumn(letters) {
+	return Array.from(letters).reduce(function (number, letter) {
+		return number * 26 + letter.charCodeAt(0) - 64;
+	}, 0) - 1;
 }
+
 oTable = null;
 $(document).ready(function() {
-         /* $("#auditTable").DataTable({
-			scrollY: '50vh',
-			scrollX: true,
-			scrollCollapse: true,
-			paging: false,
-			"aaSorting": [1, "asc"]
-		});*/
 		$("#auditColumn").mentat({
             placeholder: "Choose Audit Columns",
             //	allowClear: true,
         });
 
-          oTable = $('#auditTable').DataTable( {
-               dom: 'Bfrtip',
-    buttons: [ 
-	   {
-	            extend: 'excelHtml5',
-				exportOptions: {
-                    columns: ':visible'
-                },
-	            text: 'Export To Excel',
-	            title:'AuditTrailSample-<?php echo $this->escapeJs($sampleCode); ?>',
-	            extension:'.xlsx',
-				customize: function ( xlsx ) {
-        var sheet = xlsx.xl.worksheets['sheet1.xml'];
-        // Map used to map column index to Excel index
-		
-		var excelMap = [];
-	b=0;
-	for(a=1;a<=226;a++)
-		{
-				excelMap[b] = printString(a);
-				b++;
-		}
-        var count = 0;
-        var skippedHeader = 0;
-		
-        $('row', sheet).each( function () {
-          var row = this;
-          if (skippedHeader==2) {
-//             var colour = $('tbody tr:eq('+parseInt(count)+') td:eq(2)').css('background-color');
-            
-            for (td=0; td<226; td++) {
-              
-              var colour = $(oTable.cell(':eq('+count+')',td).node()).css('background-color');            
-
-              if (colour === 'rgb(255, 165, 0)' || colour == 'orange') {
-                $('c[r^="' + excelMap[td] + '"]', row).attr( 's', '35' );
-              }
-             
-            }
-            count++;
-          }
-          else {
-            skippedHeader++;
-          }
-        });
-      }
-	        }
-    ],
+		oTable = $('#auditTable').DataTable({
+			layout: { topStart: 'buttons', topEnd: 'search', bottomStart: 'info', bottomEnd: null },
+			buttons: [{
+				extend: 'excelHtml5',
+				exportOptions: { columns: ':visible' },
+				text: 'Export To Excel',
+				title: 'AuditTrailSample-<?php echo $this->escapeJs($sampleCode); ?>',
+				extension: '.xlsx',
+				// Marks the changed values, which are orange on the page. The file leaves out
+				// hidden columns and empty cells, so each cell is found by its Excel name.
+				customize: function (xlsx) {
+					var columns = oTable.columns(':visible').indexes().toArray();
+					var rows = oTable.rows({ search: 'applied' }).indexes().toArray();
+					var headings = 2;
+					$('sheetData c', xlsx.xl.worksheets['sheet1.xml']).each(function () {
+						var name = this.getAttribute('r').match(/^([A-Z]+)(\d+)$/);
+						var row = rows[name[2] - 1 - headings];
+						if (row === undefined) return;
+						if (oTable.cell(row, columns[excelColumn(name[1])]).node().style.backgroundColor === 'orange') {
+							this.setAttribute('s', '35');
+						}
+					});
+				}
+			}],
 			scrollY: '250vh',
 			scrollX: true,
 			scrollCollapse: true,
 			paging: false,
-			"aaSorting": [1, "asc"],
-            } );
-
-           /* oTable1 = $('#current').dataTable( {
-               
-               scrollY: '50vh',
-              scrollX: true,
-              scrollCollapse: true,
-              paging: false,
-               "aaSorting": [1, "asc"]
-           } );*/
+			order: [[1, 'asc']]
+		});
 
 		   $('#auditColumn').on("select2:select select2:unselect", function(e) {
 		

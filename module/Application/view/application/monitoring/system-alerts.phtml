@@ -91,7 +91,7 @@ $acl=$this->layout()->acl;
                 </thead>
                 <tbody>
                     <tr>
-              <td colspan='5' class='dataTables_empty'>Loading data from server</td>
+              <td colspan='5' class='dt-empty'>Loading data from server</td>
                        
                     </tr>
                 </tbody>
@@ -117,33 +117,17 @@ $acl=$this->layout()->acl;
     oTable = null;
     $(document).ready(function() {
       
-        oTable = $('#alertsDataTable').dataTable({
-            "bAutoWidth": false,
-            "bProcessing": true,
-            "bServerSide": true,
+        oTable = $('#alertsDataTable').DataTable({
+            "processing": true,
+            "serverSide": true,
           
-            "sAjaxSource": "<?php echo $this->url('monitoring', array('action' => 'system-alerts')); ?>",
-            "fnServerData": function(sSource, aoData, fnCallback) {
-                aoData.push({
-                    "name": "alertedOn",
-                    "value": $("#alertedOn").val()
-                });
-                aoData.push({
-                    "name": "alertType",
-                    "value": $("#alertType").val()
-                });
-                aoData.push({
-                    "name": "facilityName",
-                    "value": $("#facilityName").val()
-                });
-                $.ajax({
-                    "dataType": 'json',
-                    "type": "POST",
-                    "url": sSource,
-                    "data": aoData,
-                    "success": fnCallback
-                });
-            }
+            "ajax": listRequest("<?php echo $this->url('monitoring', array('action' => 'system-alerts')); ?>", function() {
+                return {
+                    alertedOn: $("#alertedOn").val(),
+                    alertType: $("#alertType").val(),
+                    facilityName: $("#facilityName").val()
+                };
+            })
         });
 
         $('#alertedOn').daterangepicker({
@@ -177,7 +161,7 @@ $acl=$this->layout()->acl;
 
     function searchVlRequestData() {
         searchExecuted = true;
-        oTable.fnDraw();
+        oTable.draw();
     }
 
     function updateStatus(obj) {
@@ -190,7 +174,7 @@ $acl=$this->layout()->acl;
 					},
 					function(data) {
 						if (data != "") {
-							oTable.fnDraw();
+							oTable.draw();
 							alert("<?php echo _("The alert status is saved."); ?>");
 						}
 					});

@@ -5,9 +5,9 @@ use Laminas\Session\Container;
     $roleCode = $sessionLogin->roleCode;
     $acl=$this->layout()->acl;
     if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\CityController', 'edit')) {
-          $editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center",bSortable:false}';
+          $editAction = '{"className":"center"},{"className":"center"},{"className":"center","orderable":false}';
     }else{
-          $editAction = '{"sClass":"center"},{"sClass":"center"}';
+          $editAction = '{"className":"center"},{"className":"center"}';
     }
 ?>
 <div class="bg-body-light">
@@ -44,7 +44,7 @@ use Laminas\Session\Container;
                     </thead>
                     <tbody>
                          <tr>
-                              <td colspan="3" class="dataTables_empty">Loading data from server</td>
+                              <td colspan="3" class="dt-empty">Loading data from server</td>
                          </tr>
                          <tr>
                     </tbody>
@@ -57,23 +57,13 @@ use Laminas\Session\Container;
      /* Table initialisation */
      oTable = null;
      $(document).ready(function() {
-          oTable = $('#CityDataTable').dataTable({
-               "bAutoWidth": false,
-               "bProcessing": true,
-               "bServerSide": true,
-               "aoColumns": [
+          oTable = $('#CityDataTable').DataTable({
+               "processing": true,
+               "serverSide": true,
+               "columns": [
                     <?php echo $editAction; ?>
                ],
-               "sAjaxSource": "<?php echo $this->url('city', array('action' => 'index')); ?>",
-               "fnServerData": function(sSource, aoData, fnCallback) {
-                    $.ajax({
-                         "dataType": 'json',
-                         "type": "POST",
-                         "url": sSource,
-                         "data": aoData,
-                         "success": fnCallback
-                    });
-               }
+               "ajax": listRequest("<?php echo $this->url('city', array('action' => 'index')); ?>")
           });
 
      });

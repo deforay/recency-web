@@ -3,7 +3,7 @@ use Laminas\Session\Container;
 $sessionLogin = new Container('credo');
 $facilityId = array();
 
-$editAction = ' {"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center",bSortable:false}';
+$editAction = ' {"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center","orderable":false}';
 
 ?>
 <div class="bg-body-light">
@@ -98,7 +98,7 @@ $editAction = ' {"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sC
                          </thead>
                          <tbody>
                               <tr>
-                                   <td colspan="7" class="dataTables_empty">Loading data from server</td>
+                                   <td colspan="7" class="dt-empty">Loading data from server</td>
                               </tr>
                               <tr>
                               </tbody>
@@ -114,21 +114,11 @@ $editAction = ' {"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sC
      /* Table initialisation */
      oTable = null;
           $(document).ready(function() {
-            oTable = $('#facilityDataTable').dataTable( {
-                "bAutoWidth": false,
-                "bProcessing": true,
-                "bServerSide": true,
+            oTable = $('#facilityDataTable').DataTable({
+                "processing": true,
+                "serverSide": true,
             
-                "sAjaxSource": "<?php echo $this->url('user',array('action' => 'userLoginHistory')); ?>",
-                "fnServerData": function ( sSource, aoData, fnCallback ) {
-                    $.ajax({
-                        "dataType": 'json',
-                        "type": "POST",
-                        "url": sSource,
-                        "data": aoData,
-                        "success": fnCallback
-                    });
-                }
+                "ajax": listRequest("<?php echo $this->url('user',array('action' => 'userLoginHistory')); ?>")
             } );
 
           } );

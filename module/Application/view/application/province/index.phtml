@@ -4,9 +4,9 @@
     $roleCode = $sessionLogin->roleCode;
     $acl=$this->layout()->acl;
     if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\ProvinceController', 'edit')) {
-          $editAction = '{"sClass":"center"},{"sClass":"center",bSortable:false}';
+          $editAction = '{"className":"center"},{"className":"center","orderable":false}';
     }else{
-          $editAction = '{"sClass":"center"}';
+          $editAction = '{"className":"center"}';
     }
     //\Zend\Debug\Debug::dump($globalConfigResult);die;
 ?>
@@ -43,7 +43,7 @@
                          </thead>
                          <tbody>
                               <tr>
-                                   <td colspan="2" class="dataTables_empty">Loading data from server</td>
+                                   <td colspan="2" class="dt-empty">Loading data from server</td>
                               </tr>
                               <tr>
                               </tbody>
@@ -56,23 +56,13 @@
           /* Table initialisation */
           oTable = null;
           $(document).ready(function() {
-            oTable = $('#facilityDataTable').dataTable( {
-                "bAutoWidth": false,
-                "bProcessing": true,
-                "bServerSide": true,
-                "aoColumns": [
+            oTable = $('#facilityDataTable').DataTable({
+                "processing": true,
+                "serverSide": true,
+                "columns": [
                         <?php echo $editAction;?>
                 ],
-                "sAjaxSource": "<?php echo $this->url('province',array('action' => 'index')); ?>",
-                "fnServerData": function ( sSource, aoData, fnCallback ) {
-                    $.ajax({
-                        "dataType": 'json',
-                        "type": "POST",
-                        "url": sSource,
-                        "data": aoData,
-                        "success": fnCallback
-                    });
-                }
+                "ajax": listRequest("<?php echo $this->url('province',array('action' => 'index')); ?>")
             } );
 
           } );

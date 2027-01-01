@@ -5,9 +5,9 @@ use Laminas\Session\Container;
 $sessionLogin = new Container('credo');
 $roleCode = $sessionLogin->roleCode;
 $acl=$this->layout()->acl;
-// $editAction = ' {"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},
-// {"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},
-// {"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center",bSortable:false}';
+// $editAction = ' {"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},
+// {"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},
+// {"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center","orderable":false}';
 
 $formFields = array(
     'sample_id', 'facility_name', 'hiv_recency_test_date', 'vl_test_date', 'control_line', 'positive_verification_line', 'long_term_verification_line', 'term_outcome', 'vl_result', 'final_outcome', 'gender', 'age', 'patient_id', 'sample_collection_date', 'sample_receipt_date', 'received_specimen_type', 'testing_facility_type', 'testing_facility_type_name', 'hiv_diagnosis_date',
@@ -131,7 +131,7 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
                 </thead>
                 <tbody>
                     <tr>
-              <td colspan='4' class='dataTables_empty'>Loading data from server</td>
+              <td colspan='4' class='dt-empty'>Loading data from server</td>
                        
                     </tr>
                 </tbody>
@@ -156,33 +156,17 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
     oTable = null;
     $(document).ready(function() {
       
-        oTable = $('#facilityDataTable').dataTable({
-            "bAutoWidth": false,
-            "bProcessing": true,
-            "bServerSide": true,
+        oTable = $('#facilityDataTable').DataTable({
+            "processing": true,
+            "serverSide": true,
           
-            "sAjaxSource": "<?php echo $this->url('monitoring', array('action' => 'userActivityLog')); ?>",
-            "fnServerData": function(sSource, aoData, fnCallback) {
-                aoData.push({
-                    "name": "addedOn",
-                    "value": $("#addedOn").val()
-                });
-                aoData.push({
-                    "name": "action",
-                    "value": $("#action").val()
-                });
-                aoData.push({
-                    "name": "users",
-                    "value": $("#users").val()
-                });
-                $.ajax({
-                    "dataType": 'json',
-                    "type": "POST",
-                    "url": sSource,
-                    "data": aoData,
-                    "success": fnCallback
-                });
-            }
+            "ajax": listRequest("<?php echo $this->url('monitoring', array('action' => 'userActivityLog')); ?>", function() {
+                return {
+                    addedOn: $("#addedOn").val(),
+                    action: $("#action").val(),
+                    users: $("#users").val()
+                };
+            })
         });
 
 
@@ -218,7 +202,7 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
 
     function searchVlRequestData() {
         searchExecuted = true;
-        oTable.fnDraw();
+        oTable.draw();
     }
     function exportRecencyData() {
         if (searchExecuted === false) {

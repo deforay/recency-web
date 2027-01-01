@@ -5,7 +5,7 @@ use Laminas\Session\Container;
 $sessionLogin = new Container('credo');
 $roleCode = $sessionLogin->roleCode;
 $acl=$this->layout()->acl;
-$editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center",bSortable:false}';
+$editAction = '{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center","orderable":false}';
 ?>
 <link rel="stylesheet" href="<?php echo $this->basePath() . '/assets/plugins/datepicker/daterangepicker.css' ?>" rel="stylesheet">
 <div class="bg-body-light">
@@ -56,7 +56,7 @@ $editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sCl
                 </thead>
                 <tbody>
                     <tr>
-              <td colspan='7' class='dataTables_empty'>Loading data from server</td>
+              <td colspan='7' class='dt-empty'>Loading data from server</td>
                        
                     </tr>
                 </tbody>
@@ -111,31 +111,18 @@ $editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sCl
     oTable = null;
     $(document).ready(function() {
       
-        oTable = $('#apiHistoryDataTable').dataTable({
-            "bAutoWidth": false,
-            "bProcessing": true,
-            "bServerSide": true,
-            "aoColumns": [
+        oTable = $('#apiHistoryDataTable').DataTable({
+            "processing": true,
+            "serverSide": true,
+            "columns": [
                 <?php echo $editAction; ?>
             ],
-            "sAjaxSource": "<?php echo $this->url('monitoring', array('action' => 'api-history')); ?>",
-            "fnServerData": function(sSource, aoData, fnCallback) {
-                aoData.push({
-                    "name": "requestedOn",
-                    "value": $("#requestedOn").val()
-                });
-                aoData.push({
-                    "name": "syncType",
-                    "value": $("#syncType").val()
-                });
-                $.ajax({
-                    "dataType": 'json',
-                    "type": "POST",
-                    "url": sSource,
-                    "data": aoData,
-                    "success": fnCallback
-                });
-            }
+            "ajax": listRequest("<?php echo $this->url('monitoring', array('action' => 'api-history')); ?>", function() {
+                return {
+                    requestedOn: $("#requestedOn").val(),
+                    syncType: $("#syncType").val()
+                };
+            })
         });
 
         $('#requestedOn').daterangepicker({
@@ -169,7 +156,7 @@ $editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sCl
 
     function searchVlRequestData() {
         searchExecuted = true;
-        oTable.fnDraw();
+        oTable.draw();
     }
 
     function showParams(val) {

@@ -182,8 +182,14 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\Monitoring
           }
      </style>
 
-     <link rel="stylesheet" href="<?php echo $this->basePath() . '/assets/js/plugins/datatables/dataTables.bootstrap4.css' ?>" rel="stylesheet">
-     <link rel="stylesheet" href="<?php echo $this->basePath() . '/assets/js/plugins/datatables/buttons-bs4/buttons.bootstrap4.min.css' ?>" rel="stylesheet">
+     <link rel="stylesheet" href="<?php echo $this->basePath() . '/assets/js/plugins/datatables/dataTables.bootstrap4.min.css' ?>" rel="stylesheet">
+     <style>
+          /* Light stripes, as in the other tables. DataTables draws them darker. */
+          table.table.dataTable.table-striped > tbody > tr:nth-of-type(2n+1) > * {
+               box-shadow: none;
+               background-color: #f9fafc;
+          }
+     </style>
 </head>
 
 <body>
@@ -412,14 +418,9 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\Monitoring
           });
      </script>
 
-     <script src="<?php echo $this->basePath() . '/assets/js/plugins/datatables/jquery.dataTables.min.js'; ?>"></script>
+     <script src="<?php echo $this->basePath() . '/assets/js/plugins/datatables/dataTables.min.js'; ?>"></script>
      <script src="<?php echo $this->basePath() . '/assets/js/plugins/datatables/dataTables.bootstrap4.min.js'; ?>"></script>
-     <script src="<?php echo $this->basePath() . '/assets/js/plugins/datatables/buttons/dataTables.buttons.min.js'; ?>"></script>
-     <script src="<?php echo $this->basePath() . '/assets/js/plugins/datatables/buttons/buttons.print.min.js'; ?>"></script>
-     <script src="<?php echo $this->basePath() . '/assets/js/plugins/datatables/buttons/buttons.html5.min.js'; ?>"></script>
-     <script src="<?php echo $this->basePath() . '/assets/js/plugins/datatables/buttons/buttons.flash.min.js'; ?>"></script>
-     <script src="<?php echo $this->basePath() . '/assets/js/plugins/datatables/buttons/buttons.colVis.min.js'; ?>"></script>
-     <script src="<?php echo $this->basePath() . '/assets/js/pages/be_tables_datatables.min.js'; ?>"></script>
+     <script src="<?php echo $this->basePath() . '/assets/js/lists.js'; ?>"></script>
 
 
      <script src="<?php echo $this->basePath() . '/assets/plugins/datepicker/moment.min.js'; ?>"></script>

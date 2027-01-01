@@ -1,5 +1,5 @@
 <?php 
-    $editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center",bSortable:false}';
+    $editAction = '{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center","orderable":false}';
 ?>
 <div class="bg-body-light">
      <div class="content content-full">
@@ -37,7 +37,7 @@
                          </thead>
                          <tbody>
                               <tr>
-                                   <td colspan="10" class="dataTables_empty">Loading data from server</td>
+                                   <td colspan="10" class="dt-empty">Loading data from server</td>
                               </tr>
                          </tbody>
                     </table>
@@ -60,7 +60,7 @@
                          </thead>
                          <tbody>
                               <tr>
-                                   <td colspan="10" class="dataTables_empty">Loading data from server</td>
+                                   <td colspan="10" class="dt-empty">Loading data from server</td>
                               </tr>
                          </tbody>
                     </table>
@@ -72,43 +72,29 @@
     /* Table initialisation */
     printTable = null;notPrintTable = null;
     $(document).ready(function() {
-        printTable = $('#resultPrinted').dataTable({
-            "bAutoWidth": false,
-            "bProcessing": true,
-            "bServerSide": true,
-            "aoColumns": [
+        printTable = $('#resultPrinted').DataTable({
+            "processing": true,
+            "serverSide": true,
+            "columns": [
                 <?php echo $editAction; ?>
             ],
-            "sAjaxSource": "<?php echo $this->url('print-results', array('action' => 'index')); ?>",
-            "fnServerData": function(sSource, aoData, fnCallback) {
-            aoData.push({"name": "viewFlag","value": 'printed'});
-                $.ajax({
-                        "dataType": 'json',
-                        "type": "POST",
-                        "url": sSource,
-                        "data": aoData,
-                        "success": fnCallback
-                });
-            }
+            "ajax": listRequest("<?php echo $this->url('print-results', array('action' => 'index')); ?>", function() {
+                return {
+                    viewFlag: 'printed'
+                };
+            })
         });
-        notPrintTable = $('#resultNotPrinted').dataTable({
-            "bAutoWidth": false,
-            "bProcessing": true,
-            "bServerSide": true,
-            "aoColumns": [
+        notPrintTable = $('#resultNotPrinted').DataTable({
+            "processing": true,
+            "serverSide": true,
+            "columns": [
                 <?php echo $editAction; ?>
             ],
-            "sAjaxSource": "<?php echo $this->url('print-results', array('action' => 'index')); ?>",
-            "fnServerData": function(sSource, aoData, fnCallback) {
-            aoData.push({"name": "viewFlag","value": 'not-printed'});
-                $.ajax({
-                        "dataType": 'json',
-                        "type": "POST",
-                        "url": sSource,
-                        "data": aoData,
-                        "success": fnCallback
-                });
-            }
+            "ajax": listRequest("<?php echo $this->url('print-results', array('action' => 'index')); ?>", function() {
+                return {
+                    viewFlag: 'not-printed'
+                };
+            })
         });
     });
 

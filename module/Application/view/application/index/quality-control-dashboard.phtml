@@ -6,7 +6,7 @@ $sessionLogin = new Container('credo');
 $roleCode = $sessionLogin->roleCode;
 //\Zend\Debug\Debug::dump($globalConfigResult);die;
 
-$editAction = ' {"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"}';
+$editAction = ' {"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"}';
 $startDate = date('d-M-Y', strtotime('today - 365 days'));
 $currentDate = date('d-M-Y');
 ?>
@@ -181,7 +181,7 @@ $currentDate = date('d-M-Y');
 						</thead>
 						<tbody>
 							<tr>
-								<td colspan="5" class="dataTables_empty">Loading data from server</td>
+								<td colspan="5" class="dt-empty">Loading data from server</td>
 							</tr>
 							<tr>
 						</tbody>
@@ -275,36 +275,25 @@ $currentDate = date('d-M-Y');
 
 			});
 
-		oTable = $('#passRateFacilityWiseDataTable').dataTable({
-			"bAutoWidth": false,
-			"bProcessing": true,
-			"bServerSide": true,
-			"aoColumns": [{
-					"sClass": "center"
+		oTable = $('#passRateFacilityWiseDataTable').DataTable({
+			"processing": true,
+			"serverSide": true,
+			"columns": [{
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 				{
-					"sClass": "center"
+					"className": "center"
 				},
 
 				{
-					"sClass": "center",
-					"bSortable": false
+					"className": "center",
+					"orderable": false
 				}
 			],
-			"sAjaxSource": "<?php echo $this->url('quality-check', array('action' => 'get-pass-rate-by-facility')); ?>",
-			"fnServerData": function(sSource, aoData, fnCallback) {
-
-				$.ajax({
-					"dataType": 'json',
-					"type": "POST",
-					"url": sSource,
-					"data": aoData,
-					"success": fnCallback
-				});
-			}
+			"ajax": listRequest("<?php echo $this->url('quality-check', array('action' => 'get-pass-rate-by-facility')); ?>")
 		});
 	});
 

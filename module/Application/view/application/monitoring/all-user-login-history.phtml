@@ -49,7 +49,7 @@
                          </thead>
                          <tbody>
                               <tr>
-                                   <td colspan="7" class="dataTables_empty">Loading data from server</td>
+                                   <td colspan="7" class="dt-empty">Loading data from server</td>
                               </tr>
                               <tr>
                               </tbody>
@@ -63,28 +63,15 @@
           /* Table initialisation */
           oTable = null;
           $(document).ready(function() {
-            oTable = $('#facilityDataTable').dataTable( {
-                "bAutoWidth": false,
-                "bProcessing": true,
-                "bServerSide": true,
-                "sAjaxSource": "<?php echo $this->url('monitoring',array('action' => 'allUserLoginHistory')); ?>",
-                "fnServerData": function ( sSource, aoData, fnCallback ) {
-                    aoData.push({
-                    "name": "userName",
-                    "value": $("#userName").val()
-                });
-                aoData.push({
-                    "name": "loggedInDate",
-                    "value": $("#loggedInDate").val()
-                });
-                    $.ajax({
-                        "dataType": 'json',
-                        "type": "POST",
-                        "url": sSource,
-                        "data": aoData,
-                        "success": fnCallback
-                    });
-                }
+            oTable = $('#facilityDataTable').DataTable({
+                "processing": true,
+                "serverSide": true,
+                "ajax": listRequest("<?php echo $this->url('monitoring',array('action' => 'allUserLoginHistory')); ?>", function() {
+                    return {
+                        userName: $("#userName").val(),
+                        loggedInDate: $("#loggedInDate").val()
+                    };
+                })
             } );
 
             $('#loggedInDate').daterangepicker({
@@ -118,6 +105,6 @@
 
           function searchVlRequestData() {
         searchExecuted = true;
-        oTable.fnDraw();
+        oTable.draw();
     }
      </script>

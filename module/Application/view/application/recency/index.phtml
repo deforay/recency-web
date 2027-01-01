@@ -5,9 +5,9 @@ use Laminas\Session\Container;
 $sessionLogin = new Container('credo');
 $roleCode = $sessionLogin->roleCode;
 $acl=$this->layout()->acl;
-// $editAction = ' {"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},
-// {"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},
-// {"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center",bSortable:false}';
+// $editAction = ' {"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},
+// {"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},
+// {"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center","orderable":false}';
 
 $formFields = array(
     'sample_id', 'facility_name', 'hiv_recency_test_date', 'vl_test_date', 'control_line', 'positive_verification_line', 'long_term_verification_line', 'term_outcome', 'vl_result', 'vl_sample_status', 'final_outcome', 'gender', 'age', 'patient_id', 'sample_collection_date', 'sample_receipt_date', 'received_specimen_type', 'testing_facility_type', 'testing_facility_type_name', 'hiv_diagnosis_date',
@@ -256,9 +256,9 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
                 <tbody>
                     <tr>
                         <?php if ($roleCode == "user") {
-                            echo "<td colspan='37' class='dataTables_empty'>Loading data from server</td>";
+                            echo "<td colspan='37' class='dt-empty'>Loading data from server</td>";
                         } else {
-                            echo "<td colspan='38' class='dataTables_empty'>Loading data from server</td>";
+                            echo "<td colspan='38' class='dt-empty'>Loading data from server</td>";
                         } ?>
                     </tr>
                 </tbody>
@@ -326,72 +326,31 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
             width: "210px",
             allowClear: true,
         });
-        oTable = $('#facilityDataTable').dataTable({
-            "bAutoWidth": false,
-            "bProcessing": true,
-            "bServerSide": true,
+        oTable = $('#facilityDataTable').DataTable({
+            "processing": true,
+            "serverSide": true,
             <?php if (isset($manageColumnsResult['user_id']) && $manageColumnsResult['user_id'] != '') { ?> "columnDefs": [{
                     "targets": [<?php echo $HideVal; ?>],
                     "visible": false,
                 }],
-            <?php  } ?> "aaSorting": [
+            <?php  } ?> "order": [
                 [35, "desc"]
             ],
-            "sAjaxSource": "<?php echo $this->url('recency', array('action' => 'index')); ?>",
-            "fnServerData": function(sSource, aoData, fnCallback) {
-                aoData.push({
-                    "name": "province",
-                    "value": $("#location_one").val()
-                });
-                aoData.push({
-                    "name": "district",
-                    "value": $("#location_two").val()
-                });
-                aoData.push({
-                    "name": "fName",
-                    "value": $("#facilityName").val()
-                });
-                aoData.push({
-                    "name": "tOutcome",
-                    "value": $("#termOut").val()
-                });
-                aoData.push({
-                    "name": "gender",
-                    "value": $("#gender").val()
-                });
-                aoData.push({
-                    "name": "finalOutcome",
-                    "value": $("#finalOutcome").val()
-                });
-                aoData.push({
-                    "name": "testingFacility",
-                    "value": $("#testingFacility").val()
-                });
-                aoData.push({
-                    "name": "vlResult",
-                    "value": $("#vlResult").val()
-                });
-                aoData.push({
-                    "name": "RTest",
-                    "value": $("#RTest").val()
-                });
-                aoData.push({
-                    "name": "hivRecencyTest",
-                    "value": $("#hivRecencyTest").val()
-                });
-                aoData.push({
-                    "name": "sampleCollectionDate",
-                    "value": $("#sampleCollectionDate").val()
-                });
-                
-                $.ajax({
-                    "dataType": 'json',
-                    "type": "POST",
-                    "url": sSource,
-                    "data": aoData,
-                    "success": fnCallback
-                });
-            }
+            "ajax": listRequest("<?php echo $this->url('recency', array('action' => 'index')); ?>", function() {
+                return {
+                    province: $("#location_one").val(),
+                    district: $("#location_two").val(),
+                    fName: $("#facilityName").val(),
+                    tOutcome: $("#termOut").val(),
+                    gender: $("#gender").val(),
+                    finalOutcome: $("#finalOutcome").val(),
+                    testingFacility: $("#testingFacility").val(),
+                    vlResult: $("#vlResult").val(),
+                    RTest: $("#RTest").val(),
+                    hivRecencyTest: $("#hivRecencyTest").val(),
+                    sampleCollectionDate: $("#sampleCollectionDate").val()
+                };
+            })
         });
 
 
@@ -405,19 +364,6 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
                 $("#" + idpart + "-sort").hide();
             }
         });
-        //count($arrFields)
-        // var i = < ?php //echo count($arrFields); 
-                   // ?>;
-        // for(colNo=0;colNo <i;colNo++){
-        //     $("#iCol"+colNo).attr("checked",oTable.fnSettings().aoColumns[parseInt(colNo)].bVisible);
-        //     console.log("#iCol"+colNo);
-        //     if(oTable.fnSettings().aoColumns[colNo].bVisible){
-        //          $("#iCol"+colNo+"-sort").show();    
-        //     }else{
-        //          $("#iCol"+colNo+"-sort").hide();    
-        //     }
-        // }
-
 
         $('#hivRecencyTest').daterangepicker({
                 format: 'DD-MMM-YYYY',
@@ -487,7 +433,7 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
 
     function searchVlRequestData() {
         searchExecuted = true;
-        oTable.fnDraw();
+        oTable.draw();
     }
 
     function closeDiv() {
@@ -495,8 +441,8 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
     }
 
     function fnShowHide(iCol) {
-        var bVis = oTable.fnSettings().aoColumns[iCol].bVisible;
-        oTable.fnSetColumnVis(iCol, bVis ? false : true);
+        var column = oTable.column(iCol);
+        column.visible(!column.visible());
     }
 
     function exportRecencyData() {
@@ -542,7 +488,7 @@ if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
                 recencyManageColumns: recen
             },
             function(data) {
-                oTable.fnDraw();
+                oTable.draw();
                 alert('Your columns are saved.');
             });
     }

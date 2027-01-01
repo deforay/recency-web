@@ -5,7 +5,7 @@ use Laminas\Session\Container;
 $sessionLogin = new Container('credo');
 $roleCode = $sessionLogin->roleCode;
 $acl=$this->layout()->acl;
-$editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center","bSortable":false}';
+$editAction = '{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center","orderable":false}';
 
 ?>
 <link rel="stylesheet" href="<?php echo $this->basePath() . '/assets/plugins/datepicker/daterangepicker.css' ?>" rel="stylesheet">
@@ -82,7 +82,7 @@ $editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sCl
                 </thead>
                 <tbody>
                     <tr>
-                        <td colspan='6' class='dataTables_empty'>Loading data from server</td>
+                        <td colspan='6' class='dt-empty'>Loading data from server</td>
                     </tr>
                 </tbody>
                 <tfoot>
@@ -119,39 +119,20 @@ $editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sCl
             allowClear: true,
         });
 
-        oTable = $('#tatTable').dataTable({
-            "bAutoWidth": false,
-            "bProcessing": true,
-            "bServerSide": true,
-            "aoColumns": [
+        oTable = $('#tatTable').DataTable({
+            "processing": true,
+            "serverSide": true,
+            "columns": [
                 <?php echo $editAction; ?>
             ],
-            "sAjaxSource": "<?php echo $this->url('reports', array('action' => 'tat-report')); ?>",
-            "fnServerData": function(sSource, aoData, fnCallback) {
-                aoData.push({
-                    "name": "province",
-                    "value": $("#location_one").val()
-                });
-                aoData.push({
-                    "name": "district",
-                    "value": $("#location_two").val()
-                });
-                aoData.push({
-                    "name": "testingFacility",
-                    "value": $("#testingFacility").val()
-                });
-                aoData.push({
-                    "name": "hivRecencyTest",
-                    "value": $("#hivRecencyTest").val()
-                });
-                $.ajax({
-                    "dataType": 'json',
-                    "type": "POST",
-                    "url": sSource,
-                    "data": aoData,
-                    "success": fnCallback
-                });
-            }
+            "ajax": listRequest("<?php echo $this->url('reports', array('action' => 'tat-report')); ?>", function() {
+                return {
+                    province: $("#location_one").val(),
+                    district: $("#location_two").val(),
+                    testingFacility: $("#testingFacility").val(),
+                    hivRecencyTest: $("#hivRecencyTest").val()
+                };
+            })
         });
 
         $('#hivRecencyTest').daterangepicker({
@@ -193,7 +174,7 @@ $editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sCl
 
     function searchData() {
         searchExecuted = true;
-        oTable.fnDraw();
+        oTable.draw();
     }
 
     function exportTatData() {

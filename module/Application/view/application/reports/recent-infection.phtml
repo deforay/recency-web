@@ -6,9 +6,9 @@ $sessionLogin = new Container('credo');
 $roleCode = $sessionLogin->roleCode;
 $acl=$this->layout()->acl;
 if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\RecencyController', 'generate-pdf')) {
-    $editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center",bSortable:false}';
+    $editAction = '{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center","orderable":false}';
 }else{
-    $editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"}';
+    $editAction = '{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"}';
 }
 ?>
 <link rel="stylesheet" href="<?php echo $this->basePath() . '/assets/plugins/datepicker/daterangepicker.css' ?>" rel="stylesheet">
@@ -92,7 +92,7 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\RecencyCon
                 </thead>
                 <tbody>
                     <tr>
-                        <td colspan='17' class='dataTables_empty'>Loading data from server</td>
+                        <td colspan='17' class='dt-empty'>Loading data from server</td>
                     </tr>
                 </tbody>
                 <tfoot>
@@ -141,47 +141,22 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\RecencyCon
             allowClear: true,
         });
 
-        oTable = $('#recentInfectionTable').dataTable({
-            "bAutoWidth": false,
-            "bProcessing": true,
-            "bServerSide": true,
-            "aoColumns": [
+        oTable = $('#recentInfectionTable').DataTable({
+            "processing": true,
+            "serverSide": true,
+            "columns": [
                 <?php echo $editAction; ?>
             ],
-            "sAjaxSource": "<?php echo $this->url('reports', array('action' => 'recent-infection')); ?>",
-            "fnServerData": function(sSource, aoData, fnCallback) {
-                aoData.push({
-                    "name": "locationOne",
-                    "value": $("#location_one").val()
-                });
-                aoData.push({
-                    "name": "locationTwo",
-                    "value": $("#location_two").val()
-                });
-                aoData.push({
-                    "name": "locationThree",
-                    "value": $("#location_three").val()
-                });
-                aoData.push({
-                    "name": "fName",
-                    "value": $("#facilityId").val()
-                });
-                aoData.push({
-                    "name": "testingFacility",
-                    "value": $("#testingFacility").val()
-                });
-                aoData.push({
-                    "name": "hivRecencyTest",
-                    "value": $("#hivRecencyTest").val()
-                });
-                $.ajax({
-                    "dataType": 'json',
-                    "type": "POST",
-                    "url": sSource,
-                    "data": aoData,
-                    "success": fnCallback
-                });
-            }
+            "ajax": listRequest("<?php echo $this->url('reports', array('action' => 'recent-infection')); ?>", function() {
+                return {
+                    locationOne: $("#location_one").val(),
+                    locationTwo: $("#location_two").val(),
+                    locationThree: $("#location_three").val(),
+                    fName: $("#facilityId").val(),
+                    testingFacility: $("#testingFacility").val(),
+                    hivRecencyTest: $("#hivRecencyTest").val()
+                };
+            })
         });
 
         <?php foreach ($globalConfigResult as $config) {
@@ -225,7 +200,7 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\RecencyCon
 
     function searchData() {
         searchExecuted = true;
-        oTable.fnDraw();
+        oTable.draw();
     }
 
     function exportRecencyData() {

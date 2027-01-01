@@ -6,9 +6,9 @@ $sessionLogin = new Container('credo');
 $roleCode = $sessionLogin->roleCode;
 $acl=$this->layout()->acl;
 if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\QualityCheckController', 'edit')) {
-    $editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center",bSortable:false}';
+    $editAction = '{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center","orderable":false}';
 }else{
-    $editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"}';
+    $editAction = '{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"}';
 }
 ?>
 <link rel="stylesheet" href="<?php echo $this->basePath() . '/assets/plugins/datepicker/daterangepicker.css' ?>" rel="stylesheet">
@@ -147,9 +147,9 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\QualityChe
                 <tbody>
                     <tr>
                         <?php if ($roleCode == "user") {
-                            echo "<td colspan='13' class='dataTables_empty'>Loading data from server</td>";
+                            echo "<td colspan='13' class='dt-empty'>Loading data from server</td>";
                         } else {
-                            echo "<td colspan='12' class='dataTables_empty'>Loading data from server</td>";
+                            echo "<td colspan='12' class='dt-empty'>Loading data from server</td>";
                         } ?>
                     </tr>
                 </tbody>
@@ -187,35 +187,19 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\QualityChe
             width: "290px",
             allowClear: true,
         });
-        oTable = $('#qcDataTable').dataTable({
-            "bAutoWidth": false,
-            "bProcessing": true,
-            "bServerSide": true,
-            "aoColumns": [
+        oTable = $('#qcDataTable').DataTable({
+            "processing": true,
+            "serverSide": true,
+            "columns": [
                 <?php echo $editAction; ?>
             ],
-            "sAjaxSource": "<?php echo $this->url('quality-check', array('action' => 'index')); ?>",
-            "fnServerData": function(sSource, aoData, fnCallback) {
-                aoData.push({
-                    "name": "tOutcome",
-                    "value": $("#termOut").val()
-                });
-                aoData.push({
-                    "name": "testingFacility",
-                    "value": $("#testingFacility").val()
-                });
-                aoData.push({
-                    "name": "qcTestDate",
-                    "value": $("#qcTestDate").val()
-                });
-                $.ajax({
-                    "dataType": 'json',
-                    "type": "POST",
-                    "url": sSource,
-                    "data": aoData,
-                    "success": fnCallback
-                });
-            }
+            "ajax": listRequest("<?php echo $this->url('quality-check', array('action' => 'index')); ?>", function() {
+                return {
+                    tOutcome: $("#termOut").val(),
+                    testingFacility: $("#testingFacility").val(),
+                    qcTestDate: $("#qcTestDate").val()
+                };
+            })
         });
 
         $(".showhideCheckBox").change(function() {
@@ -230,9 +214,9 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\QualityChe
 
         var i = '<?php echo $i; ?>';
         for (colNo = 0; colNo <= i; colNo++) {
-            $("#iCol" + colNo).attr("checked", oTable.fnSettings().aoColumns[parseInt(colNo)].bVisible);
+            $("#iCol" + colNo).attr("checked", oTable.column(colNo).visible());
 
-            if (oTable.fnSettings().aoColumns[colNo].bVisible) {
+            if (oTable.column(colNo).visible()) {
                 $("#iCol" + colNo + "-sort").show();
             } else {
                 $("#iCol" + colNo + "-sort").hide();
@@ -273,7 +257,7 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\QualityChe
 
     function searchVlRequestData() {
         searchExecuted = true;
-        oTable.fnDraw();
+        oTable.draw();
     }
 
     function closeDiv() {
@@ -281,12 +265,12 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\QualityChe
     }
 
     function fnShowHide(iCol) {
-        var bVis = oTable.fnSettings().aoColumns[iCol].bVisible;
-        oTable.fnSetColumnVis(iCol, bVis ? false : true);
+        var column = oTable.column(iCol);
+        column.visible(!column.visible());
     }
 
     function searchVlRequestData() {
-        oTable.fnDraw();
+        oTable.draw();
     }
 
     function exportQCData() {

@@ -4,14 +4,14 @@
     $roleCode = $sessionLogin->roleCode;
     $acl=$this->layout()->acl;
     if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\SettingsController', 'edit')) {
-        $editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center",bSortable:false}';
+        $editAction = '{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center","orderable":false}';
     }else{
-        $editAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"}';
+        $editAction = '{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"}';
     }
     if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\SettingsController', 'edit-sample')) {
-        $editSampleAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center",bSortable:false}';
+        $editSampleAction = '{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center","orderable":false}';
     }else{
-        $editSampleAction = '{"sClass":"center"},{"sClass":"center"},{"sClass":"center"},{"sClass":"center"}';
+        $editSampleAction = '{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"}';
     }
 ?>
 <div class="bg-body-light">
@@ -62,7 +62,7 @@
                         </thead>
                         <tbody>
                             <tr>
-                                <td colspan="5" class="dataTables_empty">Loading data from server</td>
+                                <td colspan="5" class="dt-empty">Loading data from server</td>
                             </tr>
                         </tbody>
                     </table>
@@ -83,7 +83,7 @@
                         </thead>
                         <tbody>
                             <tr>
-                                <td colspan="5" class="dataTables_empty">Loading data from server</td>
+                                <td colspan="5" class="dt-empty">Loading data from server</td>
                             </tr>
                         </tbody>
                     </table>
@@ -98,42 +98,22 @@
         iTable = null;
         $(document).ready(function() {
 
-            oTable = $('#settingsKitDataTable').dataTable( {
-                "bAutoWidth": false,
-                "bProcessing": true,
-                "bServerSide": true,
-                "aoColumns": [
+            oTable = $('#settingsKitDataTable').DataTable({
+                "processing": true,
+                "serverSide": true,
+                "columns": [
                         <?php echo $editAction;?>
                 ],
-                "sAjaxSource": "<?php echo $this->url('settings',array('action' => 'index')); ?>",
-                "fnServerData": function ( sSource, aoData, fnCallback ) {
-                    $.ajax({
-                        "dataType": 'json',
-                        "type": "POST",
-                        "url": sSource,
-                        "data": aoData,
-                        "success": fnCallback
-                    });
-                }
+                "ajax": listRequest("<?php echo $this->url('settings',array('action' => 'index')); ?>")
             } );
 
-            iTable = $('#settingsSampleDataTable').dataTable( {
-                "bAutoWidth": false,
-                "bProcessing": true,
-                "bServerSide": true,
-                "aoColumns": [
+            iTable = $('#settingsSampleDataTable').DataTable({
+                "processing": true,
+                "serverSide": true,
+                "columns": [
                         <?php echo $editSampleAction;?>
                 ],
-                "sAjaxSource": "<?php echo $this->url('settings',array('action' => 'sampleDataIndex')); ?>",
-                "fnServerData": function ( sSource, aoData, fnCallback ) {
-                    $.ajax({
-                        "dataType": 'json',
-                        "type": "POST",
-                        "url": sSource,
-                        "data": aoData,
-                        "success": fnCallback
-                    });
-                }
+                "ajax": listRequest("<?php echo $this->url('settings',array('action' => 'sampleDataIndex')); ?>")
             });
         });
 
