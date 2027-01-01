@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ApplicationTest;
+
+use PHPUnit\Framework\TestCase;
+
+/** page-controls.js handles only the markup that the pages use. */
+final class PageControlsTest extends TestCase
+{
+    public function testEveryControlOfThePagesHasAHandler(): void
+    {
+        $root = dirname(__DIR__, 3);
+        $script = (string) file_get_contents("$root/public/assets/js/page-controls.js");
+        // The charts of the dashboard appear without a script
+        $known = ['toggle="appear"'];
+        $missing = [];
+        $count = 0;
+        foreach (self::pages() as $name => $page) {
+            preg_match_all('/data-((?:toggle|dismiss)="[^"]*")/', $page, $controls);
+            foreach ($controls[1] as $control) {
+                $count++;
+                if (!in_array($control, $known, true) && !str_contains($script, "[data-$control]")) {
+                    $missing[] = "$name: $control";
+                }
+            }
+        }
+        self::assertGreaterThan(15, $count);
+        self::assertSame([], $missing);
+    }
+
+    /** A second copy takes the place of the first, and the plugins of the first are gone. */
+    public function testThePagesLoadJqueryOnce(): void
+    {
+        $root = dirname(__DIR__, 3);
+        $copies = [];
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator("$root/public/assets", \FilesystemIterator::SKIP_DOTS));
+        foreach ($files as $file) {
+            if ($file->getExtension() === 'js' && preg_match('/jQuery requires a window with a document/', (string) file_get_contents((string) $file))) {
+                $copies[] = $file->getFilename();
+            }
+        }
+        self::assertSame(['jquery.min.js'], $copies);
+        foreach (self::pages() as $name => $page) {
+            self::assertLessThan(2, substr_count($page, 'jquery.min.js'), $name);
+        }
+    }
+
+    /** @return iterable<string, string> */
+    private static function pages(): iterable
+    {
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(dirname(__DIR__) . '/view', \FilesystemIterator::SKIP_DOTS));
+        foreach ($files as $file) {
+            if ($file->getExtension() === 'phtml') {
+                yield $file->getFilename() => (string) file_get_contents((string) $file);
+            }
+        }
+    }
+}

@@ -188,56 +188,9 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\Monitoring
 
 <body>
      <!-- Page Container -->
-     <div id="page-container" class="sidebar-o sidebar-mini enable-page-overlay side-scroll page-header-fixed page-header-dark main-content-narrow">
+     <div id="page-container" class="sidebar-o sidebar-mini page-header-fixed page-header-dark main-content-narrow">
 
-          <!-- sidebar-o enable-page-overlay side-scroll page-header-fixed page-header-dark main-content-narrow -->
-
-          <!-- Side Overlay-->
-          <aside id="side-overlay">
-               <!-- Side Header -->
-               <div class="bg-image" style="background-image: url('<?php echo $this->basePath() . '/assets/media/images/bg_side_overlay_header.jpg'; ?>');">
-                    <div class="bg-primary-op">
-                         <div class="content-header">
-                              <!-- User Avatar -->
-                              <a class="img-link mr-1" href="be_pages_generic_profile.html">
-                                   <img class="img-avatar img-avatar48" src="<?php echo $this->basePath() . '/assets/media/images/avatar10.jpg'; ?>" alt="">
-                              </a>
-                              <!-- END User Avatar -->
-
-                              <!-- User Info -->
-                              <div class="ml-2">
-                                   <a class="text-white font-w600" href="#"></a>
-                                   <div class="text-white-75 font-size-sm font-italic"></div>
-                              </div>
-                              <!-- END User Info -->
-
-                              <!-- Close Side Overlay -->
-                              <!-- Layout API, functionality initialized in Template._uiApiLayout() -->
-                              <a class="ml-auto text-white" href="javascript:void(0)" data-toggle="layout" data-action="side_overlay_close">
-                                   <i class="fa fa-times-circle"></i>
-                              </a>
-                              <!-- END Close Side Overlay -->
-                         </div>
-                    </div>
-               </div>
-               <!-- END Side Header -->
-          </aside>
-          <!-- END Side Overlay -->
-
-
-
-          <nav id="sidebar" aria-label="Main Navigation" data-simplebar="init">
-               <div class="simplebar-track vertical" style="visibility: hidden;">
-                    <div class="simplebar-scrollbar" style="visibility: visible; top: 0px; height: 358px;">
-                    </div>
-               </div>
-               <div class="simplebar-track horizontal" style="visibility: hidden;">
-                    <div class="simplebar-scrollbar" style="visibility: visible; left: 0px; width: 138px;">
-                    </div>
-               </div>
-               <div class="simplebar-scroll-content" style="padding-right: 15px; margin-bottom: -30px;">
-                    <div class="simplebar-content" style="padding-bottom: 15px; margin-right: -15px;">
-
+          <nav id="sidebar" aria-label="Main Navigation">
                          <!-- Side Header -->
                          <div class="bg-header-dark">
                               <div class="content-header bg-white-10">
@@ -333,8 +286,6 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\Monitoring
                                    ?>
                               </ul>
                          </div>
-                    </div>
-               </div>
                <!-- END Side Navigation -->
           </nav>
           <!-- END Sidebar -->
@@ -429,11 +380,9 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\Monitoring
      </div>
      <!-- END Page Container -->
      <script src="<?php echo $this->basePath() . '/assets/js/alert.js'; ?>"></script>
-     <script src="<?php echo $this->basePath() . '/assets/js/dashmix.core.min.js'; ?>"></script>
      <script src="<?php echo $this->basePath() . '/assets/js/plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js'; ?>"></script>
-     <script src="<?php echo $this->basePath() . '/assets/js/plugins/bootstrap-notify/bootstrap-notify.min.js'; ?>"></script>
 
-     <script src="<?php echo $this->basePath() . '/assets/js/dashmix.app.min.js'; ?>"></script>
+     <script src="<?php echo $this->basePath() . '/assets/js/page-controls.js'; ?>"></script>
      <script src="<?php echo $this->basePath() . '/assets/js/litmus.legacy.min.js'; ?>"></script>
      <script src="<?php echo $this->basePath() . '/assets/js/form-checks.js'; ?>"></script>
      <script src="<?php echo $this->basePath() . '/assets/js/blockblock.min.js'; ?>"></script>
@@ -479,11 +428,6 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\Monitoring
 
      <script src="<?php echo $this->basePath() . '/assets/js/mentat.min.js'; ?>"></script>
 
-     <script>
-          jQuery(function() {
-               Dashmix.helpers(['datepicker', 'colorpicker', 'maxlength', 'rangeslider']);
-          });
-     </script>
 
 
 
