@@ -97,7 +97,7 @@ $acl=$this->layout()->acl;
         var district = $("#location_two").val();
         var city = $("#location_three").val();
         var facility = $("#facilityId").val();
-        //if($.trim(province)!= '' || $.trim(facility)!=''){
+        //if(String(province ?? '').trim()!= '' || String(facility ?? '').trim()!=''){
         BlockBlock.show();
         $.post("<?php echo $this->url('vl-data', array('action' => 'get-sample-data')); ?>", {
                 province: province,

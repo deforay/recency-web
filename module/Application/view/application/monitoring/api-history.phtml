@@ -7,7 +7,6 @@ $roleCode = $sessionLogin->roleCode;
 $acl=$this->layout()->acl;
 $editAction = '{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center"},{"className":"center","orderable":false}';
 ?>
-<link rel="stylesheet" href="<?php echo $this->basePath() . '/assets/plugins/datepicker/daterangepicker.css' ?>" rel="stylesheet">
 <div class="bg-body-light">
     <div class="content content-full">
         <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
@@ -103,7 +102,6 @@ $editAction = '{"className":"center"},{"className":"center"},{"className":"cente
 </div>   
 </div>   
 </div>
-<script src="<?php echo $this->basePath() . '/assets/js/plugins/moment/moment.min.js'; ?>"></script>
 <script type="text/javascript">
     
     let searchExecuted = false;
@@ -125,32 +123,7 @@ $editAction = '{"className":"center"},{"className":"center"},{"className":"cente
             })
         });
 
-        $('#requestedOn').daterangepicker({
-            format: 'DD-MMM-YYYY',
-            autoUpdateInput: false,
-            separator: ' to ',
-            startDate: moment().subtract('days', 29),
-            endDate: moment(),
-            maxDate: moment(),
-            ranges: {
-                'Today': [moment(), moment()],
-                'Yesterday': [moment().subtract('days', 1), moment().subtract('days', 1)],
-                'Last 7 Days': [moment().subtract('days', 6), moment()],
-                'Last 30 Days': [moment().subtract('days', 29), moment()],
-                'Last 60 Days': [moment().subtract('days', 59), moment()],
-                'Last 180 Days': [moment().subtract('days', 179), moment()],
-                'This Month': [moment().startOf('month'), moment().endOf('month')],
-                'Last Month': [moment().subtract('month', 1).startOf('month'), moment().subtract('month', 1).endOf('month')]
-            }
-        },
-        function(start, end) {
-            startDate = start.format('YYYY-MM-DD');
-            endDate = end.format('YYYY-MM-DD');
-            $('input[name="requestedOn"]').on('apply.daterangepicker', function(ev, picker) {
-                $(this).val(picker.startDate.format('DD-MMM-YYYY') + ' to ' + picker.endDate.format('DD-MMM-YYYY'));
-            });
-
-        });
+        dateRange('#requestedOn');
 
     });
 

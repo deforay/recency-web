@@ -63,6 +63,21 @@ final class PageControlsTest extends TestCase
         self::assertSame(27, $lists);
     }
 
+    /** jQuery 4 has no $.trim() and the other small helpers. JavaScript has its own. */
+    public function testNoPageCallsAHelperThatJquery4Removed(): void
+    {
+        $pages = [...self::pages()];
+        foreach (glob(dirname(__DIR__, 3) . '/public/assets/{js,js/plugins/*/js,plugins/*}/*.js', GLOB_BRACE) as $file) {
+            $pages[basename($file)] = (string) file_get_contents($file);
+        }
+        self::assertArrayHasKey('bootstrap-datepicker.min.js', $pages);
+        // A minified file gives jQuery a name of one letter
+        $removed = '/(?<![\w$.])(?:(?:\$|jQuery)\.(?:trim|type|now)|(?:\$|jQuery|[a-z])\.(?:parseJSON|isFunction|isArray|isNumeric|isWindow|camelCase))\s*\(/';
+        foreach ($pages as $name => $page) {
+            self::assertSame(0, preg_match($removed, $page, $found), $name . ': ' . ($found[0] ?? ''));
+        }
+    }
+
     /** @return iterable<string, string> */
     private static function pages(): iterable
     {
