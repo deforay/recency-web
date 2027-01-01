@@ -87,6 +87,22 @@ final class ListRequestTest extends TestCase
         ];
     }
 
+    public function testThePagesSendEachListFieldThatTheServerReads(): void
+    {
+        $script = (string) file_get_contents(dirname(__DIR__, 3) . '/public/assets/js/lists.js');
+        $read = [];
+        foreach (glob(dirname(__DIR__) . '/src/Application/Model/*.php') as $file) {
+            preg_match_all("/\\\$parameters\['([sib][A-Z]\w*)'/", (string) file_get_contents($file), $names);
+            $read = [...$read, ...$names[1]];
+        }
+        $read = array_unique($read);
+        self::assertContains('sSearch', $read);
+        // iSortCol_0 is the first of iSortCol_ + number
+        foreach ($read as $name) {
+            self::assertStringContainsString("'" . rtrim($name, '0') . "'", $script);
+        }
+    }
+
     /** MySQL formats a date with a function. Its comma breaks the order of the query. */
     public function testNoListSortsByTheTextOfADate(): void
     {
@@ -102,10 +118,16 @@ final class ListRequestTest extends TestCase
         }
         self::assertGreaterThan(20, $lists);
 
-        // These lists had fewer names than headings, so a click on the last headings failed
-        foreach (['SettingsTable' => 6, 'QualityCheckTable' => 12, 'EventLogTable' => 4] as $table => $headings) {
+        // In the order of the headings. These lists sorted by another column, or failed.
+        foreach ([
+            'SettingsTable' => 'reference_result, kit_lot_no, kit_expiry_date, t.status, t.added_on, user_name',
+            'SettingsQcSampleTable' => 'qc_sample_no, qcs.added_on, user_name, qc_sample_status',
+            'QualityCheckTable' => 'qc.qc_sample_id, qc.qc_test_date, qc.reference_result, qc.kit_lot_no, qc.kit_expiry_date, qc.control_line, '
+                . 'qc.positive_verification_line, qc.long_term_verification_line, qc.term_outcome, qc.tester_name, qc.hiv_recency_test_date, ft.facility_name',
+            'EventLogTable' => 'u.user_name, e_l.event_type, e_l.action, e_l.added_on',
+        ] as $table => $expected) {
             preg_match('/\$orderColumns = array\((.*?)\);/s', (string) file_get_contents(dirname(__DIR__) . "/src/Application/Model/$table.php"), $names);
-            self::assertCount($headings, explode(',', $names[1]), $table);
+            self::assertSame($expected, str_replace("'", '', $names[1]), $table);
         }
     }
 

@@ -187,12 +187,24 @@ $(document).ready(function() {
 					var columns = oTable.columns(':visible').indexes().toArray();
 					var rows = oTable.rows({ search: 'applied' }).indexes().toArray();
 					var headings = 2;
+					var styles = $('cellXfs', xlsx.xl['styles.xml']);
+					var marked = {};
+					// The orange style, with the number format of the cell. Without it, a date shows as a number.
+					function markedStyle(style) {
+						if (!marked[style]) {
+							var formats = styles.children();
+							var copy = formats.eq(35).clone().attr({ numFmtId: formats.eq(style).attr('numFmtId'), applyNumberFormat: 1 });
+							styles.append(copy).attr('count', formats.length + 1);
+							marked[style] = String(formats.length);
+						}
+						return marked[style];
+					}
 					$('sheetData c', xlsx.xl.worksheets['sheet1.xml']).each(function () {
 						var name = this.getAttribute('r').match(/^([A-Z]+)(\d+)$/);
 						var row = rows[name[2] - 1 - headings];
 						if (row === undefined) return;
 						if (oTable.cell(row, columns[excelColumn(name[1])]).node().style.backgroundColor === 'orange') {
-							this.setAttribute('s', '35');
+							this.setAttribute('s', markedStyle(this.getAttribute('s') || 0));
 						}
 					});
 				}
