@@ -36,7 +36,7 @@ class QualityCheckTable extends AbstractTableGateway
           $roleCode = $sessionLogin->roleCode;
           $common = new CommonService();
           $aColumns = array('qc.qc_sample_id', 'qc.qc_test_date', 'qc.reference_result', 'qc.kit_lot_no', 'DATE_FORMAT(qc.kit_expiry_date,"%d-%b-%Y")', 'DATE_FORMAT(qc.hiv_recency_test_date,"%d-%b-%Y")', 'qc.control_line', 'qc.positive_verification_line', 'qc.long_term_verification_line', 'qc.term_outcome', 'qc.tester_name');
-          $orderColumns = array('qc.qc_sample_id', 'qc.qc_test_date', 'qc.reference_result', 'qc.kit_lot_no', 'qc.kit_expiry_date', 'qc.hiv_recency_test_date', 'qc.control_line', 'qc.positive_verification_line', 'qc.long_term_verification_line', 'qc.term_outcome', 'qc.tester_name');
+          $orderColumns = array('qc.qc_sample_id', 'qc.qc_test_date', 'qc.reference_result', 'qc.kit_lot_no', 'qc.kit_expiry_date', 'qc.control_line', 'qc.positive_verification_line', 'qc.long_term_verification_line', 'qc.term_outcome', 'qc.tester_name', 'qc.hiv_recency_test_date', 'ft.facility_name');
 
           /* Paging */
           $sLimit = "";

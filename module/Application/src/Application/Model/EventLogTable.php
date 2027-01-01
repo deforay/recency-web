@@ -54,7 +54,7 @@ class EventLogTable extends AbstractTableGateway
          */
         $common = new CommonService();
         $aColumns = array('u.user_name', 'e_l.action', "DATE_FORMAT(e_l.added_on,'%d-%b-%Y %g:%i %a')");
-        $orderColumns = array('u.user_name', 'e_l.action', 'e_l.added_on');
+        $orderColumns = array('u.user_name', 'e_l.event_type', 'e_l.action', 'e_l.added_on');
         /*
          * Paging
          */

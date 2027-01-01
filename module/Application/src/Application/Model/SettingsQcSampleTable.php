@@ -30,7 +30,7 @@ class SettingsQcSampleTable extends AbstractTableGateway
         $common = new CommonService();
 
         $aColumns = array('qc_sample_no', 'DATE_FORMAT(added_on,"%d-%b-%Y")', 'added_by', 'qc_sample_status');
-        $orderColumns = array('qc_sample_no', 'added_on', 'added_by', 'qc_sample_status');
+        $orderColumns = array('qc_sample_no', 'qcs.added_on', 'user_name', 'qc_sample_status');
 
         /* Paging */
         $sLimit = "";
@@ -44,7 +44,7 @@ class SettingsQcSampleTable extends AbstractTableGateway
         if (isset($parameters['iSortCol_0'])) {
             for ($i = 0; $i < (int) $parameters['iSortingCols']; $i++) {
                 if ($parameters['bSortable_' . (int) $parameters['iSortCol_' . $i]] == "true") {
-                    $sOrder .= $aColumns[(int) $parameters['iSortCol_' . $i]] . " " . ($parameters['sSortDir_' . $i]) . ",";
+                    $sOrder .= $orderColumns[(int) $parameters['iSortCol_' . $i]] . " " . ($parameters['sSortDir_' . $i]) . ",";
                 }
             }
             $sOrder = substr_replace($sOrder, "", -1);

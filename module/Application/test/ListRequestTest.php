@@ -87,6 +87,28 @@ final class ListRequestTest extends TestCase
         ];
     }
 
+    /** MySQL formats a date with a function. Its comma breaks the order of the query. */
+    public function testNoListSortsByTheTextOfADate(): void
+    {
+        $lists = 0;
+        foreach (glob(dirname(__DIR__) . '/src/Application/Model/*.php') as $file) {
+            foreach (preg_split('/\bfunction \w+\(/', (string) file_get_contents($file)) as $function) {
+                if (preg_match('/\$sOrder \.= \$(\w+)\[/', $function, $columns)) {
+                    $lists++;
+                    self::assertSame(1, preg_match('/\$' . $columns[1] . '\s*=\s*(?:array\(|\[)(.*?)(?:\)|\]);/s', $function, $names), $file);
+                    self::assertStringNotContainsString('(', $names[1], basename($file));
+                }
+            }
+        }
+        self::assertGreaterThan(20, $lists);
+
+        // These lists had fewer names than headings, so a click on the last headings failed
+        foreach (['SettingsTable' => 6, 'QualityCheckTable' => 12, 'EventLogTable' => 4] as $table => $headings) {
+            preg_match('/\$orderColumns = array\((.*?)\);/s', (string) file_get_contents(dirname(__DIR__) . "/src/Application/Model/$table.php"), $names);
+            self::assertCount($headings, explode(',', $names[1]), $table);
+        }
+    }
+
     public function testOtherValuesStayAsTyped(): void
     {
         $platform = (new Adapter(['driver' => 'Pdo_Sqlite', 'database' => ':memory:']))->getPlatform();
