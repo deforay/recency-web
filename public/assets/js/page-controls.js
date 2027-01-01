@@ -63,6 +63,19 @@
     $('[data-toggle="dropdown"]').not(except || []).attr('aria-expanded', 'false').siblings('.dropdown-menu').removeClass('show');
   }
 
+  // Up and Down open the menu and move through its links
+  function moveInDropdown(event) {
+    var box = $(event.target).closest('.dropdown');
+    var button = box.children('[data-toggle="dropdown"]');
+    var menu = button.siblings('.dropdown-menu');
+    if (!menu.length || (!menu.hasClass('show') && event.target !== button[0])) return;
+    event.preventDefault();
+    if (!menu.hasClass('show')) button.trigger('click');
+    var links = menu.find('.dropdown-item');
+    var next = links.index(event.target) + (event.key === 'ArrowDown' ? 1 : -1);
+    links.eq(Math.max(0, Math.min(next, links.length - 1))).trigger('focus');
+  }
+
   // ---- Hints ----
 
   function hideHint() {
@@ -122,8 +135,10 @@
       }
     })
     .on('keydown', function (event) {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') moveInDropdown(event);
       if (event.key !== 'Escape') return;
       hideHint();
+      $('.dropdown-menu.show').siblings('[data-toggle="dropdown"]').trigger('focus');
       closeDropdowns();
       hidePopUp();
     })

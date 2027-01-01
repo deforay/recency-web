@@ -43,7 +43,9 @@ final class PageControlsTest extends TestCase
         }
         self::assertSame(['jquery.min.js'], $copies);
         foreach (self::pages() as $name => $page) {
-            self::assertLessThan(2, substr_count($page, 'jquery.min.js'), $name);
+            // Only these two are complete pages. The layout holds all the others.
+            $expected = str_contains($page, '</body>') && $name !== 'error.phtml' ? 1 : 0;
+            self::assertSame($expected, substr_count($page, 'jquery.min.js'), $name);
         }
     }
 
