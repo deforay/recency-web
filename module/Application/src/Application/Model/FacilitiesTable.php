@@ -225,10 +225,10 @@ class FacilitiesTable extends AbstractTableGateway
                 'status' => $params['facilityStatus'],
                 'facility_type_id' => $params['facilityType'],
             );
-            $updateResult = $this->update($data, array('facility_id' => base64_decode($params['facilityId'])));
-            $lastId = base64_decode($params['facilityId']);
+            $lastId = (int) base64_decode($params['facilityId']);
+            $this->update($data, ['facility_id' => $lastId]);
             if ($lastId > 0) {
-                $mapDb->delete("facility_id=" . $lastId);
+                $mapDb->delete(['facility_id' => $lastId]);
                 if ($params['selectedMapUser'] != '') {
                     $mapArray = explode(",", $params['selectedMapUser']);
                     foreach ($mapArray as $userId) {

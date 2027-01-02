@@ -626,7 +626,8 @@ class UserTable extends AbstractTableGateway
                 'status' => $params['userStatus'],
                 'web_access' => $params['webAccess'],
             );
-            $before = $this->select(['user_id' => base64_decode($params['userId'])])->current();
+            $lastInsertedId = (int) base64_decode($params['userId']);
+            $before = $this->select(['user_id' => $lastInsertedId])->current();
             $data['password_source'] = in_array($params['passwordSource'] ?? '', ['recency', 'intelis'], true)
                 ? $params['passwordSource']
                 : $before['password_source'];
@@ -653,13 +654,12 @@ class UserTable extends AbstractTableGateway
                 $data['intelis_asked'] = $data['password_source'] === 'recency' ? self::NEVER_ASK : null;
             }
             $newPassword = $this->newPassword($params, $data['password_source']);
-            $this->update($data + $newPassword, array('user_id' => base64_decode($params['userId'])));
-            $lastInsertedId = base64_decode($params['userId']);
+            $this->update($data + $newPassword, ['user_id' => $lastInsertedId]);
             if ($newPassword !== []) {
                 (new SignInLimit($this->adapter, $data['email']))->clear();
             }
 
-            $mapDb->delete("user_id=" . $lastInsertedId);
+            $mapDb->delete(['user_id' => $lastInsertedId]);
             if ($params['selectedMapFacility'] != '') {
                 $mapArray = explode(",", $params['selectedMapFacility']);
                 foreach ($mapArray as $facilityId) {

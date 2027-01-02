@@ -56,7 +56,7 @@ class TempMailTable extends AbstractTableGateway
     }
     public function deleteTempMail($id)
     {
-        $this->delete(array('temp_id = ' . $id));
+        $this->delete(['temp_id' => (int) $id]);
     }
     public function updateTempMailStatus($id)
     {
@@ -64,6 +64,6 @@ class TempMailTable extends AbstractTableGateway
         $data = array(
             'status' => 'not-sent'
         );
-        $this->update($data, array('temp_id=' . $id));
+        $this->update($data, ['temp_id' => (int) $id]);
     }
 }
