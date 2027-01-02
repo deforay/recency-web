@@ -184,13 +184,132 @@ class UserTable extends AbstractTableGateway
         }
     }
 
+    /** Signs in the user that InteLIS named. InteLIS checked the password. */
+    public function signInFromInteLis(?string $loginId, array $configResult): string
+    {
+        $alertContainer = new Container('alert');
+        $params = ['userName' => (string) $loginId];
+        $sql = new Sql($this->adapter);
+        $users = $loginId === null ? [] : iterator_to_array($sql->prepareStatementForSqlObject(
+            $sql->select()->from(['u' => 'users'])
+                ->join(['r' => 'roles'], 'u.role_id = r.role_id', ['role_code'])
+                ->where(['u.email' => $loginId, 'u.web_access' => 'yes'])
+        )->execute());
+        // The database takes é and e for the same letter. InteLIS can have a user for each.
+        $sameLogin = static fn ($user): bool => mb_strtolower(trim((string) $user['email'])) === mb_strtolower((string) $loginId);
+        // Two users with one login ID cannot say who this is
+        $userRow = count($users) === 1 && $sameLogin($users[0]) ? new \ArrayObject($users[0], \ArrayObject::ARRAY_AS_PROPS) : null;
+
+        $error = match (true) {
+            $loginId === null => 'The sign-in from InteLIS did not work. Open Recency from InteLIS again, or sign in here.',
+            $userRow === null => 'Your InteLIS login has no Recency account. Contact the administrator.',
+            $userRow->status !== 'active' => 'Your Recency account is inactive. Contact the administrator.',
+            // InteLIS decides only for a user whose password is checked there. The same
+            // login ID alone does not prove that both accounts belong to one person.
+            $userRow->password_source !== 'intelis' => 'Sign in here with your Recency password.',
+            default => null,
+        };
+        // Signing out of Recency then signs out of InteLIS too. Otherwise the next person at
+        // this computer could open Recency from InteLIS as this user.
+        $crossLogin = new Container('crossLogin');
+        $crossLogin->logged = $error === null;
+        if ($error !== null) {
+            (new UserLoginHistoryTable($this->adapter))->addUserLoginHistory($params, 'failed');
+            $alertContainer->alertMsg = $error;
+            $alertContainer->alertType = 'err';
+            return 'login';
+        }
+        return $this->startSession($userRow, $params, $configResult);
+    }
+
+    /** Starts the session of a user who proved who they are. Returns the route of the first page. */
+    private function startSession($userRow, $params, $configResult): string
+    {
+        $alertContainer = new Container('alert');
+        $logincontainer = new Container('credo');
+        $common = new CommonService();
+        $dbAdapter = $this->adapter;
+        $sql = new Sql($dbAdapter);
+        $globalDb = new GlobalConfigTable($this->adapter);
+        $userFacilityMapDb = new UserFacilityMapTable($this->adapter);
+        $userLoginHistoryDb = new UserLoginHistoryTable($this->adapter);
+
+        if ($userRow->status == 'inactive') {
+            $adminEmail = $globalDb->getGlobalValue('admin_email');
+            $adminPhone = $globalDb->getGlobalValue('admin_phone');
+            //User log details
+            $userLoginHistoryDb->addUserLoginHistory($params, 'locked');
+            $alertContainer->alertMsg = 'Your account is inactive. Contact the administrator (' . $adminEmail . ' or ' . $adminPhone . ').';
+            $alertContainer->alertType = 'err';
+            return 'login';
+        }
+        $ufmResult = $userFacilityMapDb->select(array('user_id' => $userRow->user_id))->toArray();
+        $ufmdata = array();
+        foreach ($ufmResult as $val) {
+            $ufmdata[] = $val['facility_id'];
+        }
+        // A session ID known before the sign-in must not work after it
+        $logincontainer->getManager()->regenerateId(true);
+        // The lists that the last user of this browser can export
+        $logincontainer->getManager()->getStorage()->clear('query');
+        $logincontainer->getManager()->getStorage()->clear('inteLisLink');
+        $logincontainer->userId = $userRow->user_id;
+        $logincontainer->roleId = $userRow->role_id;
+        $logincontainer->roleCode = $userRow->role_code;
+        $logincontainer->userName = ucwords($userRow->user_name);
+        $logincontainer->userEmail = ucwords($userRow->email);
+        $logincontainer->facilityMap = $ufmdata === [] ? null : implode(',', $ufmdata);
+
+        $logincontainer->crossLoginPass = null;
+        if (isset($params['loginPassword']) && !empty($configResult['vlsm']['crosslogin']) && $configResult['vlsm']['crosslogin'] === true) {
+            $logincontainer->crossLoginPass = $common->encrypt($params['loginPassword'], base64_decode($configResult['vlsm']['crosslogin-salt']));
+        }
+
+        if (trim($userRow->role_code) != "remote_order_user") {
+            $nonRemoteUserQuery = $sql->select()->from(array('r' => 'recency'))
+                ->columns(array('count' => new Expression('COUNT(*)')))
+                ->where('(term_outcome = "" OR term_outcome IS NULL)');
+
+            $nonRemoteUserQuery->where(FacilityLimit::of('r.facility_id'));
+            $alertNonRemoteUserQueryStr = $sql->buildSqlString($nonRemoteUserQuery);
+
+            $alertNonRemoteUserQueryResult = $dbAdapter->query($alertNonRemoteUserQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
+            if (isset($alertNonRemoteUserQueryResult['count']) && $alertNonRemoteUserQueryResult['count'] > 0) {
+                //$logincontainer->nonRemoteUserMsg = 'There are ' . $alertNonRemoteUserQueryResult['count'] . ' pending Recency Assay Tests ';
+            } else {
+                $logincontainer->nonRemoteUserMsg = '';
+            }
+        }
+        // VL Pending result alert
+        $alertQuery = $sql->select()->from(array('r' => 'recency'))->columns(array('count' => new Expression('COUNT(*)')))
+            ->join(array('ufm' => 'user_facility_map'), 'r.facility_id=ufm.facility_id', array())
+            ->join(array('u' => 'users'), 'ufm.user_id=u.user_id', array())
+            ->where(array('term_outcome' => 'Assay Recent', 'vl_result IS NULL', 'u.user_id' => $logincontainer->userId));
+        $alertQueryStr = $sql->buildSqlString($alertQuery);
+        $alertResult = $dbAdapter->query($alertQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
+        if (isset($alertResult['count']) && $alertResult['count'] > 0) {
+            $alertContainer->alertMsg = 'There are ' . $alertResult['count'] . ' recent results without a viral load result.';
+            $alertContainer->alertType = 'info';
+        }
+        //User log details
+        $userLoginHistoryDb->addUserLoginHistory($params, 'successful');
+        if ($userRow->role_code == 'VLTS') {
+            return 'vl-data';
+        } elseif ($userRow->role_code != 'admin') {
+            return 'recency';
+        } elseif ($userRow->role_code == 'manager') {
+            return 'recency';
+        } else {
+            return 'recency';
+        }
+    }
+
     public function loginProcessDetails($params, $configResult)
     {
         $alertContainer = new Container('alert');
         $logincontainer = new Container('credo');
         $captchaSession = new Container('captcha');
         $crossLoginSession = new Container('crossLogin');
-        $common = new CommonService();
         $crossLoginSession->logged = false;
 
         $userLoginHistoryDb = new UserLoginHistoryTable($this->adapter);
@@ -232,9 +351,6 @@ class UserTable extends AbstractTableGateway
         if (isset($params['userName']) && trim($params['userName']) != "" && trim($params['loginPassword']) != "") {
             $dbAdapter = $this->adapter;
             $sql = new Sql($dbAdapter);
-            $globalDb = new GlobalConfigTable($this->adapter);
-            $userFacilityMapDb = new UserFacilityMapTable($this->adapter);
-
 
             /* Hash alg */
             $sQuery = $sql->select()->from(array('u' => 'users'))
@@ -255,71 +371,7 @@ class UserTable extends AbstractTableGateway
             }
 
             if ($userRow) {
-                if ($userRow->status == 'inactive') {
-                    $adminEmail = $globalDb->getGlobalValue('admin_email');
-                    $adminPhone = $globalDb->getGlobalValue('admin_phone');
-                    //User log details
-                    $userLoginHistoryDb->addUserLoginHistory($params, 'locked');
-                    $alertContainer->alertMsg = 'Your account is inactive. Contact the administrator (' . $adminEmail . ' or ' . $adminPhone . ').';
-                    $alertContainer->alertType = 'err';
-                    return 'login';
-                }
-                $ufmResult = $userFacilityMapDb->select(array('user_id' => $userRow->user_id))->toArray();
-                $ufmdata = array();
-                foreach ($ufmResult as $val) {
-                    $ufmdata[] = $val['facility_id'];
-                }
-                // A session ID known before the sign-in must not work after it
-                $logincontainer->getManager()->regenerateId(true);
-                $logincontainer->userId = $userRow->user_id;
-                $logincontainer->roleId = $userRow->role_id;
-                $logincontainer->roleCode = $userRow->role_code;
-                $logincontainer->userName = ucwords($userRow->user_name);
-                $logincontainer->userEmail = ucwords($userRow->email);
-                $logincontainer->facilityMap = $ufmdata === [] ? null : implode(',', $ufmdata);
-
-                $logincontainer->crossLoginPass = null;
-                if (!empty($configResult['vlsm']['crosslogin']) && $configResult['vlsm']['crosslogin'] === true) {
-                    $logincontainer->crossLoginPass = $common->encrypt($params['loginPassword'], base64_decode($configResult['vlsm']['crosslogin-salt']));
-                }
-
-                if (trim($userRow->role_code) != "remote_order_user") {
-                    $nonRemoteUserQuery = $sql->select()->from(array('r' => 'recency'))
-                        ->columns(array('count' => new Expression('COUNT(*)')))
-                        ->where('(term_outcome = "" OR term_outcome IS NULL)');
-
-                    $nonRemoteUserQuery->where(FacilityLimit::of('r.facility_id'));
-                    $alertNonRemoteUserQueryStr = $sql->buildSqlString($nonRemoteUserQuery);
-
-                    $alertNonRemoteUserQueryResult = $dbAdapter->query($alertNonRemoteUserQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
-                    if (isset($alertNonRemoteUserQueryResult['count']) && $alertNonRemoteUserQueryResult['count'] > 0) {
-                        //$logincontainer->nonRemoteUserMsg = 'There are ' . $alertNonRemoteUserQueryResult['count'] . ' pending Recency Assay Tests ';
-                    } else {
-                        $logincontainer->nonRemoteUserMsg = '';
-                    }
-                }
-                // VL Pending result alert
-                $alertQuery = $sql->select()->from(array('r' => 'recency'))->columns(array('count' => new Expression('COUNT(*)')))
-                    ->join(array('ufm' => 'user_facility_map'), 'r.facility_id=ufm.facility_id', array())
-                    ->join(array('u' => 'users'), 'ufm.user_id=u.user_id', array())
-                    ->where(array('term_outcome' => 'Assay Recent', 'vl_result IS NULL', 'u.user_id' => $logincontainer->userId));
-                $alertQueryStr = $sql->buildSqlString($alertQuery);
-                $alertResult = $dbAdapter->query($alertQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
-                if (isset($alertResult['count']) && $alertResult['count'] > 0) {
-                    $alertContainer->alertMsg = 'There are ' . $alertResult['count'] . ' recent results without a viral load result.';
-                    $alertContainer->alertType = 'info';
-                }
-                //User log details
-                $userLoginHistoryDb->addUserLoginHistory($params, 'successful');
-                if ($userRow->role_code == 'VLTS') {
-                    return 'vl-data';
-                } elseif ($userRow->role_code != 'admin') {
-                    return 'recency';
-                } elseif ($userRow->role_code == 'manager') {
-                    return 'recency';
-                } else {
-                    return 'recency';
-                }
+                return $this->startSession($userRow, $params, $configResult);
             } else {
                 //User log details
                 $userLoginHistoryDb->addUserLoginHistory($params, 'failed');

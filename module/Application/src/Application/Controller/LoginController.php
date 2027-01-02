@@ -52,6 +52,21 @@ class LoginController extends AbstractActionController
         }
     }
 
+    /** InteLIS links here. Without a code, this asks InteLIS for one. */
+    public function intelisAction()
+    {
+        /** @var Request $request */
+        $request = $this->getRequest();
+        $code = $request->getQuery('code');
+        if ($code === null) {
+            $address = $this->userService->inteLisLinkAddress();
+            return $address === null ? $this->redirect()->toRoute('login') : $this->redirect()->toUrl($address);
+        }
+        // The user of InteLIS may not be the one signed in here
+        (new Container('credo'))->getManager()->getStorage()->clear('credo');
+        return $this->redirect()->toRoute($this->userService->signInFromInteLis(is_string($code) ? $code : ''));
+    }
+
     public function logoutAction()
     {
         $logincontainer = new Container('credo');
@@ -59,6 +74,8 @@ class LoginController extends AbstractActionController
         $logincontainer->roleCode = "";
 
         $logincontainer->getManager()->getStorage()->clear('credo');
+        // A sign-in from InteLIS that the user started but did not finish
+        $logincontainer->getManager()->getStorage()->clear('inteLisLink');
         return $this->redirect()->toRoute("login");
     }
 }

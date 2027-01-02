@@ -13,7 +13,8 @@ return [
         // The InteLIS (VLSM) install that checks passwords. It must use https.
         'domain' => 'https://intelis.example.org',
         // The same value as recency.authKey in InteLIS, 32 characters or more.
-        // Users set to "Check the password in InteLIS" need it.
+        // Users set to "Check the password in InteLIS" need it, and so does the
+        // Recency link in InteLIS.
         'auth-key' => '',
         // Sign-in across Recency and InteLIS. The salt must match InteLIS's
         // recency.crossloginSalt.

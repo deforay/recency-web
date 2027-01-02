@@ -20,6 +20,19 @@ class UserService
         return $this->sm;
     }
 
+    /** The address in InteLIS that signs the user in here, or null when the link is off. */
+    public function inteLisLinkAddress(): ?string
+    {
+        $vlsm = $this->sm->get('Config')['vlsm'] ?? [];
+        return InteLisLink::isSetUp($vlsm) ? InteLisLink::start($vlsm) : null;
+    }
+
+    public function signInFromInteLis(string $code): string
+    {
+        $config = $this->sm->get('Config');
+        return $this->sm->get('UserTable')->signInFromInteLis(InteLisLink::loginId($config['vlsm'] ?? [], $code), $config);
+    }
+
     public function loginProcess($params)
     {
         $userDb = $this->sm->get('UserTable');
