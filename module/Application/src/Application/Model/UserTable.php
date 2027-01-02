@@ -562,7 +562,6 @@ class UserTable extends AbstractTableGateway
                 'status' => $params['userStatus'],
                 'web_access' => $params['webAccess'],
                 'hash_algorithm' => 'phb',
-                'qc_sync_in_days' => $params['noOfDays']
             );
             $this->insert($data);
             $lastInsertedId = $this->lastInsertValue;
@@ -626,8 +625,6 @@ class UserTable extends AbstractTableGateway
                 'comments' => $params['comments'],
                 'status' => $params['userStatus'],
                 'web_access' => $params['webAccess'],
-                'qc_sync_in_days' => $params['noOfDays']
-
             );
             $before = $this->select(['user_id' => base64_decode($params['userId'])])->current();
             $data['password_source'] = in_array($params['passwordSource'] ?? '', ['recency', 'intelis'], true)

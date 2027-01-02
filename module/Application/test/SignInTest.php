@@ -34,7 +34,7 @@ final class SignInTest extends TestCase
         ini_set('error_log', '/dev/null');
         $this->db = new Adapter(['driver' => 'Pdo_Sqlite', 'database' => ':memory:']);
         $this->db->query('CREATE TABLE users (user_id INTEGER, user_name, email, status, server_password, hash_algorithm,
-            password_source, intelis_password, intelis_verified_at, intelis_asked, auth_token, secret_key, qc_sync_in_days, web_access,
+            password_source, intelis_password, intelis_verified_at, intelis_asked, web_access,
             role_id, alt_email, mobile, alt_mobile, job_responsibility, comments)', Adapter::QUERY_MODE_EXECUTE);
         $this->db->query('CREATE TABLE sign_in_failures (account COLLATE NOCASE PRIMARY KEY, attempts INTEGER, last_attempt_at)', Adapter::QUERY_MODE_EXECUTE);
         $this->db->query('CREATE TABLE roles (role_id INTEGER, role_code)', Adapter::QUERY_MODE_EXECUTE);
@@ -49,10 +49,10 @@ final class SignInTest extends TestCase
     private function user(string $source, string $algorithm, string $password, ?string $verifiedAt = null): void
     {
         $this->db->query('INSERT INTO users (user_id, user_name, email, status, server_password, hash_algorithm,
-            password_source, intelis_password, intelis_verified_at, auth_token, secret_key, qc_sync_in_days, web_access, role_id)
-            VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 6)')->execute(
+            password_source, intelis_password, intelis_verified_at, web_access, role_id)
+            VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, 6)')->execute(
             ['Test User', 'test.login', 'active', $source === 'recency' ? $password : 'local', $algorithm, $source,
-                $source === 'intelis' ? $password : null, $verifiedAt, '', '', '', 'yes']
+                $source === 'intelis' ? $password : null, $verifiedAt, 'yes']
         );
     }
 
@@ -486,7 +486,16 @@ final class SignInTest extends TestCase
     {
         return $changes + ['userId' => base64_encode('1'), 'userName' => 'Test User', 'roleName' => base64_encode('1'), 'email' => 'test.login',
             'altEmail' => '', 'mobile' => '', 'altMobile' => '', 'JobResponse' => '', 'comments' => '', 'servPass' => '', 'userStatus' => 'active',
-            'webAccess' => 'yes', 'noOfDays' => '', 'selectedMapFacility' => '', 'passwordSource' => 'intelis'];
+            'webAccess' => 'yes', 'selectedMapFacility' => '', 'passwordSource' => 'intelis'];
+    }
+
+    /** The table of these tests has no column of the old phone app. */
+    public function testAnAdministratorAddsAUser(): void
+    {
+        (new UserTable($this->db))->addUserDetails($this->form(['servPass' => 'given', 'comments' => 'a note']));
+
+        self::assertSame(['test.login', 'a note', 'active'], [$this->saved('email'), $this->saved('comments'), $this->saved('status')]);
+        self::assertTrue(password_verify('given', $this->saved('server_password')));
     }
 
     #[DataProvider('edits')]
