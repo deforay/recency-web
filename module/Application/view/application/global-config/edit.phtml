@@ -1,5 +1,6 @@
 <?php
 
+use Application\Model\GlobalConfigTable;
 use Laminas\Session\Container;
 use Application\Service\CommonService;
 
@@ -107,7 +108,7 @@ $allFileds2 = json_encode($formFields2);
                 <form name="globalConfigTable" id="globalConfigTable" class="mb-5" action="<?php echo $this->url('global-config', array('action' => 'edit')); ?>" enctype="multipart/form-data" method="post">
                     <div class="form-group row">
                         <?php foreach ($globalConfigResult as $config) { ?>
-                        <?php if ($config['global_name'] != 'mandatory_fields' && $config['global_name'] != 'display_fields') { ?>
+                        <?php if (!in_array($config['global_name'], ['mandatory_fields', 'display_fields', 'db_version', 'app_version', ...GlobalConfigTable::UNUSED], true)) { ?>
                         <div class="col-md-6">
                             <label class="col-form-label" for="<?php echo $this->escapeHtml($config['global_name']); ?>"><?php echo $this->escapeHtml(ucfirst($config['display_name']));
                                                                             if ($config['global_name'] != 'admin_message') { ?>
@@ -130,7 +131,7 @@ $allFileds2 = json_encode($formFields2);
                                     <a href="/uploads/logo_image/<?php echo $this->escapeHtml($config['global_value']); ?>" target="_blank"><?php echo $this->escapeHtml($config['global_value']); ?></a>&nbsp;&nbsp;<a href="javascript:void(0);" onclick="removeLogoImage();" title="Remove"><i class="si si-close"></i></a></span>
                                 <input type="hidden" name="existLogoImage" id="existLogoImage" value="<?php echo $this->escapeHtml($config['global_value']); ?>" />
                                 <?php  } ?>
-                                <input type="file" class="form-control logoImg" title="Select the image." name="<?php echo $this->escapeHtml($config['global_name']); ?>" id="configValue" style="display:<?php echo ($isUploadFiles == true) ? '' : 'none'; ?>">
+                                <input type="file" accept="image/png,image/jpeg,image/gif" class="form-control logoImg" title="Select the image." name="<?php echo $this->escapeHtml($config['global_name']); ?>" id="configValue" style="display:<?php echo ($isUploadFiles == true) ? '' : 'none'; ?>">
                                 <input type="hidden" id="removeLogoImage" name="removeLogoImage" />
 
                                 <?php } else { ?>

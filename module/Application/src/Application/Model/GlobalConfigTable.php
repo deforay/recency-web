@@ -3,6 +3,8 @@
 namespace Application\Model;
 
 use Application\Service\ListRequest;
+use Application\Service\LogoImage;
+use Application\Service\SaveProblem;
 use Laminas\Config\Reader\Ini;
 use Laminas\Db\Sql\Sql;
 use Laminas\Db\Sql\Expression;
@@ -14,6 +16,12 @@ use Laminas\Db\TableGateway\AbstractTableGateway;
 
 class GlobalConfigTable extends AbstractTableGateway
 {
+
+    /** Old mail settings. Nothing reads them: the app sends email with the settings in config/autoload. */
+    public const UNUSED = ['email_password', 'mail_host', 'mail_port', 'mail_ssl', 'mail_auth'];
+
+    /** The updates write the versions. The logo has its own upload. */
+    public const NOT_TYPED = ['db_version', 'app_version', 'logo_image'];
 
     protected $table = 'global_config';
     protected $adapter;
@@ -106,6 +114,7 @@ class GlobalConfigTable extends AbstractTableGateway
         $roleId = $sessionLogin->roleId;
 
         $sQuery = $sql->select()->from('global_config');
+        $sQuery->where->notIn('global_name', self::UNUSED);
 
         if (!empty($sWhere)) {
             $sQuery->where($sWhere);
@@ -179,21 +188,13 @@ class GlobalConfigTable extends AbstractTableGateway
     public function updateGlobalConfigDetails($params)
     {
         $result = 1;
+        // The database finds HEADER and header alike, so compare with the exact names
+        $typed = array_diff(array_column($this->select()->toArray(), 'global_name'), self::UNUSED, self::NOT_TYPED);
         foreach ($params as $fieldName => $fieldValue) {
+            if (!in_array($fieldName, $typed, true)) {
+                continue;
+            }
             $this->update(array('global_value' => $fieldValue), array('global_name' => $fieldName));
-        }
-
-        if (isset($params['removeLogoImage']) && $params['removeLogoImage'] != '' && file_exists(UPLOAD_PATH . DIRECTORY_SEPARATOR . "logo_image" . DIRECTORY_SEPARATOR . $params['removeLogoImage'])) {
-            unlink(UPLOAD_PATH . DIRECTORY_SEPARATOR . "logo_image" . DIRECTORY_SEPARATOR . $params['removeLogoImage']);
-            $this->update(array('global_value' => ""), array('global_name' => 'logo_image'));
-        }
-        if (!file_exists(UPLOAD_PATH . DIRECTORY_SEPARATOR . "logo_image") && !is_dir(UPLOAD_PATH . DIRECTORY_SEPARATOR . "logo_image")) {
-            mkdir(UPLOAD_PATH . DIRECTORY_SEPARATOR . "logo_image");
-        }
-
-        $pathname = UPLOAD_PATH . DIRECTORY_SEPARATOR . "logo_image";
-        if (move_uploaded_file($_FILES["logo_image"]["tmp_name"], $pathname . DIRECTORY_SEPARATOR . $_FILES['logo_image']['name'])) {
-            $this->update(array('global_value' => $_FILES['logo_image']['name']), array('global_name' => 'logo_image'));
         }
 
         $selectedDataIndex = explode(",", $params['selectedRecencyDataAttr']);
@@ -211,6 +212,22 @@ class GlobalConfigTable extends AbstractTableGateway
             $selectedValue2[] = $decodeAllFields2[$index];
         }
         $MantatoryUpdateResult2 = $this->update(array('global_value' => implode(",", $selectedValue2)), array('global_name' => 'display_fields'));
+
+        // Last, because a rollback cannot bring back a deleted file
+        $oldLogo = $this->getGlobalValue('logo_image');
+        $uploaded = $_FILES['logo_image'] ?? [];
+        if (($uploaded['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            $newLogo = LogoImage::save($uploaded, LogoImage::folder());
+            if ($newLogo === null) {
+                SaveProblem::show('The logo was not saved. Choose a PNG, JPEG or GIF image with at most 3000 x 3000 pixels. The other changes are saved.');
+            } else {
+                $this->update(['global_value' => $newLogo], ['global_name' => 'logo_image']);
+                LogoImage::delete($oldLogo, LogoImage::folder());
+            }
+        } elseif (!empty($params['removeLogoImage'])) {
+            $this->update(['global_value' => ''], ['global_name' => 'logo_image']);
+            LogoImage::delete($oldLogo, LogoImage::folder());
+        }
 
         if ($MantatoryUpdateResult > 0 || $MantatoryUpdateResult2 > 0) {
             $result = 1;

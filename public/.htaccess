@@ -2,6 +2,8 @@ RewriteEngine On
 # Exports and PDFs hold patient data. The app checks the user before it serves
 # one, so never serve a file left in public/temporary by an older version.
 RewriteRule ^temporary(/|$) index.php [NC,L]
+# Uploaded files are data. Never run one as a program, and never show one as a page.
+RewriteRule ^uploads/.*\.(ph(p\d?|ps|tml|t|ar)|s?html?|svg)(\.|/|$) - [F,NC,L]
 # The following rule tells Apache that if the requested filename
 # exists, simply serve it.
 RewriteCond %{REQUEST_FILENAME} -s [OR]
