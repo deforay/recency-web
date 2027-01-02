@@ -9,20 +9,18 @@
 return [
     // This Recency install's URL
     'domain' => 'https://recency.example.org',
+    // InteLIS. README.md has the steps for one sign-in in both apps.
     'vlsm' => [
-        // The InteLIS (VLSM) install that checks passwords. It must use https.
+        // The address of InteLIS. It must start with https.
         'domain' => 'https://intelis.example.org',
-        // The same value as recency.authKey in InteLIS, 32 characters or more.
-        // Users set to "Check the password in InteLIS" need it, and so does the
-        // Recency link in InteLIS.
+        // The same key as recency.authKey in InteLIS, 32 characters or more
         'auth-key' => '',
-        // Sign-in across Recency and InteLIS. The salt must match InteLIS's
-        // recency.crossloginSalt.
+        // true: a user who signs in to one app can open the other one from its header
         'crosslogin' => false,
+        // Only for the old link, which sent the password. Leave both empty in a
+        // new install. The salt is recency.crossloginSalt in InteLIS. The
+        // addresses are those of the InteLIS server, as Recency sees them.
         'crosslogin-salt' => '',
-        // Addresses of the InteLIS server, as Recency sees them. Only these
-        // may send password changes to /api/update-password. Empty refuses
-        // every password change.
         'password-sync-ips' => []
     ],
     'password' => [

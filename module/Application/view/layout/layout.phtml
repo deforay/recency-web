@@ -1,5 +1,6 @@
 <?php
 
+use Application\Service\InteLisLink;
 use Laminas\Session\Container;
 
 $alertContainer = new Container('alert');
@@ -316,9 +317,15 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\Monitoring
                          <div class="dropdown d-inline-block">
                               <!-- Crosss Login Block Start -->
                               <?php if (!empty($configResult['vlsm']['crosslogin']) && $configResult['vlsm']['crosslogin'] === true) {
+                                   $inteLisAddress = match (true) {
+                                        !empty($sessionLogin->inteLisPass) => InteLisLink::toInteLis($configResult['vlsm']),
+                                        // Until InteLIS has its matching update
+                                        !empty($sessionLogin->crossLoginPass) => rtrim($configResult['vlsm']['domain'], "/") . '/login/loginProcess.php?u=' . base64_encode($sessionLogin->userEmail) . '&t=' . $sessionLogin->crossLoginPass . '&name=' . base64_encode($sessionLogin->userName),
+                                        default => rtrim($configResult['vlsm']['domain'], "/") . '/',
+                                   };
                               ?>
-                                   <a class="btn btn-dual" onclick="setCrossLogin();" href="<?php echo rtrim($configResult['vlsm']['domain'], "/") . (empty($sessionLogin->crossLoginPass) ? '/' : '/login/loginProcess.php?u=' . base64_encode($sessionLogin->userEmail) . '&t=' . ($sessionLogin->crossLoginPass) . '&name=' . base64_encode($sessionLogin->userName)); ?>">
-                                        <span class="d-none d-sm-inline-block"><i class="fa fa-external-link-alt" style=" font-size: 14px; "></i> VLSM</span>
+                                   <a class="btn btn-dual" onclick="setCrossLogin();" href="<?php echo $this->escapeHtmlAttr($inteLisAddress); ?>">
+                                        <span class="d-none d-sm-inline-block"><i class="fa fa-external-link-alt" style=" font-size: 14px; "></i> InteLIS</span>
                                    </a>
                               <?php } ?>
                               <!-- Crosss Login Block End -->

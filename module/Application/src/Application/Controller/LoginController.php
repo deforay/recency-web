@@ -67,6 +67,18 @@ class LoginController extends AbstractActionController
         return $this->redirect()->toRoute($this->userService->signInFromInteLis(is_string($code) ? $code : ''));
     }
 
+    /** InteLIS sends the browser here for a code, after the user opened the InteLIS link. */
+    public function toIntelisAction()
+    {
+        /** @var Request $request */
+        $request = $this->getRequest();
+        if (empty((new Container('credo'))->userId)) {
+            return $this->redirect()->toRoute('login');
+        }
+        $state = $request->getQuery('state');
+        return $this->redirect()->toUrl($this->userService->toInteLisAddress(is_string($state) ? $state : ''));
+    }
+
     public function logoutAction()
     {
         $logincontainer = new Container('credo');

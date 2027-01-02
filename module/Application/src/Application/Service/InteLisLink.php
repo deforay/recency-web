@@ -7,12 +7,15 @@ namespace Application\Service;
 use Laminas\Session\Container;
 
 /**
- * Signs a user in from InteLIS without a password.
+ * Signs a user in from InteLIS, and in to InteLIS, without a password.
  *
- * Recency sends the browser to InteLIS with a random state, which only this session
- * knows. InteLIS sends it back with a code: the login ID of the signed-in user, the
- * state and the time, encrypted with a key that only the two servers can make. So a
- * code works once, in the browser that asked for it, and for two minutes.
+ * The app that signs the user in starts. It sends the browser to the other app with a
+ * random state, which only this session knows, and gets it back with a code: the state,
+ * the time and who the user is, encrypted with a key that only the two servers can make.
+ * So a code works once, in the browser that asked for it, and for two minutes.
+ *
+ * Recency cannot name a user to InteLIS. It hands back the pass that InteLIS gave it when
+ * it checked the password, so the shared key alone opens no InteLIS account.
  */
 final class InteLisLink
 {
@@ -33,8 +36,12 @@ final class InteLisLink
         return rtrim($vlsm['domain'], '/') . '/users/recency-sign-in.php?state=' . $session->state;
     }
 
-    /** The login ID in the code, or null. Each state is used once, also by a wrong code. */
-    public static function loginId(array $vlsm, string $code): ?string
+    /**
+     * The user in the code, or null. Each state is used once, also by a wrong code.
+     *
+     * @return array{loginId: string, pass: ?string}|null
+     */
+    public static function user(array $vlsm, string $code): ?array
     {
         $session = new Container('inteLisLink');
         $state = (string) ($session->state ?? '');
@@ -43,9 +50,7 @@ final class InteLisLink
             return null;
         }
         try {
-            // Not the key itself: another use of the shared key must not make a valid code
-            $key = hash_hkdf('sha256', $vlsm['auth-key'], 32, 'recency-sign-in');
-            $data = json_decode(CommonService::decrypt($code, $key), true);
+            $data = json_decode(CommonService::decrypt($code, self::key($vlsm, 'recency-sign-in')), true);
         } catch (\Throwable) {
             return null;
         }
@@ -53,6 +58,30 @@ final class InteLisLink
             && is_string($data['state'] ?? null) && hash_equals($state, $data['state'])
             && is_int($data['time'] ?? null) && abs(time() - $data['time']) <= self::SECONDS
             && is_string($data['loginId'] ?? null) && trim($data['loginId']) !== '';
-        return $isValid ? trim($data['loginId']) : null;
+        return $isValid
+            ? ['loginId' => trim($data['loginId']), 'pass' => is_string($data['pass'] ?? null) && $data['pass'] !== '' ? $data['pass'] : null]
+            : null;
+    }
+
+    /** The InteLIS page that asks for a code with inteLisAddress(). */
+    public static function toInteLis(array $vlsm): string
+    {
+        return rtrim($vlsm['domain'], '/') . '/login/recency.php';
+    }
+
+    /** The InteLIS page that signs the user in, with a code for this state. */
+    public static function inteLisAddress(array $vlsm, string $pass, string $state): string
+    {
+        $code = CommonService::encrypt(
+            json_encode(['pass' => $pass, 'state' => $state, 'time' => time()], JSON_THROW_ON_ERROR),
+            self::key($vlsm, 'intelis-sign-in')
+        );
+        return rtrim($vlsm['domain'], '/') . '/login/login-process.php?code=' . rawurlencode($code);
+    }
+
+    /** Not the shared key itself: another use of it must not make a valid code. */
+    private static function key(array $vlsm, string $use): string
+    {
+        return hash_hkdf('sha256', $vlsm['auth-key'], 32, $use);
     }
 }

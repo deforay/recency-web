@@ -9,6 +9,30 @@
 * Git ignores both copies. Never put a real password, salt or token in a tracked file: this repository is public
 * Run `composer install`, then `composer migrate` to apply the schema changes made since `sql/schema.sql`
 
+#### One sign-in for Recency and InteLIS
+A user who signs in to one app can open the other one from the link in its header. Each app needs three settings.
+
+1. Make one key: `openssl rand -hex 32`
+2. In InteLIS, set these in `configs/config.production.php`:
+   ```php
+   $systemConfig['recency']['crosslogin'] = true;
+   $systemConfig['recency']['url'] = 'https://recency.example.org';
+   $systemConfig['recency']['authKey'] = 'the key from step 1';
+   ```
+3. In Recency, set these in `config/autoload/custom.local.php`:
+   ```php
+   'vlsm' => [
+       'crosslogin' => true,
+       'domain' => 'https://intelis.example.org',
+       'auth-key' => 'the key from step 1',
+   ],
+   ```
+4. Give each user the same login in both apps: the email address in Recency must be the login ID in InteLIS. Then edit the user in Recency and select "Check the password in InteLIS". Keep one administrator on "Check the password in Recency", so that somebody can sign in when InteLIS is down.
+
+To check it, sign in to Recency with the InteLIS password and click **InteLIS** in the header. InteLIS opens without asking for a password. Then sign out, sign in to InteLIS and click the Recency link there.
+
+If InteLIS asks for a password, check that the key is the same in both apps and that both addresses are right.
+
 #### Updating an install
 * Run `composer refresh`. It rebases onto origin, reinstalls the packages and runs `composer post-update`, which applies pending migrations.
 * `composer migrate-status` lists pending migrations. `composer migrate-dry-run` shows what would run.

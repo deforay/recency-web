@@ -26,6 +26,8 @@ class UserTable extends AbstractTableGateway
     protected $table = 'users';
     protected $adapter;
     private ?InteLisLogin $inteLis;
+    /** What InteLIS gave for the password of this sign-in */
+    private ?string $inteLisPass = null;
 
     public function __construct(Adapter $adapter, ?InteLisLogin $inteLis = null)
     {
@@ -72,6 +74,7 @@ class UserTable extends AbstractTableGateway
             }
             $inteLis = $this->inteLis ?? new InteLisLogin($configResult['vlsm'] ?? []);
             $answer = $inteLis->check(trim($userRow['email']), $password);
+            $this->inteLisPass = $inteLis->pass;
             $isLastPassword = password_verify($password, (string) $userRow['intelis_password']);
             // InteLIS no longer accepts the last password, so it must not work offline
             if ($answer === InteLisLogin::RESET || ($answer === InteLisLogin::WRONG && $isLastPassword)) {
@@ -169,7 +172,9 @@ class UserTable extends AbstractTableGateway
         }
 
         $inteLis = $this->inteLis ?? new InteLisLogin($configResult['vlsm']);
-        $data = match ($inteLis->check(trim($userRow['email']), $password)) {
+        $answer = $inteLis->check(trim($userRow['email']), $password);
+        $this->inteLisPass = $inteLis->pass;
+        $data = match ($answer) {
             InteLisLogin::VERIFIED => [
                 'password_source' => 'intelis',
                 'intelis_password' => (new CommonService())->passwordHash($password),
@@ -185,8 +190,9 @@ class UserTable extends AbstractTableGateway
     }
 
     /** Signs in the user that InteLIS named. InteLIS checked the password. */
-    public function signInFromInteLis(?string $loginId, array $configResult): string
+    public function signInFromInteLis(?string $loginId, array $configResult, ?string $pass = null): string
     {
+        $this->inteLisPass = $pass;
         $alertContainer = new Container('alert');
         $params = ['userName' => (string) $loginId];
         $sql = new Sql($this->adapter);
@@ -260,8 +266,12 @@ class UserTable extends AbstractTableGateway
         $logincontainer->userEmail = ucwords($userRow->email);
         $logincontainer->facilityMap = $ufmdata === [] ? null : implode(',', $ufmdata);
 
+        $logincontainer->inteLisPass = $this->inteLisPass;
         $logincontainer->crossLoginPass = null;
-        if (isset($params['loginPassword']) && !empty($configResult['vlsm']['crosslogin']) && $configResult['vlsm']['crosslogin'] === true) {
+        // Only until InteLIS gives a pass: it needs its matching update for that.
+        // A new install has no salt and does not need this.
+        $hasSalt = strlen((string) base64_decode((string) ($configResult['vlsm']['crosslogin-salt'] ?? ''))) === 32;
+        if ($hasSalt && $this->inteLisPass === null && isset($params['loginPassword']) && !empty($configResult['vlsm']['crosslogin']) && $configResult['vlsm']['crosslogin'] === true) {
             $logincontainer->crossLoginPass = $common->encrypt($params['loginPassword'], base64_decode($configResult['vlsm']['crosslogin-salt']));
         }
 

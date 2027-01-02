@@ -22,6 +22,9 @@ final class InteLisLogin
 
     private ClientInterface $client;
 
+    /** From the last right password: opens InteLIS for this user without one. See InteLisLink. */
+    public ?string $pass = null;
+
     public function __construct(private array $config, ?ClientInterface $client = null)
     {
         $this->client = $client ?? new Client();
@@ -35,6 +38,7 @@ final class InteLisLogin
 
     public function check(string $loginId, string $password): string
     {
+        $this->pass = null;
         // JSON cannot carry these. An error here would look like an outage, and
         // the caller would test the password without InteLIS counting the attempt.
         if (!mb_check_encoding($password, 'UTF-8') || str_contains($password, "\0")) {
@@ -68,6 +72,7 @@ final class InteLisLogin
             return $this->unavailable('HTTP ' . $response->getStatusCode());
         }
         if ($data['verified']) {
+            $this->pass = is_string($data['pass'] ?? null) && $data['pass'] !== '' ? $data['pass'] : null;
             return self::VERIFIED;
         }
         $reason = $data['reason'] ?? '';

@@ -4,6 +4,7 @@ namespace Application\Service;
 
 use Exception;
 use Laminas\Db\Sql\Sql;
+use Laminas\Session\Container;
 
 class UserService
 {
@@ -30,7 +31,22 @@ class UserService
     public function signInFromInteLis(string $code): string
     {
         $config = $this->sm->get('Config');
-        return $this->sm->get('UserTable')->signInFromInteLis(InteLisLink::loginId($config['vlsm'] ?? [], $code), $config);
+        $user = InteLisLink::user($config['vlsm'] ?? [], $code);
+        return $this->sm->get('UserTable')->signInFromInteLis($user['loginId'] ?? null, $config, $user['pass'] ?? null);
+    }
+
+    /** The address in InteLIS that signs in the user of this session. */
+    public function toInteLisAddress(string $state): string
+    {
+        $vlsm = $this->sm->get('Config')['vlsm'] ?? [];
+        $pass = (string) (new Container('credo'))->inteLisPass;
+        if ($pass === '' || !InteLisLink::isSetUp($vlsm) || preg_match('/^[0-9a-f]{32}$/D', $state) !== 1) {
+            return rtrim((string) ($vlsm['domain'] ?? ''), '/') . '/';
+        }
+        // Signing out of Recency then signs out of InteLIS too
+        $crossLogin = new Container('crossLogin');
+        $crossLogin->logged = true;
+        return InteLisLink::inteLisAddress($vlsm, $pass, $state);
     }
 
     public function loginProcess($params)

@@ -39,16 +39,16 @@ final class InteLisLinkTest extends TestCase
     {
         $code = self::code(['loginId' => 'test.login', 'state' => self::state(), 'time' => time()]);
 
-        self::assertSame('test.login', InteLisLink::loginId(self::VLSM, $code));
-        self::assertNull(InteLisLink::loginId(self::VLSM, $code));
+        self::assertSame(['loginId' => 'test.login', 'pass' => null], InteLisLink::user(self::VLSM, $code));
+        self::assertNull(InteLisLink::user(self::VLSM, $code));
     }
 
     public function testACodeForAnotherBrowserIsRefusedAndUsesUpTheState(): void
     {
         $state = self::state();
 
-        self::assertNull(InteLisLink::loginId(self::VLSM, self::code(['loginId' => 'test.login', 'state' => str_repeat('a', 32), 'time' => time()])));
-        self::assertNull(InteLisLink::loginId(self::VLSM, self::code(['loginId' => 'test.login', 'state' => $state, 'time' => time()])));
+        self::assertNull(InteLisLink::user(self::VLSM, self::code(['loginId' => 'test.login', 'state' => str_repeat('a', 32), 'time' => time()])));
+        self::assertNull(InteLisLink::user(self::VLSM, self::code(['loginId' => 'test.login', 'state' => $state, 'time' => time()])));
     }
 
     #[DataProvider('wrongCodes')]
@@ -56,7 +56,7 @@ final class InteLisLinkTest extends TestCase
     {
         $code = self::code($change + ['loginId' => 'test.login', 'state' => self::state(), 'time' => time()], $key);
 
-        self::assertNull(InteLisLink::loginId($vlsm + self::VLSM, $code));
+        self::assertNull(InteLisLink::user($vlsm + self::VLSM, $code));
     }
 
     public static function wrongCodes(): array
@@ -78,8 +78,62 @@ final class InteLisLinkTest extends TestCase
     {
         foreach (['', 'x', '!!', str_repeat('A', 80)] as $code) {
             self::state();
-            self::assertNull(InteLisLink::loginId(self::VLSM, $code));
+            self::assertNull(InteLisLink::user(self::VLSM, $code));
         }
+    }
+
+    public function testThePassFromInteLisStaysInTheSession(): void
+    {
+        $code = self::code(['loginId' => 'test.login', 'pass' => '1.a.u-1', 'state' => self::state(), 'time' => time()]);
+
+        self::assertSame(['loginId' => 'test.login', 'pass' => '1.a.u-1'], InteLisLink::user(self::VLSM, $code));
+    }
+
+    public function testTheServiceGivesTheUserAndThePassToTheSignIn(): void
+    {
+        $config = ['vlsm' => self::VLSM];
+        $users = $this->createMock(UserTable::class);
+        $users->expects(self::once())->method('signInFromInteLis')->with('test.login', $config, '1.a.u-1')->willReturn('recency');
+        $services = new \Laminas\ServiceManager\ServiceManager(['services' => ['Config' => $config, 'UserTable' => $users]]);
+        $code = self::code(['loginId' => 'test.login', 'pass' => '1.a.u-1', 'state' => self::state(), 'time' => time()]);
+
+        self::assertSame('recency', (new \Application\Service\UserService($services))->signInFromInteLis($code));
+    }
+
+    #[DataProvider('ways')]
+    public function testTheInteLisLinkHandsBackThePass(?string $pass, string $state, bool $withCode, array $change = []): void
+    {
+        $session = new Container('credo');
+        $session->inteLisPass = $pass;
+        $services = new \Laminas\ServiceManager\ServiceManager(['services' => ['Config' => ['vlsm' => $change + self::VLSM]]]);
+
+        $address = (new \Application\Service\UserService($services))->toInteLisAddress($state);
+
+        self::assertSame($withCode, (new Container('crossLogin'))->logged === true);
+        if (!$withCode) {
+            self::assertSame('https://intelis.example.org/', $address);
+            return;
+        }
+        self::assertStringStartsWith('https://intelis.example.org/login/login-process.php?code=', $address);
+        parse_str((string) parse_url($address, PHP_URL_QUERY), $query);
+        self::assertSame(['code'], array_keys($query));
+        $data = json_decode(CommonService::decrypt($query['code'], hash_hkdf('sha256', self::KEY, 32, 'intelis-sign-in')), true);
+        self::assertSame(['pass', 'state', 'time'], array_keys($data));
+        self::assertSame([$pass, $state], [$data['pass'], $data['state']]);
+        self::assertEqualsWithDelta(time(), $data['time'], 5);
+    }
+
+    public static function ways(): array
+    {
+        $state = str_repeat('ab', 16);
+        return [
+            'pass' => ['1.a.u-1', $state, true],
+            'no pass' => [null, $state, false],
+            'no state' => ['1.a.u-1', '', false],
+            'state with another letter' => ['1.a.u-1', 'g' . substr($state, 1), false],
+            'state with a line break' => ['1.a.u-1', $state . "\n", false],
+            'link off' => ['1.a.u-1', $state, false, ['crosslogin' => false]],
+        ];
     }
 
     #[DataProvider('settings')]
@@ -123,13 +177,14 @@ final class InteLisLinkTest extends TestCase
         InteLisLink::start(self::VLSM);
         $lists = new Container('query');
         $lists->exportRecencyDataQuery = 'the list of the last user';
-        self::assertSame($route, (new UserTable($db))->signInFromInteLis($loginId, ['vlsm' => self::VLSM]));
+        self::assertSame($route, (new UserTable($db))->signInFromInteLis($loginId, ['vlsm' => self::VLSM], 'the pass'));
 
         $session = new Container('credo');
         self::assertSame($route === 'login', isset((new Container('inteLisLink'))->state));
         self::assertSame($route === 'login', isset((new Container('query'))->exportRecencyDataQuery));
         self::assertSame($route === 'recency' ? [7, '3', null] : [null, null, null], [$session->userId, $session->facilityMap, $session->crossLoginPass]);
         self::assertSame($route === 'login' ? null : ($role === 1 ? 'admin' : 'remote_order_user'), $session->roleCode);
+        self::assertSame($route === 'recency' ? 'the pass' : null, $session->inteLisPass);
         self::assertSame($route !== 'login', $crossLogin->logged);
         self::assertStringContainsString($message, (string) (new Container('alert'))->alertMsg);
     }

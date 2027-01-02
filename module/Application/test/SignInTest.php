@@ -105,6 +105,40 @@ final class SignInTest extends TestCase
         self::assertNotFalse($this->sent[0]['options']['verify'] ?? true);
     }
 
+    /** The password stays in the session only while InteLIS gives no pass. */
+    #[DataProvider('passes')]
+    public function testThePassReplacesThePasswordInTheSession(string $source, array $answer, ?string $pass, bool $hasSalt = true): void
+    {
+        $this->user($source, 'phb', password_hash('right', PASSWORD_BCRYPT), date('Y-m-d H:i:s'));
+        $config = self::CONFIG;
+        $config['vlsm'] = ['crosslogin' => true, 'crosslogin-salt' => $hasSalt ? base64_encode(str_repeat('k', 32)) : ''] + $config['vlsm'];
+        $client = new Client(['handler' => HandlerStack::create(new MockHandler([self::answer($answer)]))]);
+        $_SERVER['HTTP_USER_AGENT'] = 'test';
+        $captcha = new Container('captcha');
+        $captcha->status = 'success';
+
+        $route = (new UserTable($this->db, new InteLisLogin($config['vlsm'], $client)))
+            ->loginProcessDetails(['userName' => 'test.login', 'loginPassword' => 'right'], $config);
+
+        $session = new Container('credo');
+        self::assertSame('recency', $route);
+        self::assertSame($pass, $session->inteLisPass);
+        self::assertSame($pass === null && $hasSalt, $session->crossLoginPass !== null);
+    }
+
+    public static function passes(): array
+    {
+        return [
+            'InteLIS gives a pass' => ['intelis', ['verified' => true, 'pass' => '1.a.u-1'], '1.a.u-1'],
+            'user moves to the InteLIS password' => ['recency', ['verified' => true, 'pass' => '1.a.u-1'], '1.a.u-1'],
+            'empty pass' => ['intelis', ['verified' => true, 'pass' => ''], null],
+            'InteLIS without the update' => ['intelis', ['verified' => true], null],
+            'new install without the old salt' => ['intelis', ['verified' => true], null, false],
+            'pass with a wrong password' => ['recency', ['verified' => false, 'reason' => 'invalid_credentials', 'pass' => '1.a.u-1'], null],
+            'password only right in Recency' => ['recency', ['verified' => false, 'reason' => 'invalid_credentials'], null],
+        ];
+    }
+
     #[DataProvider('refusals')]
     public function testARefusalStandsEvenWhenTheSavedPasswordIsRight(int $status, string $reason, string $message): void
     {
