@@ -19,13 +19,12 @@ use Application\Model\DistrictTable;
 use Application\Model\FacilitiesTable;
 use Laminas\Db\Sql\Predicate\Literal;
 use Application\Service\FacilityLimit;
+use Application\Service\VlResult;
 
 class RecencyTable extends AbstractTableGateway
 {
 
     protected $table = 'recency';
-    public $vlResultOptionArray = ['target not detected', 'below detection line', 'tnd', 'bdl', 'failed', '<20', '<40', '< 20', '< 40', '< 400', '< 800', '<20', '<40'];
-    public $vlFailOptionArray = ['fail', 'failed'];
     public $sessionLogin = null;
     protected $adapter;
 
@@ -984,24 +983,7 @@ class RecencyTable extends AbstractTableGateway
             $data = $date + [
                 'vl_result' => $result,
                 'vl_result_entry_date' => date('Y-m-d H:i:s'),
-            ];
-
-            if (in_array(strtolower($result), $this->vlFailOptionArray)) {
-                $data['final_outcome'] = 'Inconclusive';
-            } elseif (in_array(strtolower($result), $this->vlResultOptionArray)) {
-                $data['final_outcome'] = 'Long Term';
-            } elseif ($result > 1000) {
-                $data['final_outcome'] = 'RITA Recent';
-            } elseif ($result <= 1000) {
-                $data['final_outcome'] = 'Long Term';
-            }
-            if (isset($data['final_outcome']) && $data['final_outcome'] != "") {
-                $data['final_outcome_updated_by'] = $logincontainer->userId;
-                $data['final_outcome_updated_on'] = CommonService::getDateTime();
-            }
-            if ($logincontainer->roleCode == 'remote_order_user') {
-                $data['remote_order'] = 'yes';
-            }
+            ] + $this->finalOutcomeColumns(VlResult::finalOutcome($result));
 
             $this->update($data, $this->ownSamples($recencyId));
         }
@@ -1654,26 +1636,51 @@ class RecencyTable extends AbstractTableGateway
     //refer updateOutcome Function
     public function updateFinalOutcome($fOutCome)
     {
-        $recencyId = $fOutCome['recency_id'];
-        $common = new CommonService();
+        $outcome = str_contains(strtolower($fOutCome['term_outcome']), 'recent') ? VlResult::finalOutcome($fOutCome['vl_result']) : null;
+        if ($outcome === null) {
+            return;
+        }
+        $this->update($this->finalOutcomeColumns($outcome), array('recency_id' => $fOutCome['recency_id']));
+    }
+
+    private function finalOutcomeColumns(?string $outcome): array
+    {
         $logincontainer = new Container('credo');
-        if (in_array(strtolower($fOutCome['vl_result']), $this->vlFailOptionArray)) {
-            $data['final_outcome'] = 'Inconclusive';
-        } elseif (in_array(strtolower($fOutCome['vl_result']), $this->vlResultOptionArray)) {
-            $data['final_outcome'] = 'Long Term';
-        } elseif (str_contains($fOutCome['term_outcome'], 'Recent') && $fOutCome['vl_result'] > 1000) {
-            $data['final_outcome'] = 'RITA Recent';
-        } elseif (str_contains($fOutCome['term_outcome'], 'Recent') && $fOutCome['vl_result'] <= 1000) {
-            $data['final_outcome'] = 'Long Term';
-        }
-        if (isset($data['final_outcome']) && $data['final_outcome'] != "") {
-            $data['final_outcome_updated_by'] = $logincontainer->userId;
-            $data['final_outcome_updated_on'] = CommonService::getDateTime();
-        }
+        $data = [
+            'final_outcome' => $outcome,
+            'final_outcome_updated_by' => $logincontainer->userId,
+            'final_outcome_updated_on' => CommonService::getDateTime(),
+        ];
         if ($logincontainer->roleCode == 'remote_order_user') {
             $data['remote_order'] = 'yes';
         }
-        $this->update($data, array('recency_id' => $recencyId));
+        return $data;
+    }
+
+    /**
+     * Saves one result of an uploaded file. Returns the ID of the sample, or null
+     * if the signed-in user has no sample with this sample ID.
+     */
+    public function saveUploadedResult(string $sampleId, string $result, string $testDate): ?int
+    {
+        $sample = $this->select([
+            'sample_id' => $sampleId,
+            ...FacilityLimit::of('facility_id', 'testing_facility_id'),
+        ])->current();
+        if (!$sample) {
+            return null;
+        }
+        $now = date('Y-m-d H:i:s');
+        $data = [
+            'vl_result' => $result,
+            'vl_test_date' => $testDate,
+            'vl_result_entry_date' => $now,
+            'upload_result_datetime' => $now,
+        ];
+        $outcome = strtolower((string) $sample['term_outcome']) === 'assay recent' ? VlResult::finalOutcome($result) : null;
+        // One update, so a new result never stays next to an old outcome
+        $this->update($data + ($outcome === null ? [] : $this->finalOutcomeColumns($outcome)), $this->ownSamples($sample['recency_id']));
+        return (int) $sample['recency_id'];
     }
 
     //refer updateOutcome Function

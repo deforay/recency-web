@@ -7,7 +7,6 @@ use Laminas\Db\Sql\Sql;
 use Laminas\Session\Container;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\IOFactory;
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 
@@ -105,7 +104,7 @@ class QualityCheckService
         try {
             $common = new CommonService();
             $queryContainer = new Container('query');
-            $excel = new Spreadsheet();
+            $excel = ExportFile::create();
 
             $output = array();
             $sheet = $excel->getActiveSheet();

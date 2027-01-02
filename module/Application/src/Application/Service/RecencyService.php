@@ -8,7 +8,6 @@ use Laminas\Session\Container;
 use Application\Model\RecencyTable;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
@@ -158,7 +157,7 @@ class RecencyService
             $sResult = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
             if (!empty($sResult)) {
 
-                $excel = new Spreadsheet();
+                $excel = ExportFile::create();
                 $sheet = $excel->getActiveSheet();
                 $styleArray = array(
                     'font' => array(
@@ -361,7 +360,7 @@ class RecencyService
         try {
             $common = new CommonService();
             $queryContainer = new Container('query');
-            $excel = new Spreadsheet();
+            $excel = ExportFile::create();
 
             $output = array();
             $sheet = $excel->getActiveSheet();
@@ -479,7 +478,7 @@ class RecencyService
         try {
             $common = new CommonService();
             $queryContainer = new Container('query');
-            $excel = new Spreadsheet();
+            $excel = ExportFile::create();
 
             $output = array();
             $sheet = $excel->getActiveSheet();
@@ -593,7 +592,7 @@ class RecencyService
         try {
             $common = new CommonService();
             $queryContainer = new Container('query');
-            $excel = new Spreadsheet();
+            $excel = ExportFile::create();
 
             $output = array();
             $sheet = $excel->getActiveSheet();
@@ -728,71 +727,58 @@ class RecencyService
 
     public function uploadResult()
     {
-        $recencyDb = $this->sm->get('RecencyTable');
-        $dbAdapter = $this->sm->get('Laminas\Db\Adapter\Adapter');
-        $sql = new Sql($dbAdapter);
-        $allowedExtensions = array('xls', 'xlsx', 'csv');
-        $fileName = preg_replace('/[^A-Za-z0-9.]/', '-', $_FILES['fileName']['name']);
-        $fileName = str_replace(" ", "-", $fileName);
-        $ranNumber = str_pad(rand(0, pow(10, 6) - 1), 6, '0', STR_PAD_LEFT);
-        $extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-        $fileName = $ranNumber . "." . $extension;
-        if (in_array($extension, $allowedExtensions)) {
-            if (!file_exists(UPLOAD_PATH) && !is_dir(UPLOAD_PATH)) {
-                mkdir(APPLICATION_PATH . DIRECTORY_SEPARATOR . "uploads");
-            }
-
-            if (!file_exists(UPLOAD_PATH . DIRECTORY_SEPARATOR . $fileName) && move_uploaded_file($_FILES['fileName']['tmp_name'], UPLOAD_PATH . DIRECTORY_SEPARATOR . $fileName)) {
-                try {
-                    $sheetData = IOFactory::load(UPLOAD_PATH . DIRECTORY_SEPARATOR . $fileName)->getActiveSheet()->toArray(null, true, true, true);
-                } catch (Exception $exc) {
-                    error_log($exc->getMessage());
-                    SaveProblem::show('The file was not uploaded because it cannot be read. Choose an Excel file (.xls or .xlsx).');
-                    return;
-                } finally {
-                    unlink(UPLOAD_PATH . DIRECTORY_SEPARATOR . $fileName);
-                }
-                $count = count($sheetData);
-                $common = new CommonService();
-                $skipped = 0;
-                $saved = 0;
-                for ($i = 2; $i <= $count; ++$i) {
-                    $sampleId = $sheetData[$i]['A'];
-                    if (isset($sheetData[$i]['A']) && trim($sheetData[$i]['A']) != '') {
-                        $cQuery = $sql->select()->from('recency')->columns(array('recency_id'))
-                            ->where(['sample_id' => $sampleId, ...FacilityLimit::of('facility_id', 'testing_facility_id')]);
-                        $fQuery = $sql->buildSqlString($cQuery);
-                        $fResult = $dbAdapter->query($fQuery, $dbAdapter::QUERY_MODE_EXECUTE)->current();
-                        if (isset($fResult['recency_id'])) {
-                            $data = array(
-                                'vl_test_date' => date('Y-m-d', strtotime($sheetData[$i]['C'])),
-                                'vl_result' => $sheetData[$i]['B'],
-                                'upload_result_datetime' => date('Y-m-d h:i:s')
-                            );
-                            $recencyDb->update($data, array('recency_id' => $fResult['recency_id']));
-                            $saved++;
-                            // Add event log
-                            $subject                = $fResult['recency_id'];
-                            $eventType              = 'Upload VL Result File';
-                            $action                 = 'Uploaded VL Result File ';
-                            $resourceName           = 'Upload VL Result ';
-                            $eventLogDb             = $this->sm->get('EventLogTable');
-                            $eventLogDb->addEventLog($subject, $eventType, $action, $resourceName);
-                        } else {
-                            $skipped++;
-                        }
-                    }
-                }
-                if ($skipped > 0) {
-                    SaveProblem::show('Rows that were not uploaded because the sample is not in your facilities: ' . $skipped . '.'
-                        . ($saved > 0 ? ' The other results were uploaded.' : ''));
-                } elseif ($saved === 0) {
-                    SaveProblem::show('No results were uploaded because the file has no sample IDs. Enter them in column A, starting in row 2.');
-                }
-                return;
-            }
+        $file = $_FILES['fileName'] ?? [];
+        $extension = strtolower(pathinfo((string) ($file['name'] ?? ''), PATHINFO_EXTENSION));
+        if (!in_array($extension, ['xls', 'xlsx', 'csv'], true) || !is_uploaded_file((string) ($file['tmp_name'] ?? ''))) {
+            SaveProblem::show('The file was not uploaded. Choose an Excel file (.xls or .xlsx).');
+            return;
         }
-        SaveProblem::show('The file was not uploaded. Choose an Excel file (.xls or .xlsx).');
+        try {
+            $rows = VlResultFile::rows($file['tmp_name']);
+        } catch (\Throwable $exc) {
+            error_log($exc->getMessage());
+            SaveProblem::show('The file was not uploaded because it cannot be read. Choose an Excel file (.xls or .xlsx).');
+            return;
+        }
+        $this->saveUploadedResults($rows);
+    }
+
+    /** @param array<int, array{sampleId: string, result: string, testDate: ?string}> $rows by row number in the file */
+    public function saveUploadedResults(array $rows): void
+    {
+        $recencyDb = $this->sm->get('RecencyTable');
+        $notFound = [];
+        $unclear = [];
+        $saved = 0;
+        foreach ($rows as $number => $row) {
+            if ($row['testDate'] === null || VlResult::finalOutcome($row['result']) === null) {
+                $unclear[] = $number;
+                continue;
+            }
+            $recencyId = $recencyDb->saveUploadedResult($row['sampleId'], $row['result'], $row['testDate']);
+            if ($recencyId === null) {
+                $notFound[] = $number;
+                continue;
+            }
+            $saved++;
+            $this->sm->get('EventLogTable')
+                ->addEventLog($recencyId, 'Upload VL Result File', 'Uploaded VL Result File ', 'Upload VL Result ');
+        }
+
+        $problems = [];
+        if ($rows === []) {
+            $problems[] = 'No results were uploaded because the file has no sample IDs. Enter them in column A, starting in row 2.';
+        }
+        if ($unclear !== []) {
+            $problems[] = 'Rows that were not uploaded because the result or the test date is missing or not clear: '
+                . implode(', ', $unclear) . '. Enter the result in column B and the date in column C, such as 05-Jan-2027.';
+        }
+        if ($notFound !== []) {
+            $problems[] = 'Rows that were not uploaded because the sample is not in your facilities: ' . implode(', ', $notFound) . '.';
+        }
+        if ($problems !== []) {
+            SaveProblem::show(implode(' ', $problems) . ($saved > 0 ? ' The other results were uploaded.' : ''));
+        }
     }
 
     public function getLocationBasedFacility($params)
@@ -815,7 +801,7 @@ class RecencyService
         try {
             $common = new CommonService();
             $queryContainer = new Container('query');
-            $excel = new Spreadsheet();
+            $excel = ExportFile::create();
 
             $output = array();
             $sheet = $excel->getActiveSheet();
@@ -1022,7 +1008,7 @@ class RecencyService
             $sResult = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
             if (!empty($sResult)) {
 
-                $excel = new Spreadsheet();
+                $excel = ExportFile::create();
                 $sheet = $excel->getActiveSheet();
                 foreach ($sResult as $aRow) {
 
@@ -1227,7 +1213,7 @@ class RecencyService
         try {
             $common = new CommonService();
             $queryContainer = new Container('query');
-            $excel = new Spreadsheet();
+            $excel = ExportFile::create();
 
             $output = array();
             $sheet = $excel->getActiveSheet();
@@ -1426,7 +1412,7 @@ class RecencyService
     public function exportModalityDetails($params)
     {
         try {
-            $excel = new Spreadsheet();
+            $excel = ExportFile::create();
 
             $output = array();
             $sheet = $excel->getActiveSheet();
