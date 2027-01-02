@@ -209,9 +209,6 @@ final class FacilityLimitTest extends TestCase
             'addRecencyDetails', 'fetchSampleId', 'addQualityCheckTestResultDetails',
             // The check is in another function of the same class
             'updateRecencyDetails', 'fetchManifestById',
-            // The phone app signs in with a token
-            'fetchAllRecencyListApi', 'fetchAllRecencyResultWithVlListApi', 'fetchAllPendingVlResultListApi', 'fetchTatReportAPI',
-            'addRecencyDetailsApi', 'fetchTesterNameAllDetailsApi', 'getTotalSyncCount', 'addQualityCheckDetailsApi', 'getQCSyncData',
             // Background jobs, for all facilities
             'updateOutcome', 'updateFinalOutcome', 'updateTermOutcome', 'getPendingVLResultAndInsertAlert', 'getPendingRecencyTestAndInsertAlert',
             // Only the names of the alert types

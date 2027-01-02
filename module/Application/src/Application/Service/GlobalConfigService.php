@@ -32,12 +32,6 @@ class GlobalConfigService {
     {
         $globalConfigDb = $this->sm->get('GlobalConfigTable');
         return $globalConfigDb->fetchGlobalConfig();
-    }    
-
-    public function getGlobalConfigAllDetailsApi()
-    {
-        $globalConfigDb = $this->sm->get('GlobalConfigTable');
-        return $globalConfigDb->fetchGlobalConfigAllDetailsApi();
     }
 
     public function updateGlobalConfigDetails($params){
@@ -66,25 +60,6 @@ class GlobalConfigService {
             error_log($exc->getMessage());
             error_log($exc->getTraceAsString());
         }
-    }
-
-    public function getRecencyMandatoryDetailsApi()
-    {
-        $globalConfigDb = $this->sm->get('GlobalConfigTable');
-        return $globalConfigDb->fetchRecencyMandatoryDetailsApi();
-    }
-    
-    public function getRecencyHideDetailsApi()
-    {
-        $globalConfigDb = $this->sm->get('GlobalConfigTable');
-        return $globalConfigDb->fetchRecencyHideDetailsApi();
-    }
-
-    
-    public function getTechnicalSupportDetailsApi()
-    {
-        $globalConfigDb = $this->sm->get('GlobalConfigTable');
-        return $globalConfigDb->fetchTechnicalSupportDetailsApi();
     }
 }
 

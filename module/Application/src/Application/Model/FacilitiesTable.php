@@ -293,37 +293,6 @@ class FacilitiesTable extends AbstractTableGateway
         $result['riskPopulations'] = $riskPopulationsDb->select()->toArray();
         return $result;
     }
-
-    public function fetchFacilitiesDetailsApi($params)
-    {
-        $dbAdapter = $this->adapter;
-        $sql = new Sql($dbAdapter);
-        if ($params['userId'] != '') {
-            $sQuery = $sql->select()->from(array('f' => 'facilities'))
-                //->join(array('r' => 'recency'), 'f.facility_id = r.facility_id', array('sample_id'))
-                //->where(array('f.status' => 'active', 'r.added_by' => $params['userId']))
-                ->where(array('f.status' => 'active'))
-                ->order('f.facility_id DESC');
-            $sQueryStr = $sql->buildSqlString($sQuery); // Get the string of the Sql, instead of the Select-instance
-            $rResult['facility'] = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
-        } else {
-            $sQuery = $sql->select()->from(array('f' => 'facilities'))
-                ->where(array('status' => 'active'));
-            $sQueryStr = $sql->buildSqlString($sQuery); // Get the string of the Sql, instead of the Select-instance
-            $rResult['facility'] = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
-        }
-        $sQueryTest = $sql->select()->from(array('f' => 'facilities'))
-            ->where(array('f.status' => 'active', 'f.facility_name IS NOT NULL', 'facility_type_id="2"'));
-        $sQueryStrTest = $sql->buildSqlString($sQueryTest);
-        $rResult['facilityTest'] = $dbAdapter->query($sQueryStrTest, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
-
-        $sQueryTestFType = $sql->select()->from(array('f' => 'testing_facility_type'))
-            ->where(array('f.testing_facility_type_status' => 'active'));
-        $sQueryStrTestFType = $sql->buildSqlString($sQueryTestFType);
-        $rResult['testingFacilityType'] = $dbAdapter->query($sQueryStrTestFType, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
-
-        return $rResult;
-    }
     public function fetchFacilityByLocation($params)
     {
         $common = new CommonService();

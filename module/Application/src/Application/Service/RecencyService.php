@@ -115,34 +115,6 @@ class RecencyService
         }
     }
 
-    public function getAllRecencyListApi($params)
-    {
-        /** @var RecencyTable $recencyDb */
-        $recencyDb = $this->sm->get('RecencyTable');
-        return $recencyDb->fetchAllRecencyListApi($params);
-    }
-
-    public function getAllRecencyResultWithVlListApi($params)
-    {
-        /** @var RecencyTable $recencyDb */
-        $recencyDb = $this->sm->get('RecencyTable');
-        return $recencyDb->fetchAllRecencyResultWithVlListApi($params);
-    }
-
-    public function getAllPendingVlResultListApi($params)
-    {
-        /** @var RecencyTable $recencyDb */
-        $recencyDb = $this->sm->get('RecencyTable');
-        return $recencyDb->fetchAllPendingVlResultListApi($params);
-    }
-
-    public function addRecencyDataApi($params)
-    {
-        /** @var RecencyTable $recencyDb */
-        $recencyDb = $this->sm->get('RecencyTable');
-        return $recencyDb->addRecencyDetailsApi($params);
-    }
-
     public function getRecencyOrderDetails($id)
     {
         /** @var RecencyTable $recencyDb */
@@ -606,12 +578,6 @@ class RecencyService
             error_log("GENERATE-PAYMENT-REPORT-EXCEL--" . $exc->getMessage());
             error_log($exc->getTraceAsString());
         }
-    }
-
-    public function getTatReportAPI($params)
-    {
-        $recencyDb = $this->sm->get('RecencyTable');
-        return $recencyDb->fetchTatReportAPI($params);
     }
 
     public function getTatReport($params)

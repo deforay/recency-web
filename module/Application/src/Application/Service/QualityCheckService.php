@@ -100,12 +100,6 @@ class QualityCheckService
         return $qcTestDb->fetchQcDetails($id);
     }
 
-    public function addQualityCheckDataApi($params)
-    {
-        $qcTestDb = $this->sm->get('QualityCheckTable');
-        return $qcTestDb->addQualityCheckDetailsApi($params);
-    }
-
     public function exportQcData($params)
     {
         try {

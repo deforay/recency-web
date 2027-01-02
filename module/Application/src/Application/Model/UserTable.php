@@ -666,59 +666,6 @@ class UserTable extends AbstractTableGateway
         }
         return $lastInsertedId;
     }
-
-    //login by api
-    public function userLoginApi($params, $configResult)
-    {
-        if (isset($params['email']) && !empty($params['email']) && isset($params['password']) && !empty($params['password'])) {
-            $common = new CommonService();
-            $dbAdapter = $this->adapter;
-            $sql = new Sql($dbAdapter);
-            $globalDb = new GlobalConfigTable($this->adapter);
-            /* Hash alg */
-            $sQuery = $sql->select()->from(array('u' => 'users'))->where(array('email' => $params['email']));
-            $sQueryStr = $sql->buildSqlString($sQuery);
-            $userRow = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->current();
-            $error = $this->passwordError($userRow, $params['email'], $params['password'], $configResult);
-            if ($error !== null) {
-                return ['status' => 'fail', 'message' => $error];
-            }
-
-            if (isset($userRow['user_id']) && $userRow['user_id'] != '' && $userRow['status'] == 'active') {
-                $auth = $common->generateRandomString(16);
-                $secretKey = $userRow->secret_key != '' ? $userRow->secret_key : $common->generateRandomString(32);
-                // \Zend\Debug\Debug::dump($rResult['user_id']);die;
-                $id = $this->update(array('auth_token' => $auth, 'secret_key' => $secretKey), array('user_id' => $userRow['user_id']));
-                if ($id > 0) {
-                    $response['status'] = 'success';
-                    $response["userDetails"] = array(
-                        'userId' => $userRow->user_id,
-                        'userName' => $userRow->user_name,
-                        'userEmailAddress' => $userRow->email,
-                        'noOfDays' => $userRow->qc_sync_in_days,
-                        'authToken' => $auth,
-                        'secretKey' => $secretKey
-                    );
-                    $response["message"] = "Logged in successfully";
-                } else {
-                    $response["status"] = "fail";
-                    $response["message"] = "Please try again!";
-                }
-            } elseif ($userRow['status'] == 'inactive') {
-                $adminEmail = $globalDb->getGlobalValue('admin_email');
-                $adminPhone = $globalDb->getGlobalValue('admin_phone');
-                $response['message'] = 'Your account is inactive. Contact the administrator (' . $adminEmail . ' or ' . $adminPhone . ').';
-                $response['status'] = 'fail';
-            } else {
-                $response["status"] = "fail";
-                $response["message"] = "Please check your login credentials!";
-            }
-        } else {
-            $response["status"] = "fail";
-            $response["message"] = "Please check your login credentials!";
-        }
-        return $response;
-    }
     public function updateProfile($params, $configResult)
     {
 

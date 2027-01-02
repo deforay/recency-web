@@ -155,22 +155,6 @@ class CommonService
           }
      }
 
-     public function viewDateFormat($date)
-     {
-          if ($date == null || $date == "" || $date == "0000-00-00") {
-               return "";
-          } else {
-               $dateArray = explode('-', $date);
-               return $dateArray[1] . "/" . $dateArray[2] . "/" . $dateArray[0];
-          }
-     }
-
-     public function insertTempMail($to, $subject, $message, $fromMail, $fromName, $cc, $bcc)
-     {
-          $tempmailDb = $this->sm->get('TempMailTable');
-          return $tempmailDb->insertTempMailDetails($to, $subject, $message, $fromMail, $fromName, $cc, $bcc);
-     }
-
 
      public function sendTempMail()
      {
@@ -295,65 +279,10 @@ class CommonService
           return rmdir($dirname);
      }
 
-     public function removespecials($url)
-     {
-          $url = str_replace(" ", "-", $url);
-
-          $url = preg_replace('/[^a-zA-Z0-9\-]/', '', $url);
-          $url = ltrim($url, "-");
-          $url = rtrim($url, "-");
-          $url = preg_replace('/[\-]{2,}/', '', $url);
-
-          return strtolower($url);
-     }
-
      public static function getDateTime($timezone = 'Asia/Calcutta')
      {
           $date = new DateTime(date('Y-m-d H:i:s'), new DateTimeZone($timezone));
           return $date->format('Y-m-d H:i:s');
-     }
-
-     public static function getDate($timezone = 'Asia/Calcutta')
-     {
-          $date = new DateTime(date('Y-m-d'), new DateTimeZone($timezone));
-          return $date->format('Y-m-d');
-     }
-
-     public function humanMonthlyDateFormat($date)
-     {
-          if ($date == null || $date == "" || $date == "0000-00-00" || $date == "0000-00-00 00:00:00") {
-               return "";
-          } else {
-               $dateArray = explode('-', $date);
-               $newDate =  "";
-
-               $monthsArray = array('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec');
-               $mon = $monthsArray[$dateArray[1] * 1];
-
-               return $newDate .= $mon . " " . $dateArray[0];
-          }
-     }
-     public function dbDateTimeFormat($dateTime)
-     {
-          return date('d-M-Y H:i A', strtotime($dateTime));
-     }
-
-     public function getAllProvienceListApi()
-     {
-          $provienceDb = $this->sm->get('ProvinceTable');
-          return $provienceDb->fetchAllProvienceListApi();
-     }
-
-     public function getAllDistrictListApi($params)
-     {
-          $districtDb = $this->sm->get('DistrictTable');
-          return $districtDb->fetchAllDistrictListApi($params);
-     }
-
-     public function getAllCityListApi($params)
-     {
-          $cityDb = $this->sm->get('CityTable');
-          return $cityDb->fetchAllCityListApi($params);
      }
 
      public function getProvinceDetails($params)

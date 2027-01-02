@@ -21,11 +21,6 @@ class RiskPopulationsTable extends AbstractTableGateway
         $this->adapter = $adapter;
     }
 
-    public function fetchAllRiskPopulationsListApi($params)
-    {
-        return $this->select()->toArray();
-    }
-
     public function checkExistRiskPopulation($rpName)
     {
         $dbAdapter = $this->adapter;

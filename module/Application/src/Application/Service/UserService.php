@@ -123,12 +123,6 @@ class UserService
         return $roleDb->fetchRoleAllDetails();
     }
 
-    public function userLoginApi($params)
-    {
-        $userDb = $this->sm->get('UserTable');
-        $configResult = $this->sm->get('Config');
-        return $userDb->userLoginApi($params, $configResult);
-    }
     public function updatePasswordAPI($params)
     {
         $userDb = $this->sm->get('UserTable');

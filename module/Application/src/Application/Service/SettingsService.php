@@ -173,10 +173,4 @@ class SettingsService
             error_log($exc->getTraceAsString());
         }
     }
-    //  API
-    public function getAllSampleListApi($params)
-    {
-        $settingsQcSampleDb = $this->sm->get('SettingsQcSampleTable');
-        return $settingsQcSampleDb->fetchAllSampleListApi($params);
-    }
 }

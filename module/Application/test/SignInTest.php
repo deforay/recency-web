@@ -14,6 +14,7 @@ use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use Laminas\Db\Adapter\Adapter;
+use Laminas\Session\Container;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -23,7 +24,7 @@ use PHPUnit\Framework\TestCase;
 #[PreserveGlobalState(false)]
 final class SignInTest extends TestCase
 {
-    private const CONFIG = ['password' => ['salt' => 's'], 'vlsm' => ['domain' => 'https://intelis.example.org/', 'auth-key' => 'test-key']];
+    private const CONFIG = ['password' => ['salt' => 's'], 'vlsm' => ['domain' => 'https://intelis.example.org/', 'auth-key' => 'test-key', 'crosslogin' => false]];
 
     private Adapter $db;
     private array $sent = [];
@@ -38,6 +39,9 @@ final class SignInTest extends TestCase
         $this->db->query('CREATE TABLE sign_in_failures (account COLLATE NOCASE PRIMARY KEY, attempts INTEGER, last_attempt_at)', Adapter::QUERY_MODE_EXECUTE);
         $this->db->query('CREATE TABLE roles (role_id INTEGER, role_code)', Adapter::QUERY_MODE_EXECUTE);
         $this->db->query("INSERT INTO roles VALUES (1, 'admin'), (6, 'remote_order_user')", Adapter::QUERY_MODE_EXECUTE);
+        $this->db->query('CREATE TABLE user_facility_map (user_id, facility_id)', Adapter::QUERY_MODE_EXECUTE);
+        $this->db->query('CREATE TABLE recency (facility_id, term_outcome, vl_result)', Adapter::QUERY_MODE_EXECUTE);
+        $this->db->query('CREATE TABLE user_login_history (user_id, login_id, login_attempted_datetime, login_status, ip_address, browser, operating_system)', Adapter::QUERY_MODE_EXECUTE);
         $this->db->query('CREATE TABLE global_config (global_name, global_value)', Adapter::QUERY_MODE_EXECUTE);
         $this->db->query("INSERT INTO global_config VALUES ('admin_email', ''), ('admin_phone', '')", Adapter::QUERY_MODE_EXECUTE);
     }
@@ -57,8 +61,21 @@ final class SignInTest extends TestCase
         $stack = HandlerStack::create(new MockHandler($answers));
         $stack->push(Middleware::history($this->sent));
         $inteLis = new InteLisLogin(self::CONFIG['vlsm'], new Client(['handler' => $stack]));
-        $result = (new UserTable($this->db, $inteLis))->userLoginApi(['email' => 'test.login', 'password' => $password], self::CONFIG);
-        return $result['status'] === 'success' ? 'success' : $result['message'];
+        return $this->submit(new UserTable($this->db, $inteLis), 'test.login', $password);
+    }
+
+    /** Sends the sign-in form with the captcha solved. Returns 'success' or the message on the page. */
+    private function submit(UserTable $table, string $login, string $password): string
+    {
+        $_SERVER['HTTP_USER_AGENT'] = 'test';
+        $captcha = new Container('captcha');
+        $captcha->status = 'success';
+        $route = $table->loginProcessDetails(['userName' => $login, 'loginPassword' => $password], self::CONFIG);
+        $session = new Container('credo');
+        $signedIn = isset($session->userId);
+        unset($session->userId);
+        self::assertSame($route !== 'login', $signedIn);
+        return $route === 'login' ? (string) (new Container('alert'))->alertMsg : 'success';
     }
 
     private static function answer(array $data, int $status = 200): Response
@@ -211,7 +228,7 @@ final class SignInTest extends TestCase
         return [
             'a wrong Recency password' => ['role_id = 6', 'other', 'incorrect'],
             'an admin' => ['role_id = 1', 'saved', 'success'],
-            'a role that does not exist' => ['role_id = 99', 'saved', 'success'],
+            'a role that does not exist' => ['role_id = 99', 'saved', 'incorrect'],
             'an inactive user' => ["status = 'inactive'", 'saved', 'inactive'],
         ];
     }
@@ -224,7 +241,7 @@ final class SignInTest extends TestCase
         $this->change("email = 'TEST.login'");
         $stack = HandlerStack::create(new MockHandler([self::answer(['verified' => true])]));
         $table = new UserTable($this->db, new InteLisLogin(self::CONFIG['vlsm'], new Client(['handler' => $stack])));
-        $table->userLoginApi(['email' => 'TEST.login', 'password' => 'saved'], self::CONFIG);
+        $this->submit($table, 'TEST.login', 'saved');
         self::assertSame('intelis', $this->saved('password_source'));
     }
 
@@ -296,7 +313,6 @@ final class SignInTest extends TestCase
 
     public function testAUserThatAnAdminMovedBackStaysOnRecency(): void
     {
-        $this->db->query('CREATE TABLE user_facility_map (user_id, facility_id)', Adapter::QUERY_MODE_EXECUTE);
         $this->user('intelis', 'phb', password_hash('saved', PASSWORD_BCRYPT), date('Y-m-d H:i:s'));
         $back = $this->form(['passwordSource' => 'recency', 'servPass' => 'given', 'roleName' => base64_encode('6')]);
 
@@ -381,7 +397,6 @@ final class SignInTest extends TestCase
 
     public function testANewPasswordFromAnAdminEndsTheLock(): void
     {
-        $this->db->query('CREATE TABLE user_facility_map (user_id, facility_id)', Adapter::QUERY_MODE_EXECUTE);
         $this->user('recency', 'phb', password_hash('saved', PASSWORD_BCRYPT));
         for ($i = 0; $i < 5; $i++) {
             $this->signIn('guess');
@@ -443,7 +458,6 @@ final class SignInTest extends TestCase
     #[DataProvider('edits')]
     public function testTheOfflinePasswordBelongsToOneInteLisLogin(array $changes, bool $kept): void
     {
-        $this->db->query('CREATE TABLE user_facility_map (user_id, facility_id)', Adapter::QUERY_MODE_EXECUTE);
         $this->user('intelis', 'phb', password_hash('saved', PASSWORD_BCRYPT), date('Y-m-d H:i:s'));
 
         (new UserTable($this->db))->updateUserDetails($this->form($changes), self::CONFIG);

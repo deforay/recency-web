@@ -32,61 +32,6 @@ class TrackApiRequestsTable extends AbstractTableGateway
         $this->adapter = $adapter;
     }
 
-    public function addApiTracking($transactionId, $user, $numberOfRecords, $requestType, $testType, $url, $requestData = null, $responseData = null, $format)
-    {
-
-        $folderPath = UPLOAD_PATH . DIRECTORY_SEPARATOR . 'track-api';
-        if (!empty($requestData) && $requestData !== '[]') {
-            if (!is_dir($folderPath . DIRECTORY_SEPARATOR . 'requests')) {
-                mkdir($folderPath . DIRECTORY_SEPARATOR . 'requests', 0777, true);
-            }
-            $zip = new ZipArchive();
-            $zipFileName = "$folderPath/requests/$transactionId.json.zip";
-
-            if ($zip->open($zipFileName, ZipArchive::CREATE) === true) {
-                if (is_array($requestData)) {
-                   $requestDataString = json_encode($requestData, JSON_PRETTY_PRINT);
-                } else {
-                    $requestDataString = $requestData;
-                }
-                $zip->addFromString("$transactionId.json", $requestDataString);
-                $zip->close();
-            }
-        }
-
-        if (!empty($responseData) && $responseData !== '[]') {
-            if (!is_dir($folderPath . DIRECTORY_SEPARATOR . 'responses')) {
-                mkdir($folderPath . DIRECTORY_SEPARATOR . 'responses', 0777, true);
-            }
-            $zip = new ZipArchive();
-            $zipFileName = "$folderPath/responses/$transactionId.json.zip";
-
-            if ($zip->open($zipFileName, ZipArchive::CREATE) === true) {
-                if (is_array($responseData)) {
-                    $responseDataString = json_encode($responseData, JSON_PRETTY_PRINT);
-                 } else {
-                     $responseDataString = $responseData;
-                 }
-                $zip->addFromString("$transactionId.json", $responseDataString);
-                $zip->close();
-            }
-        }
-
-        $common = new CommonService();
-        $currentDateTime = $common->getDateTime();
-        $data = [
-            'transaction_id' => $transactionId ?? null,
-            'requested_by' => $user ?? 'system',
-            'requested_on' => $currentDateTime,
-            'number_of_records' => $numberOfRecords ?? 0,
-            'request_type' => $requestType ?? null,
-            'test_type' => $testType ?? null,
-            'api_url' => $url ?? null,
-            'data_format' => $format ?? null
-        ];
-        $id = $this->insert($data);
-    }
-
     public function fetchAllTrackApiDetails($parameters)
     {
         /* Array of database columns which should be read and sent back to DataTables. Use a space where

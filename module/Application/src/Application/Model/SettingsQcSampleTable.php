@@ -199,28 +199,6 @@ class SettingsQcSampleTable extends AbstractTableGateway
         return  $params['sampleId'];
     }
 
-    public function fetchAllSampleListApi()
-    {
-        $dbAdapter = $this->adapter;
-        $sql = new Sql($dbAdapter);
-
-        $sQuery = $sql->select()->from(array('qcs' => 'qc_samples'))
-            ->columns(array('qcSampleId' => 'qc_sample_id', 'qcSampleNo' => 'qc_sample_no', 'qcSampleStatus' => 'qc_sample_status'))
-            ->where(array('qc_sample_status' => 'active'));
-
-        $sQueryStr = $sql->buildSqlString($sQuery);
-        $rResult = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
-
-        if ($rResult) {
-            $response['status'] = 'success';
-            $response['data'] = $rResult;
-        } else {
-            $response["status"] = "fail";
-            $response["message"] = "No sample data found!";
-        }
-        return $response;
-    }
-
     public function fetchSamples()
     {
         return $this->select(array('qc_sample_status' => 'active'))->toArray();

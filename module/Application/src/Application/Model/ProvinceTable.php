@@ -20,25 +20,6 @@ class ProvinceTable extends AbstractTableGateway
     {
         $this->adapter = $adapter;
     }
-    public function fetchAllProvienceListApi()
-    {
-        $dbAdapter = $this->adapter;
-        $sql = new Sql($dbAdapter);
-
-        $sQuery = $sql->select()->from(array('pd' => 'province_details'))->columns(array('province_id', 'province_name'));
-
-        $sQueryStr = $sql->buildSqlString($sQuery);
-        $rResult = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
-
-        if ($rResult) {
-            $response['status'] = 'success';
-            $response['province'] = $rResult;
-        } else {
-            $response["status"] = "fail";
-            $response["message"] = "Please select valid Province details!";
-        }
-        return $response;
-    }
     public function fetchProvinceDetails($params)
     {
         $dbAdapter = $this->adapter;

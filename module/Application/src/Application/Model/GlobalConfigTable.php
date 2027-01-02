@@ -178,13 +178,6 @@ class GlobalConfigTable extends AbstractTableGateway
         return $response;
     }
 
-    public function fetchGlobalConfigAllDetailsApi()
-    {
-        $response['status'] = 'success';
-        $response['config'] = $this->select()->toArray();
-        return $response;
-    }
-
     public function updateGlobalConfigDetails($params)
     {
         $result = 1;
@@ -235,162 +228,6 @@ class GlobalConfigTable extends AbstractTableGateway
         return $result;
     }
 
-    public function fetchAllGlobalConfigListApi($params)
-    {
-        $common = new CommonService();
-        $config = new Ini();
-        $dbAdapter = $this->adapter;
-        $sql = new Sql($dbAdapter);
-
-        $rResult = $this->select()->toArray();
-        foreach ($rResult as $result) {
-            if (isset($result['config_id']) && $result['config_id'] != '') {
-                $response['status'] = 'success';
-                $response[] = array(
-                    $result['display_name'] => $result['global_value']
-                );
-            } else {
-                $response["status"] = "fail";
-                $response["message"] = "Data not found!";
-            }
-        }
-        return $response;
-    }
-
-    public function fetchRecencyMandatoryDetailsApi()
-    {
-        $dbAdapter = $this->adapter;
-        $sql = new Sql($dbAdapter);
-        $arr = array();
-        $rResult = $this->select()->toArray();
-        $counter = count($rResult);
-        for ($i = 0; $i < $counter; $i++) {
-            $arr[$rResult[$i]['global_name']] = $rResult[$i]['global_value'];
-        }
-        if (isset($arr['mandatory_fields']) && trim($arr['mandatory_fields']) != '') {
-            $explodField = explode(",", $arr['mandatory_fields']);
-        }
-        $row[] = in_array("Sample Id", $explodField) ? "sampleId" : "";
-        $row[] = in_array("Patient Id", $explodField) ? "patientId" : "";
-        $row[] = in_array("Sample Collection Date from the Client", $explodField) ? "sampleCollectionDate" : "";
-        $row[] = in_array("Sample Receipt Date at the Recency Testing Site", $explodField) ? "sampleReceiptDate" : "";
-        $row[] = in_array("Received Specimen Type", $explodField) ? "receivedSpecimenType" : "";
-        $row[] = in_array("Facility Name", $explodField) ? "facilityId" : "";
-        $row[] = in_array("Province", $explodField) ? "location_one" : "";
-        $row[] = in_array("District", $explodField) ? "location_two" : "";
-        $row[] = in_array("City", $explodField) ? "location_three" : "";
-        $row[] = in_array("Hiv Diagnosis Date", $explodField) ? "hivDiagnosisDate" : "";
-        $row[] = in_array("Past Hiv Testing", $explodField) ? "pastHivTesting" : "";
-        $row[] = in_array("Test Last 12 Month", $explodField) ? "testLast12Month" : "";
-        $row[] = in_array("Last HIV Status", $explodField) ? "lastHivStatus" : "";
-        $row[] = in_array("Patient on ART", $explodField) ? "patientOnArt" : "";
-
-        $row[] = in_array("Test Kit Lot No", $explodField) ? "testKitLotNo" : "";
-        $row[] = in_array("Kit Expiry Date", $explodField) ? "testKitExpDate" : "";
-        $row[] = in_array("Tester Name", $explodField) ? "testerName" : "";
-        $row[] = in_array("Testing Modality", $explodField) ? "testingModality" : "";
-        $row[] = in_array("Testing Facility", $explodField) ? "testingFacility" : "";
-
-
-
-        $row[] = in_array("Hiv Recency Test Date", $explodField) ? "hivRecencyTestDate" : "";
-        $row[] = in_array("Control Line", $explodField) ? "ctrlLine" : "";
-        $row[] = in_array("Verification Line", $explodField) ? "positiveLine" : "";
-        $row[] = in_array("Long Term Line", $explodField) ? "longTermLine" : "";
-
-
-        $row[] = in_array("Viral Load Test Date", $explodField) ? "vlTestDate" : "";
-        $row[] = in_array("Viral Load Result", $explodField) ? "vlLoadResult" : "";
-
-        $row[] = in_array("Dob", $explodField) ? "dob" : "";
-        $row[] = in_array("Age", $explodField) ? "age" : "";
-        $row[] = in_array("Gender", $explodField) ? "gender" : "";
-        $row[] = in_array("Pregnancy Status", $explodField) ? "pregnancyStatus" : "";
-        $row[] = in_array("Marital Status", $explodField) ? "maritalStatus" : "";
-        $row[] = in_array("Education Level", $explodField) ? "educationLevel" : "";
-        $row[] = in_array("Risk Population", $explodField) ? "riskPopulation" : "";
-        $row[] = in_array("Residence", $explodField) ? "residence" : "";
-        $row[] = in_array("Current Sexual Partner", $explodField) ? "currentSexualPartner" : "";
-        $row[] = in_array("Experience Violence Last 12 Month", $explodField) ? "violenceLast12Month" : "";
-        $row[] = in_array("Comments", $explodField) ? "notes" : "";
-
-        $output = array_filter($row);
-        if (isset($explodField) && $explodField != '') {
-            $response['status'] = 'success';
-            $response['fields'] = array_values($output);
-        } else {
-            $response["status"] = "failed";
-            $response["message"] = "Data not found!";
-        }
-        return $response;
-    }
-
-    public function fetchRecencyHideDetailsApi()
-    {
-        $dbAdapter = $this->adapter;
-        $sql = new Sql($dbAdapter);
-        $arr = array();
-        $rResult = $this->select()->toArray();
-        $counter = count($rResult);
-        for ($i = 0; $i < $counter; $i++) {
-            $arr[$rResult[$i]['global_name']] = $rResult[$i]['global_value'];
-        }
-        $explodField = array();
-        if (isset($arr['display_fields']) && trim($arr['display_fields']) != '') {
-            $explodField = explode(",", $arr['display_fields']);
-        }
-        $row['sampleId'] = in_array("Sample Id", $explodField);
-        $row['patientId'] = in_array("Patient Id", $explodField);
-        $row['sampleCollectionDate'] = in_array("Sample Collection Date from the Client", $explodField);
-        $row['sampleReceiptDate'] = in_array("Sample Receipt Date at the Recency Testing Site", $explodField);
-        $row['receivedSpecimenType'] = in_array("Received Specimen Type", $explodField);
-        $row['facilityId'] = in_array("Facility Name", $explodField);
-        $row['location_one'] = in_array("Province", $explodField);
-        $row['location_two'] = in_array("District", $explodField);
-        $row['location_three'] = in_array("City", $explodField);
-        $row['hivDiagnosisDate'] = in_array("Hiv Diagnosis Date", $explodField);
-        $row['pastHivTesting'] = in_array("Past Hiv Testing", $explodField);
-        $row['testLast12Month'] = in_array("Test Last 12 Month", $explodField);
-        $row['lastHivStatus'] = in_array("Last HIV Status", $explodField);
-        $row['patientOnArt'] = in_array("Patient on ART", $explodField);
-
-        $row['hivRecencyTestDate'] = in_array("Hiv Recency Test Date", $explodField);
-        $row['ctrlLine'] = in_array("Control Line", $explodField);
-        $row['positiveLine'] = in_array("Verification Line", $explodField);
-        $row['longTermLine'] = in_array("Long Term Line", $explodField);
-        $row['testKitLotNo'] = in_array("Test Kit Lot No", $explodField);
-        $row['testKitExpDate'] = in_array("Kit Expiry Date", $explodField);
-        $row['testerName'] = in_array("Tester Name", $explodField);
-        $row['testingModality'] = in_array("Testing Modality", $explodField);
-        $row['testingFacility'] = in_array("Testing Facility", $explodField);
-        $row['vlTestDate'] = in_array("Viral Load Test Date", $explodField);
-        $row['vlLoadResult'] = in_array("Viral Load Result", $explodField);
-        $row['dob'] = in_array("Dob", $explodField);
-        $row['age'] = in_array("Age", $explodField);
-        $row['gender'] = in_array("Gender", $explodField);
-        $row['pregnancyStatus'] = in_array("Pregnancy Status", $explodField);
-        $row['maritalStatus'] = in_array("Marital Status", $explodField);
-        $row['educationLevel'] = in_array("Education Level", $explodField);
-        $row['riskPopulation'] = in_array("Risk Population", $explodField);
-        $row['residence'] = in_array("Residence", $explodField);
-        $row['currentSexualPartner'] = in_array("Current Sexual Partner", $explodField);
-        $row['violenceLast12Month'] = in_array("Experience Violence Last 12 Month", $explodField);
-        $row['notes'] = in_array("Comments", $explodField);
-
-
-
-        // $output = array_filter($row);
-        // $response['fields'] = array_values($row);
-        if (isset($explodField)) {
-            $response['status'] = 'success';
-            $response['fields'] = array($row);
-        } else {
-            $response["status"] = "failed";
-            $response["message"] = "Data not found!";
-        }
-        return $response;
-    }
-
     public function getGlobalValue($globalName)
     {
         $dbAdapter = $this->adapter;
@@ -399,28 +236,6 @@ class GlobalConfigTable extends AbstractTableGateway
         $sQueryStr = $sql->buildSqlString($sQuery);
         $configValues = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
         return $configValues[0]['global_value'];
-    }
-
-
-    public function fetchTechnicalSupportDetailsApi()
-    {
-        $common = new CommonService();
-        $config = new Ini();
-        $dbAdapter = $this->adapter;
-        $sql = new Sql($dbAdapter);
-        $sQuery = $sql->select()->from('global_config')
-            ->where('global_name IN ("technical_support_name","admin_phone","admin_email")')
-            ->order("config_id DESC");
-        $sQueryStr = $sql->buildSqlString($sQuery);
-        $rResult = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
-        if (count($rResult) > 0) {
-            $response['status'] = 'success';
-            $response['result'] = $rResult;
-        } else {
-            $response["status"] = "fail";
-            $response["message"] = "Data not found!";
-        }
-        return $response;
     }
 
     public function fetchAllGlobalConfigDataForMenu()

@@ -92,13 +92,6 @@ class CityService {
         $facilityDb = $this->sm->get('FacilitiesTable');
         return $facilityDb->fetchFacilitiesAllDetails();
     }
-    
-   
-    public function getAllFacilityListApi($params)
-    {
-        $facilityDb = $this->sm->get('FacilitiesTable');
-        return $facilityDb->fetchFacilitiesDetailsApi($params);
-    }
     public function getFacilityByLocation($params)
     {
         $facilityDb = $this->sm->get('FacilitiesTable');

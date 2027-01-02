@@ -16,10 +16,4 @@ class RiskPopulationsService {
     public function getServiceManager() {
         return $this->sm;
     }
-
-    public function getAllRiskPopulationsListApi($params)
-    {
-        $riskPopulationsDb = $this->sm->get('RiskPopulationsTable');
-        return $riskPopulationsDb->fetchAllRiskPopulationsListApi($params);
-    }
 }

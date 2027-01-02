@@ -20,35 +20,6 @@ class CityTable extends AbstractTableGateway
     {
         $this->adapter = $adapter;
     }
-
-    public function fetchAllCityListApi($params)
-    {
-        $common = new CommonService();
-        $config = new Ini();
-        $dbAdapter = $this->adapter;
-        $sql = new Sql($dbAdapter);
-
-
-        if (isset($params['districtId']) && $params['districtId'] != '') {
-            $sQuery = $sql->select()->from(array('cd' => 'city_details'))->columns(array('city_id', 'district_id', 'city_name'))
-                ->where(array('district_id' => $params['districtId']));
-        } else {
-            $sQuery = $sql->select()->from(array('cd' => 'city_details'))->columns(array('city_id', 'district_id', 'city_name'));
-        }
-
-
-        $sQueryStr = $sql->buildSqlString($sQuery);
-        $rResult = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
-
-        if ($rResult) {
-            $response['status'] = 'success';
-            $response['city'] = $rResult;
-        } else {
-            $response["status"] = "fail";
-            $response["message"] = "Please select valid City detail!";
-        }
-        return $response;
-    }
     public function fetchCityDetails($params)
     {
         $dbAdapter = $this->adapter;

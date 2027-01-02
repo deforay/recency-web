@@ -20,30 +20,6 @@ class DistrictTable extends AbstractTableGateway
     {
         $this->adapter = $adapter;
     }
-    public function fetchAllDistrictListApi($params)
-    {
-        $dbAdapter = $this->adapter;
-        $sql = new Sql($dbAdapter);
-
-        if (isset($params['provinceId']) && $params['provinceId'] != '') {
-            $sQuery = $sql->select()->from(array('dd' => 'district_details'))->columns(array('district_id', 'province_id', 'district_name'))
-                ->where(array('province_id' => $params['provinceId']));
-        } else {
-            $sQuery = $sql->select()->from(array('dd' => 'district_details'))->columns(array('district_id', 'province_id', 'district_name'));
-        }
-
-        $sQueryStr = $sql->buildSqlString($sQuery);
-        $rResult = $dbAdapter->query($sQueryStr, $dbAdapter::QUERY_MODE_EXECUTE)->toArray();
-
-        if ($rResult) {
-            $response['status'] = 'success';
-            $response['district'] = $rResult;
-        } else {
-            $response["status"] = "fail";
-            $response["message"] = "Please select valid District detail!";
-        }
-        return $response;
-    }
     public function fetchDistrictDetails($params)
     {
         $dbAdapter = $this->adapter;
