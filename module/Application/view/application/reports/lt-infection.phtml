@@ -119,7 +119,7 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\RecencyCon
     </div>
 </div>
 
-<script type="text/javascript">
+<script nonce="<?php echo $this->pageCode(); ?>">
     let searchExecuted = false;
     /* Table initialisation */
     oTable = null;

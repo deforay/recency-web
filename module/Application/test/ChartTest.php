@@ -154,6 +154,7 @@ final class ChartTest extends TestCase
     {
         $renderer = new PhpRenderer();
         $renderer->setResolver(new TemplatePathStack(['script_paths' => [__DIR__ . '/../view/application']]));
+        $renderer->getHelperPluginManager()->setService('pageCode', new \Application\View\Helper\PageCode());
         return $renderer->render($view, ['result' => $result]);
     }
 }

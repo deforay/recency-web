@@ -27,6 +27,7 @@ $configResult = $this->CustomConfig();
     <!-- Fonts and Dashmix framework -->
     <link rel="stylesheet" href="<?php echo $this->asset('/assets/fonts/nunito-sans/nunito-sans.css'); ?>">
     <script src="<?php echo $this->asset('/assets/js/jquery.min.js'); ?>"></script>
+    <script nonce="<?php echo $this->pageCode(); ?>" src="<?php echo $this->asset('/assets/js/page-code.js'); ?>"></script>
     <link rel="stylesheet" href="<?php echo $this->asset('/assets/css/dashmix.min.css'); ?>" rel="stylesheet">
     <link rel="stylesheet" href="<?php echo $this->asset('/assets/css/alert.css'); ?>">
 
@@ -80,7 +81,7 @@ $configResult = $this->CustomConfig();
                                                 <div class="col-md-7">
 
                                                     <input type="text" class="pull-right form-control isRequired" placeholder="Text in the image" id="challengeResponse" title="Enter the text from the image." maxlength="5" />
-                                                    &nbsp;<a id="captcha-reload" href="javascript:getCaptcha('capDiv');">Get a new image</a>
+                                                    &nbsp;<a id="captcha-reload" href="#">Get a new image</a>
 
                                                 </div>
                                             </div>
@@ -125,7 +126,7 @@ $configResult = $this->CustomConfig();
     <script src="<?php echo $this->asset('/assets/js/litmus.legacy.min.js'); ?>"></script>
     <script src="<?php echo $this->asset('/assets/js/form-checks.js'); ?>"></script>
 
-    <script type="text/javascript">
+    <script nonce="<?php echo $this->pageCode(); ?>">
         $(document).ready(function() {
             <?php if (!empty($configResult['vlsm']['crosslogin']) && $configResult['vlsm']['crosslogin'] === true) { ?>
                 if (<?php echo empty($crossLoginSession->logged) ? 'false' : 'true'; ?> || sessionStorage.getItem("crosslogin") == "true") {
@@ -162,6 +163,11 @@ $configResult = $this->CustomConfig();
                     });
             }
         }
+
+        $('#captcha-reload').on('click', function(event) {
+            event.preventDefault();
+            getCaptcha('capDiv');
+        });
 
         function getCaptcha(captchaDivId) {
             var d = new Date();

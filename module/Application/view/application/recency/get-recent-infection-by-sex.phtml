@@ -2,7 +2,7 @@
 $format = $result['format'];
 if (!empty($result['date'])) {
 ?>
-<script>
+<script nonce="<?php echo $this->pageCode(); ?>">
 Highcharts.chart('recentInfectionBySex', {
     chart: {
         type: 'spline'

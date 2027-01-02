@@ -67,7 +67,7 @@ $sessionLogin = new Container('credo');
 
                     <div class="row items-push">
                          <div class="col-lg-7 offset-lg-4">
-                              <a href="javascript:document.location.href=document.location" class="btn btn-danger">Reset</a>&nbsp;
+                              <a href="" class="btn btn-danger">Reset</a>&nbsp;
                               <a href="javascript:void(0);" class="btn btn-primary" onclick="searchData();"><i class="fa fa-fw fa-check"></i> Search</a>
                          </div>
                     </div>
@@ -127,7 +127,7 @@ $sessionLogin = new Container('credo');
 
 <script src="<?php echo $this->asset('/assets/js/dualbox.min.js'); ?>"></script>
 <script src="<?php echo $this->asset('/assets/js/two-lists.js'); ?>"></script>
-<script type="text/javascript">
+<script nonce="<?php echo $this->pageCode(); ?>">
      jQuery(document).ready(function($) {
           $('#search').dualbox();
           <?php foreach ($globalConfigResult as $config) {

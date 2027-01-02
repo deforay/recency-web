@@ -10,7 +10,7 @@ if (!empty($result['monthyear'])) {
         $max=$n-1;
     }
 ?>
-<script>
+<script nonce="<?php echo $this->pageCode(); ?>">
 Highcharts.chart('infectionByMonthSex', {
     credits: {
             enabled: false

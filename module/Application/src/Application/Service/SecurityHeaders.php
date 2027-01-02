@@ -14,11 +14,12 @@ final class SecurityHeaders
             ? ' ' . $url['scheme'] . '://' . $url['host'] . (isset($url['port']) ? ':' . $url['port'] : '')
             : '';
         $lines = [
-            // The pages have many inline scripts, so 'unsafe-inline' stays for now. Files,
-            // forms and requests work only with our own server.
+            // Files, forms and requests work only with our own server. A script block needs the
+            // code of the page. script-src still allows onclick="..." until the pages have none.
             'Content-Security-Policy: ' . implode('; ', [
                 "default-src 'self'",
                 "script-src 'self' 'unsafe-inline'",
+                "script-src-elem 'self' 'nonce-" . PageCode::value() . "'",
                 "style-src 'self' 'unsafe-inline'",
                 "img-src 'self' data: blob:",
                 "font-src 'self' data:",

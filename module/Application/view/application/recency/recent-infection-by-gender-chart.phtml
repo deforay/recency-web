@@ -5,7 +5,7 @@ $format = $result['format'];
 if (!empty($result['gender'])) {
 $color=['#ad7bf7','#0178b7','#898989','#cca9ff','#4fafe2','#a8a8a8','#dfd0f4','#9cd5f4','#dbd9d9'];
 ?>
-<script>
+<script nonce="<?php echo $this->pageCode(); ?>">
 Highcharts.chart('container', {
     credits: {
             enabled: false

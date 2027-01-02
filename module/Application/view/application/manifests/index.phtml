@@ -55,7 +55,7 @@ if (isset($acl) && ($acl->isAllowed($roleCode, 'Application\Controller\Manifests
     </div>
 </div>
 
-<script type="text/javascript">
+<script nonce="<?php echo $this->pageCode(); ?>">
     /* Table initialisation */
     oTable = null;
     $(document).ready(function() {

@@ -175,7 +175,7 @@ button#search_rightAll:hover, button#search_rightSelected:hover, button#search_l
 </div>
 <script src="<?php echo $this->asset('/assets/js/dualbox.min.js'); ?>"></script>
 <script src="<?php echo $this->asset('/assets/js/two-lists.js'); ?>"></script>
-<script type="text/javascript">
+<script nonce="<?php echo $this->pageCode(); ?>">
     function validateNow() {
         var selVal = [];
           $('#search_to option').each(function(i, selected){

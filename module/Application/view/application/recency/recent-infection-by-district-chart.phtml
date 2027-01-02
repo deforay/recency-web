@@ -10,7 +10,7 @@ if (!empty($result['district_name'])) {
         $max=$n-1;
     }
 ?>
-<script>
+<script nonce="<?php echo $this->pageCode(); ?>">
 Highcharts.chart('infectionByDistrict', {
     credits: {
             enabled: false

@@ -1,7 +1,7 @@
 <?php
 $per = $result['total'] > 0 ? ($result['minimum'] * 100) / $result['total'] : 0;
 ?>
-<script>
+<script nonce="<?php echo $this->pageCode(); ?>">
     var gaugeOptions = {
         chart: {
             type: 'solidgauge'

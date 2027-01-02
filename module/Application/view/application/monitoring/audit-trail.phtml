@@ -158,7 +158,7 @@ $sampleCode = $params['sampleCode'];
 <!-- "defer", because the layout loads DataTables after this page -->
 <script defer src="<?php echo $this->asset('/assets/js/plugins/datatables/dataTables.buttons.min.js'); ?>"></script>
 <script defer src="<?php echo $this->asset('/assets/js/plugins/datatables/buttons.bootstrap4.min.js'); ?>"></script>
-<script type="text/javascript">
+<script nonce="<?php echo $this->pageCode(); ?>">
 // The number of an Excel column from its letters: A is 0, Z is 25, AA is 26
 function excelColumn(letters) {
 	return Array.from(letters).reduce(function (number, letter) {

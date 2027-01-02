@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ApplicationTest;
 
+use Application\Service\PageCode;
 use Application\Service\SecurityHeaders;
 use PHPUnit\Framework\TestCase;
 
@@ -53,7 +54,7 @@ final class PageFilesTest extends TestCase
     public function testTheBrowserBlocksScriptsAndFramesOfOtherSites(): void
     {
         $lines = implode("\n", SecurityHeaders::lines('https://intelis.example.org:8443/app/?x=1; script-src *', true));
-        self::assertStringContainsString("script-src 'self' 'unsafe-inline';", $lines);
+        self::assertStringContainsString("script-src-elem 'self' 'nonce-" . PageCode::value() . "';", $lines);
         self::assertStringContainsString("frame-ancestors 'self' https://intelis.example.org:8443;", $lines);
         self::assertStringNotContainsString('*', $lines);
         self::assertStringContainsString('Strict-Transport-Security', $lines);
@@ -61,6 +62,36 @@ final class PageFilesTest extends TestCase
         $local = implode("\n", SecurityHeaders::lines('', false));
         self::assertStringContainsString("frame-ancestors 'self';", $local);
         self::assertStringNotContainsString('Strict-Transport-Security', $local);
+    }
+
+    public function testEachPageLoadHasItsOwnCode(): void
+    {
+        $code = PageCode::ofRequest(null);
+        self::assertMatchesRegularExpression('/^[a-f0-9]{32}$/D', $code);
+        self::assertNotSame($code, PageCode::ofRequest(null));
+        self::assertSame($code, PageCode::ofRequest($code), 'A page part carries the code of the open page.');
+        foreach (["$code\n", "$code' *", '', 'abc', [$code]] as $sent) {
+            self::assertNotSame($sent, PageCode::ofRequest($sent));
+        }
+    }
+
+    public function testEachScriptBlockCarriesTheCode(): void
+    {
+        $missing = [];
+        foreach (glob(dirname(__DIR__) . '/view/{layout,application/*}/*.phtml', GLOB_BRACE) as $file) {
+            $page = (string) file_get_contents($file);
+            preg_match_all('/<script\b(?:<\?.*?\?>|[^>])*>/s', $page, $tags);
+            foreach ($tags[0] as $tag) {
+                if (!str_contains($tag, 'nonce="<?php echo $this->pageCode(); ?>"') && !str_contains($tag, 'src=')) {
+                    $missing[] = basename(dirname($file)) . '/' . basename($file) . ": $tag";
+                }
+            }
+            // The browser blocks a link that runs code. javascript:void(0) does nothing, so it may stay.
+            if (preg_match('/(?:href|src|action)=["\']javascript:(?!void)/i', $page)) {
+                $missing[] = basename(dirname($file)) . '/' . basename($file) . ': javascript: link';
+            }
+        }
+        self::assertSame([], $missing);
     }
 
     public function testEachRequiredFieldHasItsOwnMessage(): void

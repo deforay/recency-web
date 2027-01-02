@@ -163,6 +163,7 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\Monitoring
 
      <link rel="stylesheet" href="<?php echo $this->asset('/assets/fonts/nunito-sans/nunito-sans.css'); ?>">
      <script src="<?php echo $this->asset('/assets/js/jquery.min.js'); ?>"></script>
+     <script nonce="<?php echo $this->pageCode(); ?>" src="<?php echo $this->asset('/assets/js/page-code.js'); ?>"></script>
 
      <link rel="stylesheet" href="<?php echo $this->asset('/assets/css/dashmix.min.css'); ?>" rel="stylesheet">
      <link rel="stylesheet" href="<?php echo $this->asset('/assets/css/alert.css'); ?>" rel="stylesheet">
@@ -400,7 +401,7 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\Monitoring
      <script src="<?php echo $this->asset('/assets/js/litmus.legacy.min.js'); ?>"></script>
      <script src="<?php echo $this->asset('/assets/js/form-checks.js'); ?>"></script>
      <script src="<?php echo $this->asset('/assets/js/blockblock.min.js'); ?>"></script>
-     <script>
+     <script nonce="<?php echo $this->pageCode(); ?>">
           BlockBlock.defaults.slowMessage = 'This takes longer than usual. The work continues.';
 
           // The pages handle only success, so a failed request would leave "Please wait" on the screen.
@@ -441,7 +442,7 @@ if (isset($acl) && $acl->isAllowed($roleCode, 'Application\Controller\Monitoring
 
 
 
-     <script type="text/javascript">
+     <script nonce="<?php echo $this->pageCode(); ?>">
           $(document).ready(function() {
                <?php include __DIR__ . '/_message.phtml'; ?>
                <?php if ($crossLoginSession->logged) { ?>

@@ -106,7 +106,7 @@ $sessionLogin = new Container('credo');
 
 <script src="<?php echo $this->asset('/assets/js/dualbox.min.js'); ?>"></script>
 <script src="<?php echo $this->asset('/assets/js/two-lists.js'); ?>"></script>
-<script type="text/javascript">
+<script nonce="<?php echo $this->pageCode(); ?>">
     jQuery(document).ready(function($) {
         $('#search').dualbox();
         addFieldCheck(document.getElementById('search_to'), function() {

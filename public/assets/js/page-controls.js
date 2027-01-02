@@ -8,6 +8,13 @@
 (function ($) {
   'use strict';
 
+  // The browser blocks href="javascript:void(0)" and reports each click as an error. These
+  // links do nothing themselves. On window, so the handlers of the page run first.
+  window.addEventListener('click', function (event) {
+    var link = event.target.closest && event.target.closest('a[href^="javascript:void"]');
+    if (link) event.preventDefault();
+  });
+
   // ---- Pop-ups, one at a time ----
 
   var openPopUp = null; // { element, backdrop, returnTo }

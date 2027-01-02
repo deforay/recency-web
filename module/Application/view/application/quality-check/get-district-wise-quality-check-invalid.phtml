@@ -38,7 +38,7 @@ if(count($result)>0){
 
     </tbody>
 </table>
-<script type="text/javascript">
+<script nonce="<?php echo $this->pageCode(); ?>">
     $(function () {
         oTable=$('#districtDataTable').DataTable({
             'paging': false

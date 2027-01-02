@@ -4,7 +4,7 @@ $format = $result['format'];
 
 if (!empty($result['finalOutCome'])) {
 ?>
-<script>
+<script nonce="<?php echo $this->pageCode(); ?>">
 Highcharts.chart('infectionByAge', {
     credits: {
             enabled: false

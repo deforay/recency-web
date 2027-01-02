@@ -2,7 +2,7 @@
 // \Zend\Debug\Debug::dump($result['result']);die;
 $format = $result['format'];
 if (isset($result['result']['negative'])) { ?>
-    <script>
+    <script nonce="<?php echo $this->pageCode(); ?>">
         Highcharts.chart('testingQualityChartNegative', {
             chart: {
                 plotBackgroundColor: null,

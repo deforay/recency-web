@@ -2,7 +2,7 @@
 <?php foreach (['highstock', 'highcharts-more', 'solid-gauge', 'exporting', 'export-data', 'offline-exporting'] as $file) { ?>
 <script src="<?php echo $charts . $file; ?>.js?v=13.1.1"></script>
 <?php } ?>
-<script>
+<script nonce="<?php echo $this->pageCode(); ?>">
 	// The browser makes each download. No chart goes to another server.
 	Highcharts.setOptions({ exporting: { fallbackToExportServer: false, libURL: '<?php echo $this->escapeJs($charts . 'lib/'); ?>' } });
 	(function (exporting) {

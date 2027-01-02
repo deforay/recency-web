@@ -285,7 +285,7 @@ $allFileds2 = json_encode($formFields2);
 <script src="<?php echo $this->asset('/assets/js/dualbox.min.js'); ?>"></script>
 <script src="<?php echo $this->asset('/assets/js/two-lists.js'); ?>"></script>
 
-<script type="text/javascript">
+<script nonce="<?php echo $this->pageCode(); ?>">
     var selVal = [];
     var selDataValue = [];
 

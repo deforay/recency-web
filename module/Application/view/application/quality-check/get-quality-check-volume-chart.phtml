@@ -1,5 +1,5 @@
 <?php if (!empty($result)) { ?>
-<script>
+<script nonce="<?php echo $this->pageCode(); ?>">
 // Build the chart
 Highcharts.chart('qualityCheckVolume', {
     chart: {

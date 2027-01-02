@@ -598,6 +598,7 @@ class Module implements ConfigProviderInterface
         return array(
             'invokables' => array(
                 'asset' => \Application\View\Helper\Asset::class,
+                'pageCode' => \Application\View\Helper\PageCode::class,
             ),
             'factories' => array(
                 'GlobalConfig'         => new class

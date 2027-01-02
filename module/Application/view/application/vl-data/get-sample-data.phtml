@@ -195,7 +195,7 @@ $roleCode = $sessionLogin->roleCode;
 <br />
 <a href="javascript:void(0)" class="btn btn-info saveResult" onclick="updateVlResult();">Save Result</a>
 <br /><br />
-<script>
+<script nonce="<?php echo $this->pageCode(); ?>">
     $(function() {
         $(".js-datepicker").datepicker({
             dateFormat: "yyyy-mm-dd",

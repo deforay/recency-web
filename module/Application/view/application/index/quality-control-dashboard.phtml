@@ -209,7 +209,7 @@ $currentDate = date('d-M-Y');
 <?php echo $this->partial('layout/_charts'); ?>
 
 
-<script type="text/javascript">
+<script nonce="<?php echo $this->pageCode(); ?>">
 	var hidebtn = true; 
 	/* Table initialisation */
 	oTable = null;
